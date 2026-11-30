@@ -1,0 +1,58 @@
+/* رقم آية المطلع على أرضٍ ونجمة تدور (VerseGlobe) — ألوانه ثابتة في الوضعين */
+.verse-globe {
+  position: relative;
+  display: inline-block;
+  width: var(--verse-globe-size, 57px);
+  height: var(--verse-globe-size, 57px);
+  vertical-align: middle;
+  margin-inline-start: 4px;
+  animation: verse-globe-enter 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.verse-globe svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.verse-globe-star {
+  transform-origin: 21px 21px;
+  animation: verse-globe-spin 12s linear infinite;
+}
+
+.verse-globe-land {
+  animation: verse-globe-drift 6s linear infinite;
+}
+
+.verse-globe-orbit {
+  fill: none;
+  stroke-linecap: round;
+  animation: verse-globe-run linear infinite;
+}
+
+.verse-globe-number {
+  font-family: var(--app-font-family, 'Tajawal', sans-serif);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  fill: #ffffff;
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.35);
+  stroke-width: 0.8px;
+}
+
+@keyframes verse-globe-spin { to { transform: rotate(360deg); } }
+@keyframes verse-globe-drift { to { transform: translateX(-24px); } }
+@keyframes verse-globe-run { to { stroke-dashoffset: -120; } }
+@keyframes verse-globe-enter {
+  from { transform: scale(0.3) rotate(-90deg); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verse-globe,
+  .verse-globe-star,
+  .verse-globe-land,
+  .verse-globe-orbit { animation: none; }
+}

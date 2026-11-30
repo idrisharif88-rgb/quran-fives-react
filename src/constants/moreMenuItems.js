@@ -19,6 +19,7 @@ export const MORE_MENU_ICON_FOR = {
   [ACCENT_THEME_LABEL]: 'palette',
   'الخط': 'text_fields',
   'حجم العرض': 'zoom_in',
+  'شاشة البداية': 'play_circle',
   'إعدادات الصوت': 'graphic_eq',
   'خماسيات - سور': 'fives_stack',
   'اختبار سور': 'clipboard_check',

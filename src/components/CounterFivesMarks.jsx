@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fivesOnPage } from '../utils/pageFives';
 import { SURAH_METADATA } from '../data/quranConstants';
+import VerseGlobe from './VerseGlobe/VerseGlobe';
 import './CounterFivesMarks.css';
 
 // أربع زوايا حول الدائرة، بترتيب القراءة: أعلى يمين، أعلى يسار، أسفل يمين، أسفل يسار
@@ -37,7 +38,7 @@ export default function CounterFivesMarks({ page, onOpen, backRef, children }) {
       title={labelOf(m)}
       aria-label={labelOf(m)}
     >
-      {m.ayah}
+      <VerseGlobe number={m.ayah} lines={false} className="counter-five-globe" />
     </button>
   );
 

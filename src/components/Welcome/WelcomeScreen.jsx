@@ -3,7 +3,7 @@ import ModalDialog from '../ModalDialog';
 import AccountPanel from '../AccountPanel';
 import useWelcomeScreen from '../../hooks/useWelcomeScreen';
 import { CONTACTS } from '../../constants/contacts';
-import { BOOK_PATHS, GEM_PATH, SPLASH_NAME } from '../SplashIntro/splashContent';
+import { BOOK_PATHS, GEM_PATH, SPLASH_NAME } from '../../splash/splashContent';
 import { WELCOME_FEATURES } from './welcomeFeatures';
 import './WelcomeScreen.css';
 
