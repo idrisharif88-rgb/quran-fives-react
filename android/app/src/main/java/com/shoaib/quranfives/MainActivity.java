@@ -143,6 +143,7 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
             @JavascriptInterface
             public void setSplashPlaying(final boolean playing) {
                 splashPlaying = playing;
+                runOnUiThread(MainActivity.this::applyWindowBackground);
             }
 
             // الهاتف صامت أو على الاهتزاز: لا تلاوة في شاشة البداية
@@ -163,7 +164,17 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
     // مع edge-to-edge تصبح أشرطة النظام شفافة، فلوّن أيقوناتها بما يناسب خلفية الوضع
     // (داكنة فوق فاتح، فاتحة فوق داكن).
     private void applyWindowBackground() {
-        if (windowBackground == null || NativeSplash.isShowing()) return;
+        if (NativeSplash.isShowing()) return;
+        // شاشة البداية في الصفحة ظاهرة: الشريطان بلونها، لا بلون التطبيق تحتها
+        if (splashPlaying) {
+            int splash = NativeSplash.savedColor(this);
+            getWindow().setStatusBarColor(splash);
+            getWindow().setNavigationBarColor(splash);
+            WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(false);
+            WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightNavigationBars(false);
+            return;
+        }
+        if (windowBackground == null) return;
         int color = windowBackground;
         getWindow().getDecorView().setBackgroundColor(color);
         // اللوحيّ: الحشو تحت WebView يظهر لحظةً أثناء صعود لوحة المفاتيح، ولونه من الثيم (#f4f6f8)
@@ -174,6 +185,7 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
         // شريط الحالة بلون الصفحة نفسه: كان رمادياً في النهار (الأيقونات الداكنة لا تُرى)
         // وأبيض في الليل (الأيقونات الفاتحة لا تُرى)
         getWindow().setStatusBarColor(color);
+        getWindow().setNavigationBarColor(color);
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
             getWindow().setStatusBarContrastEnforced(false);
         }

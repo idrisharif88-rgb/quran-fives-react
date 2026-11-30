@@ -57,9 +57,10 @@ final class NativeSplash {
         } catch (IllegalArgumentException ignored) { }
     }
 
-    private int color() {
+    /** لون شاشة البداية المحفوظ (الأخضر إن لم يُختر لون). */
+    static int savedColor(Context context) {
         try {
-            String c = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_COLOR, null);
+            String c = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_COLOR, null);
             return c == null ? GREEN : Color.parseColor(c);
         } catch (IllegalArgumentException e) {
             return GREEN;
@@ -75,7 +76,10 @@ final class NativeSplash {
 
         ViewGroup content = activity.findViewById(android.R.id.content);
         overlay = new FrameLayout(activity);
-        overlay.setBackgroundColor(color());
+        int color = savedColor(activity);
+        overlay.setBackgroundColor(color);
+        activity.getWindow().setStatusBarColor(color);
+        activity.getWindow().setNavigationBarColor(color);
         overlay.setClickable(true);
         content.addView(overlay, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
