@@ -10,7 +10,7 @@
   </head>
   <body>
     <!-- أوّل صورة لشاشة الافتتاح، تُرسم قبل أي سكربت: الأخضر نفسه والأيقونة نفسها في
-         المكان نفسه كما في نافذة أندرويد (launch_fives.xml) وSplashIntro، الذي يزيلها
+         المكان نفسه كما في نافذة أندرويد (launch_fives.xml)؛ src/splash/boot.js يزيلها
          لحظة تركيبه. مضمّنة عمداً: لم يُحمَّل أي ملف تنسيق بعد. -->
     <div id="boot-splash" style="position:fixed;inset:0;z-index:300000;background:#0e5340">
       <div style="position:absolute;top:50%;left:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:26px;background:rgba(255,255,255,.1);display:grid;place-items:center">
@@ -30,6 +30,14 @@
           var bootCover = document.getElementById('boot-splash');
           bootCover.style.background = bootBg;
           bootCover.textContent = '';
+        }
+        else {
+          // أوّل فتح: لون شاشة البداية الذي اختاره المستخدم (src/splash تبدأ منه)
+          var splashPrefs = JSON.parse(localStorage.getItem('quran-fives-splash-v1') || 'null');
+          var splashBase = { night: '#0a1030', dawn: '#2a1036', tile: '#06343a', ink: '#0c0618' }[splashPrefs && splashPrefs.theme];
+          var bootSplash = document.getElementById('boot-splash');
+          if (splashBase) bootSplash.style.background = splashBase;
+          bootSplash.textContent = ''; // الحركة تبدأ من اللون وحده
         }
       } catch (e) { /* التخزين غير متاح: تبقى الصورة الأولى */ }
     </script>

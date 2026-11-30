@@ -53,6 +53,10 @@ import {
 } from './utils/persistence';
 import SyncScopeList from './components/SyncScopeList';
 import CounterPageHead from './components/CounterPageHead';
+import KhatmaCountGlobe from './components/VerseGlobe/KhatmaCountGlobe';
+import SplashSettings from './components/SplashSettings/SplashSettings';
+import useSplashPrefs from './hooks/useSplashPrefs';
+import { splashBackRef, replaySplash } from './utils/splashPrefs';
 import ReviewRecorder from './components/ReviewRecorder/ReviewRecorder';
 import GoogleBackup from './components/GoogleBackup/GoogleBackup';
 import UpdatesNotebook from './components/UpdatesNotebook/UpdatesNotebook';
@@ -361,6 +365,9 @@ function App() {
   const appScale = useAppScale();   // «حجم العرض»
   const [isScaleOpen, setIsScaleOpen] = useState(false);
   const scaleBackRef = useRef(null);
+  const [isSplashSettingsOpen, setIsSplashSettingsOpen] = useState(false);
+  const splashSettingsBackRef = useRef(null);
+  const splashPrefs = useSplashPrefs();
   const [isContactOpen, setIsContactOpen] = useState(false);
   const contactBackRef = useRef(null);
   const welcomeBackRef = useRef(null);
@@ -1949,6 +1956,11 @@ function App() {
   });
 
   const handleHardwareBack = () => {
+    // شاشة البداية فوق كل شيء: الرجوع يتخطّاها ويعود إلى ما تحتها
+    if (splashBackRef.current) {
+      splashBackRef.current();
+      return true;
+    }
     // النوافذ الحاجبة (ModalDialog) فوق كل شيء، فهي أوّل ما يغلقه الرجوع.
     // قرار المزامنة لا يُغلق بالرجوع: يُختار منه صراحةً، والزرّ لا يفعل شيئاً تحته.
     if (startupSyncChoice) return true;
@@ -1974,6 +1986,10 @@ function App() {
     }
     if (scaleBackRef.current) {
       scaleBackRef.current();
+      return true;
+    }
+    if (splashSettingsBackRef.current) {
+      splashSettingsBackRef.current();
       return true;
     }
     // شاشة الترحيب فوق التطبيق: نموذج الحساب فيها، وإلا «ابدأ بدون حساب»
@@ -2864,7 +2880,7 @@ function App() {
               </button>
               {isMoreMenuOpen && (
                 <div className="ayah-menu-popover more-menu-popover more-menu-list" dir="rtl" style={{ minWidth: '180px' }}>
-                  {['المصحف', 'العداد', 'ختماتي', 'المحفوظات', 'إجازاتي', ...(isOwner ? ['فقهيات', 'دفتر التحديثات', 'سجل الأخطاء', 'سجل الأمان'] : []), ...(canLibrary ? ['المكتبة'] : []), 'فأل القرآن', 'البحث في القرآن', 'الوضع الليلي', ACCENT_THEME_LABEL, 'الخط', 'حجم العرض', 'إعدادات الصوت', 'خماسيات - سور', 'اختبار سور', 'عجائب قرآنية', 'شرح البرنامج', 'تواصل معنا', 'مزامنة QR', 'المزامنة السحابية', 'السور المتشابهة في العدد', 'إعادة تعيين التطبيق'].map(option => (
+                  {['المصحف', 'العداد', 'ختماتي', 'المحفوظات', 'إجازاتي', ...(isOwner ? ['فقهيات', 'دفتر التحديثات', 'سجل الأخطاء', 'سجل الأمان'] : []), ...(canLibrary ? ['المكتبة'] : []), 'فأل القرآن', 'البحث في القرآن', 'الوضع الليلي', ACCENT_THEME_LABEL, 'الخط', 'حجم العرض', 'شاشة البداية', 'إعدادات الصوت', 'خماسيات - سور', 'اختبار سور', 'عجائب قرآنية', 'شرح البرنامج', 'تواصل معنا', 'مزامنة QR', 'المزامنة السحابية', 'السور المتشابهة في العدد', 'إعادة تعيين التطبيق'].map(option => (
                     <button
                       key={`more-${option}`}
                       type="button"
@@ -2887,6 +2903,7 @@ function App() {
                         if (option === ACCENT_THEME_LABEL) { setAccentTheme(nextAccentTheme); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
                         if (option === 'إعدادات الصوت') { mainKeyboard.closeKeyboard(); setIsAudioSettingsOpen(true); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
                         if (option === 'تواصل معنا') { mainKeyboard.closeKeyboard(); setIsContactOpen(true); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
+                        if (option === 'شاشة البداية') { mainKeyboard.closeKeyboard(); setIsSplashSettingsOpen(true); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
                         if (option === 'حجم العرض') { mainKeyboard.closeKeyboard(); setIsScaleOpen(true); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
                         if (option === 'الخط') { mainKeyboard.closeKeyboard(); setIsMoreMenuOpen(false); setIsFontMenuOpen(true); return; }
                         if (option === 'عجائب قرآنية') { mainKeyboard.closeKeyboard(); setViewMode('quranic-wonders'); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
@@ -3382,7 +3399,7 @@ function App() {
                   type="button"
                   aria-label={`${khatmaList.length} ختمة مسجلة — اعرض تقدّم الختمة`}
                   title="تقدّم الختمة ومعدّل الختمات"
-                  className="nc-khitma-circle"
+                  className="nc-khitma-circle nc-khitma-circle--globe"
                   style={{ flexDirection: 'column', lineHeight: '1.2', gap: '1px' }}
                   onClick={() => {
                     mainKeyboard.closeKeyboard();
@@ -3391,10 +3408,7 @@ function App() {
                     setIsKhatmaProgressOpen(true);
                   }}
                 >
-                  <span className="nc-khitma-count">
-                    {khatmaList.length}
-                  </span>
-                  <span className="nc-khitma-label">ختماتي</span>
+                  <KhatmaCountGlobe count={khatmaList.length} />
                 </button>
                 <button
                   type="button"
@@ -4189,6 +4203,16 @@ function App() {
       {isContactOpen && <ContactUs onClose={() => setIsContactOpen(false)} backRef={contactBackRef} />}
       <WelcomeScreen auth={auth} backRef={welcomeBackRef} />
       {appSection.needsChoice && <SectionChoice onChoose={appSection.choose} canSwitch={canSwitchSection} />}
+      {isSplashSettingsOpen && (
+        <SplashSettings
+          theme={splashPrefs.theme}
+          recite={splashPrefs.recite}
+          onTheme={(id) => { splashPrefs.setTheme(id); replaySplash(); }}
+          onRecite={splashPrefs.setRecite}
+          onClose={() => setIsSplashSettingsOpen(false)}
+          backRef={splashSettingsBackRef}
+        />
+      )}
       {isScaleOpen && <AppScaleSheet scale={appScale.scale} onChange={appScale.setScale} onClose={() => setIsScaleOpen(false)} backRef={scaleBackRef} />}
       {isNotebookOpen && isOwner && <UpdatesNotebook onClose={() => setIsNotebookOpen(false)} backRef={notebookBackRef} />}
       {isErrorLogOpen && isOwner && <ErrorLogScreen onClose={closeErrorLog} backRef={errorLogBackRef} />}

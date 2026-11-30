@@ -37,6 +37,8 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
     private boolean imeByPadding = false;
     // أزرار الصوت تقلّب الصفحات ما دام التطبيق يطلب ذلك (useVolumeNav)؛ وإلا بقيت للصوت
     private volatile boolean volumeNav = false;
+    // شاشة البداية ظاهرة: أزرار الصوت للصوت لا للصفحات، والرجوع يتخطّاها لا يُغلق التطبيق
+    private volatile boolean splashPlaying = false;
     // الإمساك بزرّ الصوت يتكرّر متسارعاً، كالضغط المطوّل في الصفحة (repeatDelay في pageNav.js)
     private long lastVolumeNavAt = 0;
     private int volumeRepeatStep = 0;
@@ -72,8 +74,10 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
             getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
         }
 
-        // شاشة الافتتاح تُشغَّل من أندرويد فوق الصفحة (NativeSplash)
+        // شاشة الافتتاح: أندرويد يغطّي الصفحة بلونها حتى تُرسم (NativeSplash)، والحركة والتلاوة في الصفحة
         NativeSplash.show(this, this.bridge, this::applyWindowBackground);
+        // تلاوة شاشة البداية تبدأ وحدها، بلا لمسة
+        this.bridge.getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
 
         // إنشاء جسر للتواصل مع React لطلب الإذن فقط عند الحاجة
         this.bridge.getWebView().addJavascriptInterface(new Object() {
@@ -130,6 +134,24 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
                 volumeNav = enabled;
             }
 
+            // لون شاشة البداية الذي اختاره المستخدم: يُرسم به الغطاء في الفتح القادم
+            @JavascriptInterface
+            public void setSplashColor(final String color) {
+                NativeSplash.saveColor(MainActivity.this, color);
+            }
+
+            @JavascriptInterface
+            public void setSplashPlaying(final boolean playing) {
+                splashPlaying = playing;
+            }
+
+            // الهاتف صامت أو على الاهتزاز: لا تلاوة في شاشة البداية
+            @JavascriptInterface
+            public boolean isRingerSilent() {
+                android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+                return am != null && am.getRingerMode() != android.media.AudioManager.RINGER_MODE_NORMAL;
+            }
+
             // إنهاء التطبيق (يُستدعى من زر «خروج» في مربع تأكيد الخروج)
             @JavascriptInterface
             public void finishApp() {
@@ -149,6 +171,12 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
             ((android.view.View) bridge.getWebView().getParent()).setBackgroundColor(color);
         }
         boolean dark = isDarkColor(color);
+        // شريط الحالة بلون الصفحة نفسه: كان رمادياً في النهار (الأيقونات الداكنة لا تُرى)
+        // وأبيض في الليل (الأيقونات الفاتحة لا تُرى)
+        getWindow().setStatusBarColor(color);
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            getWindow().setStatusBarContrastEnforced(false);
+        }
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
                 .setAppearanceLightStatusBars(!dark);
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
@@ -161,7 +189,12 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
     public boolean dispatchKeyEvent(android.view.KeyEvent event) {
         int code = event.getKeyCode();
         boolean volumeKey = code == android.view.KeyEvent.KEYCODE_VOLUME_DOWN || code == android.view.KeyEvent.KEYCODE_VOLUME_UP;
-        if (volumeNav && volumeKey && bridge != null) {
+        if (splashPlaying && code == android.view.KeyEvent.KEYCODE_BACK && bridge != null) {
+            // الصفحة قد لا تكون حمّلت التطبيق بعد، فلا مستمع للرجوع فيها: نرسله إلى شاشة البداية
+            if (event.getAction() == android.view.KeyEvent.ACTION_UP) bridge.triggerWindowJSEvent("splashBack");
+            return true;
+        }
+        if (volumeNav && !splashPlaying && volumeKey && bridge != null) {
             long now = android.os.SystemClock.uptimeMillis();
             boolean first = event.getRepeatCount() == 0;
             if (first) volumeRepeatStep = 0;

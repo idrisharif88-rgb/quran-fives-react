@@ -1,0 +1,63 @@
+/* «شاشة البداية» (SplashSettings) */
+.splash-settings__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px;
+}
+
+.splash-settings__theme {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: none;
+  color: var(--app-text);
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.splash-settings__theme.is-on { border-color: var(--app-accent-ink); }
+.splash-settings__theme:focus-visible { outline: 2px solid var(--app-accent-ink); outline-offset: 2px; }
+
+.splash-settings__swatch {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+}
+.splash-settings__swatch svg { width: 40px; height: 40px; }
+
+.splash-settings__name { font-size: 14px; font-weight: 800; }
+
+.splash-settings__recite {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.splash-settings__recite > span { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.splash-settings__recite strong { font-size: 16px; color: var(--app-text); }
+.splash-settings__recite small { font-size: 13px; color: var(--app-text-muted, var(--app-text)); opacity: 0.85; }
+.splash-settings__recite input { width: 24px; height: 24px; accent-color: var(--app-accent-deep); flex: none; }
+
+.splash-settings__preview {
+  margin-top: 14px;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--app-accent-deep);
+  color: var(--app-accent-deep-contrast);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}

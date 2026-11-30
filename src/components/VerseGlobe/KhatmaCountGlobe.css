@@ -1,0 +1,27 @@
+/* زرّ «ختماتي» بالأرض: لا دائرة خضراء خلفه، الأرض هي الزرّ بحجم الدائرة القديمة (2.5سم) */
+button.nc-khitma-circle.nc-khitma-circle--globe,
+button.nc-khitma-circle.nc-khitma-circle--globe:hover {
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+/* الأرض 32 من 42 في الشبكة: 2.5سم × 42/32 */
+.khatma-count-globe {
+  --verse-globe-size: 3.28cm;
+  /* النجمة تخرج عن الدائرة القديمة ولا تأخذ مكاناً: الصفّ ودائرة العدّاد بحجمهما الأوّل */
+  margin: -0.39cm;
+}
+
+.khatma-count-globe-label {
+  font-family: var(--app-font-family, 'Tajawal', sans-serif);
+  font-weight: 800;
+  fill: #ffffff;
+  direction: rtl;
+}
+
+/* App.css يضع .nc-khitma-circle svg بحجم 72px لعلامة الصحّ؛ الأرض تملأ مكانها كلّه */
+.nc-khitma-circle .khatma-count-globe svg {
+  width: 100%;
+  height: 100%;
+}

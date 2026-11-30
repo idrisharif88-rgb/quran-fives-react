@@ -19,11 +19,14 @@
     </style>
 
 
-    <!-- نافذة الإقلاع: أخضر الأيقونة وبلاطة المصحف (launch_fives.xml)، ومنها تبدأ شاشة
-         الافتتاح. على أندرويد 12+ يُستعمل نظام الإقلاع الجديد: الأخضر نفسه بلا أيقونة. -->
+    <!-- نافذة الإقلاع: لون مصمت (launch_fives.xml)، ومنه تبدأ شاشة الافتتاح في الصفحة.
+         على أندرويد 12+ يُستعمل نظام الإقلاع الجديد: الأخضر نفسه بلا أيقونة. -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/launch_fives</item>
         <item name="windowSplashScreenBackground">#0E5340</item>
+        <!-- لا نافذة بدء (أندرويد 11 وما قبله): الأخضر الثابت كان يظهر قبل لون شاشة البداية
+             الذي اختاره المستخدم؛ أوّل ما يُرى الآن غطاء NativeSplash بلونه -->
+        <item name="android:windowDisablePreview">true</item>
         <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
