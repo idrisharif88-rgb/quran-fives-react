@@ -1,0 +1,25 @@
+/* صفحة «بقية الخماسيات» فوق العدّاد (تحت ModalDialog 13500) */
+.extra-fives-page {
+  position: fixed; inset: 0; z-index: 13400; display: flex; flex-direction: column;
+  background: var(--app-bg); color: var(--app-text); font-family: 'Tajawal', sans-serif;
+  padding-top: env(safe-area-inset-top, 0px);
+  animation: extra-fives-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes extra-fives-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.extra-fives-bar { display: flex; align-items: center; gap: 6px; padding: 10px 10px 6px; }
+.extra-fives-back { width: 44px; height: 44px; flex: none; border: 0; border-radius: 22px; background: none; color: var(--app-text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.extra-fives-title { margin: 0; font-size: 21px; font-weight: 800; color: var(--app-text-strong); }
+.extra-fives-sub { font-size: 13px; color: var(--app-muted); }
+.extra-fives-grid {
+  flex: 1; min-height: 0; overflow-y: auto; padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px; align-content: start;
+}
+.extra-fives-item {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 6px 12px;
+  border: 1px solid var(--app-border); border-radius: 18px; background: var(--app-surface);
+  font: inherit; color: inherit; cursor: pointer;
+}
+.extra-fives-item:active { transform: scale(0.96); }
+.extra-fives-globe { --verse-globe-size: 74px; margin: 0; }
+.extra-fives-name { font-size: 15px; font-weight: 700; color: var(--app-text-strong); }
+@media (prefers-reduced-motion: reduce) { .extra-fives-page { animation: none; } }

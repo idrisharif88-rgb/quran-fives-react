@@ -46,59 +46,34 @@
 .counter-five-mark.bottom-right { bottom: 0; right: 0; }
 .counter-five-mark.bottom-left { bottom: 0; left: 0; }
 
-.counter-five-mark.more {
-  font-size: 18px;
-}
 
-/* بقية الآيات: صفّ فوق أسفل الدائرة */
-.counter-fives-more {
-  position: absolute;
-  left: 50%;
-  bottom: 48px;
-  transform: translateX(-50%);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  max-width: 100%;
-  padding: 8px;
-  border: 1px solid var(--app-border);
-  border-radius: 16px;
-  background: var(--app-surface);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
-  z-index: 3;
-}
 
 /* رقم الخمسة على الأرض (VerseGlobe بلا خطوط): الزرّ شفّاف، والأرض هي الشكل.
-   «…» يبقى دائرة خضراء */
-.counter-five-mark:not(.more) {
+   «+N» أرضٌ مثلها تفتح صفحة البقية */
+.counter-five-mark {
   width: 74px;
   height: 74px;
   border: none;
   background: none;
   box-shadow: none;
 }
-.counter-five-mark:not(.more):hover,
-.counter-five-mark:not(.more):focus-visible {
+.counter-five-mark:hover,
+.counter-five-mark:focus-visible {
   box-shadow: none;
 }
-.counter-five-mark:not(.more):focus-visible .verse-globe {
+.counter-five-mark:focus-visible .verse-globe {
   outline: 2px solid var(--app-accent-ink);
   outline-offset: 2px;
   border-radius: 50%;
 }
 /* مسافة مريحة بين أيقونات الخمسات ودائرة العدّاد (المالك، 2026-11-30) */
-.counter-five-mark.top-right:not(.more) { transform: translate(14px, -14px); }
-.counter-five-mark.top-left:not(.more) { transform: translate(-14px, -14px); }
-.counter-five-mark.bottom-right:not(.more) { transform: translate(14px, 14px); }
-.counter-five-mark.bottom-left:not(.more) { transform: translate(-14px, 14px); }
-.counter-fives-more .counter-five-mark:not(.more) { transform: none; }
+.counter-five-mark.top-right { transform: translate(14px, -14px); }
+.counter-five-mark.top-left { transform: translate(-14px, -14px); }
+.counter-five-mark.bottom-right { transform: translate(14px, 14px); }
+.counter-five-mark.bottom-left { transform: translate(-14px, 14px); }
 
 .counter-five-globe {
   --verse-globe-size: 74px; /* بحجم رقم آية المطلع (المالك، 2026-11-30) */
   margin: 0;
 }
 
-.counter-fives-more .counter-five-mark {
-  position: static;
-}

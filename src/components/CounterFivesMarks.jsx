@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { fivesOnPage } from '../utils/pageFives';
 import { SURAH_METADATA } from '../data/quranConstants';
 import VerseGlobe from './VerseGlobe/VerseGlobe';
+import CounterExtraFivesPage from './CounterExtraFivesPage';
 import './CounterFivesMarks.css';
 
 // أربع زوايا حول الدائرة، بترتيب القراءة: أعلى يمين، أعلى يسار، أسفل يمين، أسفل يسار
@@ -11,8 +12,9 @@ const labelOf = (m) => `${SURAH_METADATA[m.surah - 1].name} ${m.ayah}`;
 
 /**
  * آيات الصفحة الجارية التي رقمها من مضاعفات الخمسة (5، 10، 15…) أيقوناتٍ في زوايا دائرة العدّاد.
- * أكثر من أربع: ثلاث و«…» يعرض البقية. الضغط على رقم ينتقل إلى خماسيته.
- * @param backRef يضع فيه إغلاق قائمة «…» ما دامت مفتوحة (زرّ الرجوع في الهاتف)
+ * أكثر من أربع: ثلاث، والرابعة أرضٌ عليها «+N» تفتح صفحة مستقلّة بالبقية وحدها (المالك، 2026-12-06).
+ * الضغط على رقم ينتقل إلى خماسيته.
+ * @param backRef يضع فيه إغلاق صفحة البقية ما دامت مفتوحة (زرّ الرجوع في الهاتف)
  */
 export default function CounterFivesMarks({ page, onOpen, backRef, children }) {
   const [moreFor, setMoreFor] = useState(null);   // رقم الصفحة التي فُتحت لها «…»
@@ -49,18 +51,21 @@ export default function CounterFivesMarks({ page, onOpen, backRef, children }) {
       {crowded && (
         <button
           type="button"
-          className={`counter-five-mark more ${CORNERS[CORNERS.length - 1]}`}
-          onClick={() => setMoreFor(isMoreOpen ? null : page)}
+          className={`counter-five-mark is-extra ${CORNERS[CORNERS.length - 1]}`}
+          onClick={() => setMoreFor(page)}
           aria-expanded={isMoreOpen}
-          aria-label="بقية الآيات"
+          aria-label={`بقية الخماسيات: ${rest.length}`}
         >
-          …
+          <VerseGlobe number={`+${rest.length}`} lines={false} className="counter-five-globe" />
         </button>
       )}
       {isMoreOpen && (
-        <div className="counter-fives-more" dir="rtl">
-          {rest.map((m) => mark(m))}
-        </div>
+        <CounterExtraFivesPage
+          page={page}
+          marks={rest}
+          onOpen={(m) => { setMoreFor(null); onOpen(m); }}
+          onBack={() => setMoreFor(null)}
+        />
       )}
     </div>
   );
