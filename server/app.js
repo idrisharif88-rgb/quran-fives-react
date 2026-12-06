@@ -4,6 +4,7 @@ import { createStore, normalizeUser, userKey } from './store.js';
 import { createAccounts, validateEmail } from './accounts.js';
 import { createLimiter } from './rateLimit.js';
 import { createDataCrypto } from './dataCrypto.js';
+import { applyPatch, hashState, validOps } from './statePatch.js';
 import { createOtps } from './otp.js';
 import { createDevices } from './devices.js';
 import { createSessions } from './sessions.js';
@@ -197,6 +198,31 @@ export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpO
     v => typeof v === 'object' && v !== null, { updatedAt: 0, state: null });
   versioned('/api/khitma', 'khitma.json', 'list',
     v => Array.isArray(v), { updatedAt: 0, list: [] });
+
+  // التغييرات وحدها (statePatch.js): الجهاز يرسل الفرق عن نسخة الخادم التي رآها، مع بصمتها
+  // وبصمة الناتج. أي اختلاف يُردّ 412 فيرفع الجهاز الحالة كاملة بـ PUT — لا تنحرف النسخة بصمت.
+  // نفس عقد PUT: baseUpdatedAt (409 إن تغيّرت) و writeId (الإعادة المكرّرة نجاح).
+  app.patch('/api/state', requireAccount, async (req, res) => {
+    const { baseUpdatedAt, writeId, ops, baseHash, resultHash } = req.body || {};
+    if (typeof baseUpdatedAt !== 'number' || !validOps(ops) || typeof baseHash !== 'string' || typeof resultHash !== 'string') {
+      return res.status(400).json({ error: 'حمولة غير صالحة' });
+    }
+    const current = await store.read(req.userKey, 'state.json', { updatedAt: 0, state: null });
+    if (writeId && writeId === current.writeId) return res.json({ ok: true, updatedAt: current.updatedAt });
+    if (baseUpdatedAt !== current.updatedAt) {
+      return res.status(409).json({ error: 'تعارض: النسخة تغيّرت على الخادم', updatedAt: current.updatedAt });
+    }
+    if (!current.state || hashState(current.state) !== baseHash) {
+      return res.status(412).json({ error: 'الأساس لا يطابق — ارفع الحالة كاملة', code: 'base-mismatch' });
+    }
+    const next = applyPatch(current.state, ops);
+    if (typeof next !== 'object' || next === null || hashState(next) !== resultHash) {
+      return res.status(412).json({ error: 'الناتج لا يطابق — ارفع الحالة كاملة', code: 'result-mismatch' });
+    }
+    const updatedAt = Date.now();
+    await store.write(req.userKey, 'state.json', { updatedAt, state: next, writeId });
+    res.json({ ok: true, updatedAt });
+  });
 
   registerFileRoutes(app, { store, dataDir, requireAccount, maxFileBytes, maxUserBytes });
   // المكتبة مغلقة إلا لمن فتحها له المشرف (والمشرف دائماً). 403 برمز خاص: ليس «بانتظار الموافقة»

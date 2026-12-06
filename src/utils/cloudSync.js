@@ -1,6 +1,7 @@
 import { SYNC_URL, SYNC_ENABLED } from './syncConfig';
 import { readAccount, authHeaders } from './syncAccount';
-import { getSyncMeta, setSyncMeta, setSyncBase } from './syncMeta';
+import { getSyncMeta, setSyncMeta, setSyncBase, getSyncBase } from './syncMeta';
+import { diffState, hashState } from './statePatch';
 
 // creds: حساب الطلب. الافتراضي هو الحساب المحفوظ على الجهاز؛ null يرسل بلا دخول.
 async function api(path, { creds = readAccount(), ...options } = {}, timeoutMs = 12000) {
@@ -40,16 +41,39 @@ function newWriteId() {
   try { return crypto.randomUUID(); } catch { return String(Date.now()) + '-' + Math.random(); }
 }
 
+// الرفع: التغييرات وحدها (PATCH) حين يُعرف أساس الخادم، وإلا الحالة كاملة (PUT).
+// base = نسخة الخادم عند baseUpdatedAt كما رآها الجهاز. الخادم يتحقّق من بصمتي الأساس والناتج،
+// وأيّ رفض غير التعارض (412 اختلاف، 404/405 خادم قديم، 400) يعيد الرفع كاملاً بالمعرّف نفسه.
+const PATCH_MAX_SHARE = 0.6; // فرق أكبر من 60% من الحالة: الكاملة أبسط
+async function sendState(state, baseUpdatedAt, base, writeId) {
+  const full = JSON.stringify({ state, baseUpdatedAt, writeId });
+  if (base && baseUpdatedAt) {
+    const ops = diffState(base, state);
+    const [baseHash, resultHash] = await Promise.all([hashState(base), hashState(state)]);
+    const body = baseHash && resultHash && JSON.stringify({ ops, baseHash, resultHash, baseUpdatedAt, writeId });
+    if (body && body.length < full.length * PATCH_MAX_SHARE) {
+      try {
+        return await api('/api/state', { method: 'PATCH', body });
+      } catch (e) {
+        if (!e.status || e.status === 409 || e.status >= 500) throw e;
+      }
+    }
+  }
+  return api('/api/state', { method: 'PUT', body: full });
+}
+
 // يرفع الحالة المحلية مستنداً إلى آخر نسخة رآها هذا الجهاز.
 // الخادم هو من يمنح الطابع الزمني، ويرفض الرفع بـ409 إن تغيّرت الحالة منذئذٍ.
 export async function pushLocal(state) {
   if (!SYNC_ENABLED) return;
-  const body = JSON.stringify({ state, baseUpdatedAt: getSyncMeta().updatedAt, writeId: newWriteId() });
+  const baseUpdatedAt = getSyncMeta().updatedAt;
+  const base = getSyncBase();
+  const writeId = newWriteId();
   // ٣ محاولات مع تراجع تصاعدي — تتجاوز الأعطال الشبكية العابرة دون إعلان فشل
   let lastErr;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const result = await api('/api/state', { method: 'PUT', body });
+      const result = await sendState(state, baseUpdatedAt, base, writeId);
       setSyncMeta({ updatedAt: result.updatedAt });
       setSyncBase(state);
       return;
@@ -97,9 +121,9 @@ export async function forcePushLocal(state) {
 // ─── المزامنة التلقائية (autoSync.js): قراءة نسخة الخادم، وكتابة بأساس صريح ───
 export const fetchRemoteState = () => api('/api/state', { method: 'GET' });
 
-export async function putState(state, baseUpdatedAt) {
-  const body = JSON.stringify({ state, baseUpdatedAt, writeId: newWriteId() });
-  const result = await api('/api/state', { method: 'PUT', body });
+// remoteState: نسخة الخادم التي قُرئت للتوّ عند baseUpdatedAt، فيُرفع الفرق عنها وحده
+export async function putState(state, baseUpdatedAt, remoteState = null) {
+  const result = await sendState(state, baseUpdatedAt, remoteState, newWriteId());
   setSyncMeta({ updatedAt: result.updatedAt });
   setSyncBase(state);
   return result.updatedAt;
