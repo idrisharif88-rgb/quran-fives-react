@@ -1,29 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { versesOnPage, versesBetween } from '../utils/pageVerses';
 import useVersesRead from './useVersesRead';
+import { saveCounterSession, takeCounterSession, releaseCounterReturn } from '../utils/counterReturn';
 
 // جلسة العدّاد: «من أي آية تبدأ؟» عند كل فتح، و«أين توقّفت؟» عند الرجوع، ثم العدّ.
 // الخطوات: askStart → (pickStart) → reading → askStop → (pickStop) → done؛ و off بعد تخطّي البدء.
-// خماسية تُفتح من أيقونات العدّاد تغلق العدّاد مؤقّتاً: جلسة تُركت قبل أقل من 10 دقائق تُستأنف بلا سؤال.
-const RESUME_MS = 10 * 60 * 1000;
-let memory = null;   // { step, start, leftAt } جلسة لم تُختم (قراءة، أو «تخطَّ» للبدء)
+// خماسية تُفتح من أيقونات العدّاد تغلق العدّاد مؤقّتاً: الرجوع منها يستأنف الجلسة بلا سؤال (counterReturn.js).
 
 export default function useCounterVerseSession(page) {
   const addRead = useVersesRead();
-  const [state, setState] = useState(() => (
-    memory && Date.now() - memory.leftAt < RESUME_MS
-      ? { step: memory.step, start: memory.start }
-      : { step: 'askStart', start: null }
-  ));
+  const [state, setState] = useState(() => takeCounterSession() || { step: 'askStart', start: null });
   const latest = useRef(state);
   useEffect(() => { latest.current = state; }, [state]);
   const leaving = useRef(false);   // مغادرة مقصودة (رجوع/«تم»/«تخطَّ»): لا تُستأنف
   useEffect(() => () => {
     const { step, start } = latest.current;
-    if (leaving.current) memory = null;
-    else if (step === 'off') memory = { step: 'off', start: null, leftAt: Date.now() };
-    else memory = (step === 'reading' || step === 'askStop' || step === 'pickStop') && start
-      ? { step: 'reading', start, leftAt: Date.now() } : null;
+    if (leaving.current) saveCounterSession(null);
+    else if (step === 'off') saveCounterSession({ step: 'off', start: null });
+    else saveCounterSession((step === 'reading' || step === 'askStop' || step === 'pickStop') && start
+      ? { step: 'reading', start } : null);
   }, []);
 
   const verses = versesOnPage(page);
@@ -34,10 +29,9 @@ export default function useCounterVerseSession(page) {
     const start = state.start || verses[0];
     const count = versesBetween(start.i, v.i);
     const today = count ? addRead(count) : null;
-    memory = null;
     setState({ step: 'done', start, stop: v, count, today });
   };
-  const forget = () => { leaving.current = true; memory = null; };
+  const forget = () => { leaving.current = true; releaseCounterReturn(); };
 
   return {
     ...state,

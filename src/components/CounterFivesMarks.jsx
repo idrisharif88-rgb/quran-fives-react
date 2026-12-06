@@ -3,14 +3,11 @@ import { fivesOnPage } from '../utils/pageFives';
 import { SURAH_METADATA } from '../data/quranConstants';
 import VerseGlobe from './VerseGlobe/VerseGlobe';
 import CounterExtraFivesPage from './CounterExtraFivesPage';
+import { saveExtraPage, takeExtraPage } from '../utils/counterReturn';
 import './CounterFivesMarks.css';
 
 // أربع زوايا حول الدائرة، بترتيب القراءة: أعلى يمين، أعلى يسار، أسفل يمين، أسفل يسار
 const CORNERS = ['top-right', 'top-left', 'bottom-right', 'bottom-left'];
-
-// خماسية فُتحت من صفحة البقية: الرجوع إلى العدّاد يعيد فتح الصفحة نفسها (خلال 10 دقائق)
-const REOPEN_MS = 10 * 60 * 1000;
-let reopenExtra = null;   // { page, at }
 
 const labelOf = (m) => `${SURAH_METADATA[m.surah - 1].name} ${m.ayah}`;
 
@@ -21,11 +18,8 @@ const labelOf = (m) => `${SURAH_METADATA[m.surah - 1].name} ${m.ayah}`;
  * @param backRef يضع فيه إغلاق صفحة البقية ما دامت مفتوحة (زرّ الرجوع في الهاتف)
  */
 export default function CounterFivesMarks({ page, onOpen, backRef, children }) {
-  const [moreFor, setMoreFor] = useState(() => {   // رقم الصفحة التي فُتحت لها صفحة البقية
-    const r = reopenExtra;
-    reopenExtra = null;
-    return r && Date.now() - r.at < REOPEN_MS ? r.page : null;
-  });
+  // رقم الصفحة التي فُتحت لها صفحة البقية؛ تعود مفتوحة بعد خماسية فُتحت منها (counterReturn.js)
+  const [moreFor, setMoreFor] = useState(takeExtraPage);
   const marks = fivesOnPage(page);
   const crowded = marks.length > CORNERS.length;
   const shown = crowded ? marks.slice(0, CORNERS.length - 1) : marks;
@@ -71,7 +65,7 @@ export default function CounterFivesMarks({ page, onOpen, backRef, children }) {
         <CounterExtraFivesPage
           page={page}
           marks={rest}
-          onOpen={(m) => { reopenExtra = { page, at: Date.now() }; setMoreFor(null); onOpen(m); }}
+          onOpen={(m) => { saveExtraPage(page); setMoreFor(null); onOpen(m); }}
           onBack={() => setMoreFor(null)}
         />
       )}

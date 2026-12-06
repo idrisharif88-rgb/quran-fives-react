@@ -110,6 +110,7 @@ import AccountDelete from './components/AccountDelete/AccountDelete';
 import AccountPending from './components/AccountPending';
 import AdminUsersPage from './components/AdminUsers/AdminUsersPage';
 import CounterVerseSession from './components/CounterSession/CounterVerseSession';
+import { holdCounterReturn, dropCounterReturn } from './utils/counterReturn';
 import useAccount from './hooks/useAccount';
 import HomeButton from './components/HomeButton';
 import QuranFal from './components/QuranFal';
@@ -596,12 +597,14 @@ function App() {
   // مغادرة القراءة إلى أيّ شاشة أخرى تُسقط العودة إلى العدّاد
   useEffect(() => {
     if (viewMode !== 'khmasiyat') {
+      if (viewMode !== 'night-counter') dropCounterReturn();
       returnToCounterRef.current = false;
       resumeStopwatchRef.current = false;
     }
   }, [viewMode]);
   const openFivesFromCounter = ({ surah, ayah }) => {
     resumeStopwatchRef.current = stopwatch.isRunning;
+    holdCounterReturn();
     stopwatch.leaveScreen();
     if (stepSize !== DEFAULT_STEP) {
       setStepSize(DEFAULT_STEP);
@@ -2240,6 +2243,7 @@ function App() {
   const goHome = () => {
     mainKeyboard.closeKeyboard();
     returnToCounterRef.current = false;
+    dropCounterReturn();
     setIsMoreMenuOpen(false);
     setIsFontMenuOpen(false);
     setIsPageStartsMenuOpen(false);
@@ -3348,7 +3352,7 @@ function App() {
                 backRef={counterSessionBackRef}
                 onLeave={() => { stopwatch.leaveScreen(); setViewMode('khmasiyat'); }}
               />
-              <CounterPageHead page={activeNightCounter?.value ?? 0} />
+              <CounterPageHead page={activeNightCounter?.value ?? 0} onOpen={openFivesFromCounter} />
               <div className="night-counter-screen">
                 <CounterFivesMarks
                   page={activeNightCounter?.value ?? 0}
