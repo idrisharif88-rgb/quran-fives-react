@@ -3,6 +3,7 @@ import path from 'node:path';
 import { searchLibrary, groupedResults, listBooks, getPassage } from './library/search.js';
 import { SECTIONS } from './library/sources.js';
 import { createLru } from './library/cache.js';
+import { createLimiter } from './rateLimit.js';
 
 // مكتبة الكتب الشيعية (OpenITI): قاعدة SQLite للقراءة فقط على الخادم.
 // تُبنى بـ `node library/build.js` وتُرفع بجانب البيانات؛ إن غابت أجابت المسارات 503
@@ -13,7 +14,7 @@ const toInt = (v, def, min, max) => {
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def;
 };
 
-export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFile }) {
+export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFile, searchLimit = { windowMs: 60 * 1000, max: 30 } }) {
   const file = libraryFile || path.join(dataDir, 'library', 'library.db');
   let db = null;
 
@@ -59,13 +60,22 @@ export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFil
     order: req.query.order === 'book' ? 'book' : 'rank',
   });
 
-  app.get('/api/library/search', requireAccount, withDb((conn, req, res) => {
+  // البحث أثقل ما في المكتبة («قال» عشرات الآلاف من المطابقات): حدّ لكل حساب في الدقيقة.
+  // النصّ الواحد (passage) خفيف فلا يُحدّ. الردّ 429 يسجّله سجلّ الأمان.
+  const searches = createLimiter(searchLimit);
+  const throttle = (req, res, next) => {
+    if (searches.blocked(req.userKey)) return res.status(429).json({ error: 'بحث كثير، انتظر دقيقة', code: 'rate-limited' });
+    searches.hit(req.userKey);
+    next();
+  };
+
+  app.get('/api/library/search', requireAccount, throttle, withDb((conn, req, res) => {
     const p = { ...params(req), limit: toInt(req.query.limit, 20, 1, 50), offset: toInt(req.query.offset, 0, 0, 10000) };
     res.json(cached('search', p, () => ({ results: searchLibrary(conn, p.q, p), limit: p.limit, offset: p.offset })));
   }));
 
   // النتائج مجمّعة حسب الكتاب، مع عدد النتائج في كل كتاب (للوحة الكتب)
-  app.get('/api/library/grouped', requireAccount, withDb((conn, req, res) => {
+  app.get('/api/library/grouped', requireAccount, throttle, withDb((conn, req, res) => {
     const p = params(req);
     res.json(cached('grouped', p, () => groupedResults(conn, p.q, p)));
   }));

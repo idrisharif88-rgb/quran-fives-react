@@ -205,6 +205,26 @@ server {
 ```
 Then run `certbot --nginx -d YOUR_WEB_DOMAIN`, and add `https://YOUR_WEB_DOMAIN` to the Web OAuth client in Google Cloud, under both JavaScript origins and redirect URIs (`https://YOUR_WEB_DOMAIN/`).
 
+## Encryption and backups
+
+**Encrypt account data (once).** Make a key, keep it outside `data/` and outside the backup, and keep a second copy somewhere safe (a password manager). Losing it loses every account.
+```bash
+sudo mkdir -p /etc/quran-sync && sudo sh -c 'openssl rand -hex 32 > /etc/quran-sync/data.key' && sudo chmod 600 /etc/quran-sync/data.key
+cd /opt/quran-sync
+pm2 stop quran-sync
+DATA_KEY_FILE=/etc/quran-sync/data.key node tools/encrypt-data.js data
+DATA_KEY_FILE=/etc/quran-sync/data.key pm2 restart quran-sync --update-env && pm2 save
+```
+The server refuses to start with a wrong key, and warns when it has none.
+
+**Daily backup to another cloud.** Set up an rclone remote once (`rclone config`, e.g. a Google Drive remote named `gdrive`), then:
+```bash
+chmod +x /opt/quran-sync/backup/backup-data.sh
+BACKUP_REMOTE=gdrive:quran-sync-backups /opt/quran-sync/backup/backup-data.sh   # test once
+( crontab -l 2>/dev/null; echo '17 3 * * * BACKUP_REMOTE=gdrive:quran-sync-backups /opt/quran-sync/backup/backup-data.sh >> /var/log/quran-sync-backup.log 2>&1' ) | crontab -
+```
+Restore: `tar -xzf data-YYYY-MM-DD.tar.gz -C /opt/quran-sync` with the server stopped, then start it with the same key.
+
 ## Notes
 - Data lives in `data/users/<key>/` inside the server folder: `account.json` (salted
   scrypt hash, never the code itself), `state.json`, `khitma.json`. `<key>` is a hash of

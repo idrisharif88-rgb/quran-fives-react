@@ -1,6 +1,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { createDataCrypto } from './dataCrypto.js';
 
 // الاسم بصيغته الموحّدة: «Ahmad» و« ahmad » حساب واحد
 export function normalizeUser(user) {
@@ -15,15 +16,18 @@ export function userKey(user) {
 
 // تخزين ملفّات: مجلّد لكل مستخدم تحت data/<subdir>/<key>/
 // users للحسابات وبياناتها، و pending لرموز التأكيد المؤقّتة.
-export function createStore(dataDir, subdir = 'users') {
+// crypto (dataCrypto.js) يشفّر الملفّات عند الكتابة؛ بلا مفتاح تبقى نصّاً.
+export function createStore(dataDir, subdir = 'users', crypto = createDataCrypto(null)) {
   const usersDir = path.join(dataDir, subdir);
 
   const fileOf = (key, name) => path.join(usersDir, key, name);
 
   async function read(key, name, fallback) {
     try {
-      return JSON.parse(await fs.readFile(fileOf(key, name), 'utf8'));
-    } catch {
+      return crypto.open(await fs.readFile(fileOf(key, name), 'utf8'));
+    } catch (e) {
+      // مفتاح ناقص أو خطأ ليس «ملفاً مفقوداً»: يُرمى، فلا يُكتب فوق بيانات لم تُقرأ
+      if (e.code === 'DATA_KEY') throw e;
       return fallback;
     }
   }
@@ -33,7 +37,7 @@ export function createStore(dataDir, subdir = 'users') {
     const file = fileOf(key, name);
     await fs.mkdir(path.dirname(file), { recursive: true });
     const tmp = file + '.tmp';
-    await fs.writeFile(tmp, JSON.stringify(record), 'utf8');
+    await fs.writeFile(tmp, crypto.seal(record), 'utf8');
     await fs.rename(tmp, file);
   }
 
@@ -42,7 +46,7 @@ export function createStore(dataDir, subdir = 'users') {
     const file = fileOf(key, name);
     await fs.mkdir(path.dirname(file), { recursive: true });
     try {
-      await fs.writeFile(file, JSON.stringify(record), { encoding: 'utf8', flag: 'wx' });
+      await fs.writeFile(file, crypto.seal(record), { encoding: 'utf8', flag: 'wx' });
       return true;
     } catch (e) {
       if (e.code === 'EEXIST') return false;
