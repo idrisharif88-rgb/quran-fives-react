@@ -55,6 +55,8 @@
   flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
   padding: 0 16px 24px; display: flex; flex-direction: column; gap: 14px;
 }
+.admin-scroll > * { flex-shrink: 0; }   /* البطاقات (overflow:hidden) كانت تنكمش لتسع الشاشة فلا يبقى ما يُسحب */
+.admin-scroll { -webkit-overflow-scrolling: touch; touch-action: pan-y; }
 .admin-section-title { margin: 0 4px 6px; font-size: 13px; font-weight: 700; color: var(--app-muted); }
 .admin-card {
   list-style: none; margin: 0; padding: 0; overflow: hidden;

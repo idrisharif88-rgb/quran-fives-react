@@ -3,7 +3,7 @@ import { versesOnPage, versesBetween } from '../utils/pageVerses';
 import useVersesRead from './useVersesRead';
 
 // جلسة العدّاد: «من أي آية تبدأ؟» عند كل فتح، و«أين توقّفت؟» عند الرجوع، ثم العدّ.
-// الخطوات: askStart → (pickStart) → reading → askStop → (pickStop) → done.
+// الخطوات: askStart → (pickStart) → reading → askStop → (pickStop) → done؛ و off بعد تخطّي البدء.
 // خماسية تُفتح من أيقونات العدّاد تغلق العدّاد مؤقّتاً: جلسة تُركت قبل أقل من 10 دقائق تُستأنف بلا سؤال.
 const RESUME_MS = 10 * 60 * 1000;
 let memory = null;   // { start, leftAt } جلسة لم تُختم
@@ -42,11 +42,9 @@ export default function useCounterVerseSession(page) {
     choices: state.step === 'askStop' || state.step === 'pickStop' ? (stopChoices.length ? stopChoices : verses) : verses,
     chooseStart,
     chooseStop,
-    skipStart: () => verses[0] && chooseStart(verses[0]),
-    skipStop: () => {
-      const list = stopChoices.length ? stopChoices : verses;
-      if (list.length) chooseStop(list[list.length - 1]);
-    },
+    // «تخطَّ» لا يعدّ شيئاً (المالك، 2026-12-06): تخطّي البدء يُلغي الجلسة فلا يُسأل عند الرجوع،
+    // وتخطّي التوقّف يغادر بلا حفظ.
+    skipStart: () => { memory = null; setState({ step: 'off', start: null }); },
     openPick: () => setState((s) => ({ ...s, step: s.step === 'askStart' ? 'pickStart' : 'pickStop' })),
     closePick: () => setState((s) => ({ ...s, step: s.step === 'pickStart' ? 'askStart' : 'askStop' })),
     askStop: () => setState((s) => ({ ...s, step: 'askStop' })),

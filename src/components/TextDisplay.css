@@ -182,23 +182,30 @@
 }
 
 /* ── الخماسيات «تلمع» (shine) ─────────────────────────────────────────────
-   إطار يتوهّج ببطء بلون التطبيق، ورقم الآية على الأرض الدوّارة (VerseGlobe)،
-   وانزلاق ناعم عند التنقّل: التالي يدخل من اليسار والسابق من اليمين. */
+   خطّ ذهبي لامع يدور حول إطار البطاقة (طلب المالك 2026-12-06)، ورقم الآية على الأرض الدوّارة،
+   وانزلاق عند التنقّل: التالي يدخل من اليسار والسابق من اليمين.
+   الخطّ تدرّج مخروطي في حدود البطاقة يدور بزاوية --shine-angle (@property)؛
+   المتصفّح الذي لا يعرف @property يرى الخطّ ثابتاً. ألوان الذهب ثابتة كألوان الأرض. */
+@property --shine-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
 .verse-card.is-shine {
-  animation: verse-shine-glow 4s ease-in-out infinite;
+  border: 3px solid transparent;
+  background:
+    linear-gradient(var(--app-surface-2), var(--app-surface-2)) padding-box,
+    conic-gradient(from var(--shine-angle),
+      var(--app-accent) 0deg, var(--app-accent) 230deg,
+      #b8860b 262deg, #f5d36b 292deg, #fff6c8 310deg, #f5d36b 326deg, #b8860b 344deg,
+      var(--app-accent) 360deg) border-box;
+  animation: verse-shine-run 4s linear infinite;
 }
-.verse-card.is-shine.slide-next {
-  animation: verse-slide-next 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), verse-shine-glow 4s ease-in-out 0.28s infinite;
-}
-.verse-card.is-shine.slide-prev {
-  animation: verse-slide-prev 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), verse-shine-glow 4s ease-in-out 0.28s infinite;
-}
-@keyframes verse-shine-glow {
-  0%, 100% { box-shadow: 0 0 0 1px var(--app-accent), 0 0 14px 2px var(--app-accent-glow), 0 4px 10px var(--app-shadow); }
-  50% { box-shadow: 0 0 0 1px var(--app-accent), 0 0 26px 6px var(--app-accent-glow), 0 4px 10px var(--app-shadow); }
-}
-@keyframes verse-slide-next { from { transform: translateX(-48px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes verse-slide-prev { from { transform: translateX(48px); opacity: 0; } to { transform: none; opacity: 1; } }
+.verse-card.is-shine.slide-next { animation: verse-slide-next 0.38s cubic-bezier(0.2, 0.8, 0.2, 1), verse-shine-run 4s linear infinite; }
+.verse-card.is-shine.slide-prev { animation: verse-slide-prev 0.38s cubic-bezier(0.2, 0.8, 0.2, 1), verse-shine-run 4s linear infinite; }
+@keyframes verse-shine-run { to { --shine-angle: 360deg; } }
+@keyframes verse-slide-next { from { transform: translateX(-90px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes verse-slide-prev { from { transform: translateX(90px); opacity: 0; } to { transform: none; opacity: 1; } }
 .verse-corner-globe {
   --verse-globe-size: 76px;
   margin: 0;

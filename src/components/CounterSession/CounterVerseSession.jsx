@@ -22,7 +22,8 @@ export default function CounterVerseSession({ page, backRef, onLeave }) {
     askStop: leave,
     pickStop: s.closePick,
     done: leave,
-  }[s.step];
+    off: null,
+  }[s.step] ?? null;
 
   useEffect(() => {
     if (!backRef) return undefined;
@@ -45,8 +46,8 @@ export default function CounterVerseSession({ page, backRef, onLeave }) {
         verses={s.choices}
         onPick={onPick}
         onOpenPage={s.openPick}
-        onSkip={isStart ? s.skipStart : s.skipStop}
-        skipText={isStart ? 'تخطَّ — ابدأ من أوّل الصفحة' : 'تخطَّ — حتى آخر الصفحة'}
+        onSkip={isStart ? s.skipStart : leave}
+        skipText={isStart ? 'تخطَّ — لا تعدّ هذه المرّة' : 'تخطَّ — اخرج بلا عدّ'}
       />
     );
   }
