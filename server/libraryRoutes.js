@@ -14,7 +14,7 @@ const toInt = (v, def, min, max) => {
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def;
 };
 
-export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFile, searchLimit = { windowMs: 60 * 1000, max: 30 } }) {
+export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFile, searchLimit = { windowMs: 60 * 1000, max: 30 }, slowMs = 300 }) {
   const file = libraryFile || path.join(dataDir, 'library', 'library.db');
   let db = null;
 
@@ -40,15 +40,31 @@ export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFil
     }
   };
 
+  // الردّ يحمل ETag (من Express) ويُعاد التحقّق منه في كل مرة: ما لم يتغيّر يعود 304 بلا جسم.
+  // لا max-age: بعد إعادة بناء المكتبة تتغيّر أرقام المقاطع، فالنسخة المحفوظة قد تشير إلى نصّ آخر.
+  const revalidate = (res) => res.set('Cache-Control', 'private, no-cache');
+
+  // قائمة الكتب وأعدادها لا تتغيّر إلا بإعادة بناء القاعدة (ثم إعادة تشغيل الخادم): تُحسب مرة واحدة
+  let books = null;
   app.get('/api/library/books', requireAccount, withDb((conn, req, res) => {
-    res.json({ books: listBooks(conn), sections: SECTIONS });
+    books ??= { books: listBooks(conn), sections: SECTIONS };
+    revalidate(res).json(books);
   }));
 
   const lru = createLru();
   const cached = (kind, p, run) => {
     const key = JSON.stringify([kind, p]);
     let v = lru.get(key);
-    if (v === undefined) lru.set(key, (v = run()));
+    if (v === undefined) lru.set(key, (v = timed(kind, p, run)));
+    return v;
+  };
+
+  // البحث البطيء يُكتب في سجلّ الخادم (pm2 logs) ليُعرف أيّ كلمة تُثقله. بلا حساب ولا عنوان.
+  const timed = (kind, p, run) => {
+    const start = performance.now();
+    const v = run();
+    const ms = Math.round(performance.now() - start);
+    if (ms >= slowMs) console.warn(`library: بحث بطيء ${ms}ms ${kind} «${p.q.slice(0, 40)}» كتب=${p.bookIds.length || 'الكل'}${p.exact ? ' عبارة' : ''}`);
     return v;
   };
 
@@ -83,6 +99,6 @@ export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFil
   app.get('/api/library/passage/:id', requireAccount, withDb((conn, req, res) => {
     const passage = getPassage(conn, toInt(req.params.id, 0, 0, 1e9));
     if (!passage) return res.status(404).json({ error: 'غير موجود' });
-    res.json(passage);
+    revalidate(res).json(passage);
   }));
 }
