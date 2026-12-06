@@ -105,23 +105,23 @@ export function listBooks(db) {
     .sort((a, b) => (order[a.section] ?? 9) - (order[b.section] ?? 9) || a.order - b.order);
 }
 
-// نص مقطع كامل مع مساره (باب ← أب) والمقطعين المجاورين
+// نص مقطع كامل مع مساره (باب ← أب) والمقطعين المجاورين.
+// المسار باستعلام واحد (WITH RECURSIVE) لا استعلام لكل مستوى، والعبارات محضّرة مرة واحدة.
 export function getPassage(db, id) {
-  const p = db.prepare(`
+  const p = stmt(db, `
     SELECT p.id, p.seq, p.text, p.chapter_id, p.book_id, b.uri, b.title AS book, b.author, b.source, b.source_url AS sourceUrl,
            pg.vol, pg.page
     FROM passage p JOIN book b ON b.id = p.book_id LEFT JOIN page pg ON pg.id = p.page_id
     WHERE p.id = ?`).get(id);
   if (!p) return null;
-  const path = [];
-  for (let cid = p.chapter_id; cid && path.length < 8;) {
-    const c = db.prepare('SELECT title, parent_id FROM chapter WHERE id = ?').get(cid);
-    if (!c) break;
-    path.unshift(c.title);
-    cid = c.parent_id;
-  }
-  const near = (op, ord) => db.prepare(`SELECT id FROM passage WHERE book_id = ? AND seq ${op} ? ORDER BY seq ${ord} LIMIT 1`)
-    .get(p.book_id, p.seq)?.id ?? null;
+  const path = p.chapter_id ? stmt(db, `
+    WITH RECURSIVE up(id, parent_id, title, depth) AS (
+      SELECT id, parent_id, title, 0 FROM chapter WHERE id = ?
+      UNION ALL
+      SELECT c.id, c.parent_id, c.title, up.depth + 1 FROM chapter c JOIN up ON c.id = up.parent_id WHERE up.depth < 7
+    ) SELECT title FROM up ORDER BY depth DESC`).all(p.chapter_id).map((r) => r.title) : [];
+  const prevId = stmt(db, 'SELECT id FROM passage WHERE book_id = ? AND seq < ? ORDER BY seq DESC LIMIT 1').get(p.book_id, p.seq)?.id ?? null;
+  const nextId = stmt(db, 'SELECT id FROM passage WHERE book_id = ? AND seq > ? ORDER BY seq ASC LIMIT 1').get(p.book_id, p.seq)?.id ?? null;
   const { chapter_id, book_id, seq, uri, source, sourceUrl, ...rest } = p; // eslint-disable-line no-unused-vars
-  return { ...rest, book: bookInfo(uri, rest.book).name, ...sourceOf(uri, p.vol, p.page), bookId: book_id, chapterPath: path, prevId: near('<', 'DESC'), nextId: near('>', 'ASC') };
+  return { ...rest, book: bookInfo(uri, rest.book).name, ...sourceOf(uri, p.vol, p.page), bookId: book_id, chapterPath: path, prevId, nextId };
 }

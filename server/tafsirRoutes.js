@@ -41,6 +41,7 @@ export function registerTafsirRoutes(app, { requireAccount, file }) {
     }
     const hit = qummiFor(data, s, a);
     if (!hit) return res.status(404).json({ error: 'لا تفسير لهذه الآية' });
-    res.json(hit);
+    // نصّ الآية لا يتغيّر إلا بتحديث الخادم: يُحفظ في الجهاز يوماً، وبعده يُتحقّق منه بـ ETag
+    res.set('Cache-Control', 'private, max-age=86400').json(hit);
   });
 }

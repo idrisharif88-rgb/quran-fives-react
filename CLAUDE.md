@@ -138,6 +138,7 @@ The APK must work with no network. Only recitation audio may hit the internet �
 
 # Library Rules
 
+- **Server speed** (`server/libraryRoutes.js`, `library/search.js`): the book list is computed once per process (the database changes only with a rebuild and a restart); a passage's chapter path is one `WITH RECURSIVE` query, not one per level; statements are prepared once (`stmt`). A search slower than `slowMs` (300 ms) is written to `pm2 logs` with its words, never the account. Passages and the book list answer `Cache-Control: private, no-cache` with Express's ETag, so the phone revalidates and gets 304 — never a `max-age`, because a rebuild renumbers passages. Al-Qummi tafsir is `max-age=86400`. Test 304 with `node:http`, not `fetch`: fetch adds `Cache-Control: no-cache` to any request carrying `If-None-Match`, so it never sees one.
 - **A search saves itself** when results appear and typing stops for 2 s, or on Enter (`useLibrarySearch`, `SAVE_AFTER`); half-typed words and searches with no results are not saved. Opening a result saves too.
 - **Every search is kept** (`libraryRecent.js`, cap 500 only to protect storage), synced as a set (`SET_PATHS` in `syncMerge.js`: a delete on one device stays deleted). `LibraryRecent` is the owner's option A: chips, first 8 + «+N الكل»; «تعديل» makes a tap select, ✕ deletes one, then «احذف المحدّد» or «امسح الكل» (confirm in place).
 
