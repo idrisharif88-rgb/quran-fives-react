@@ -23,3 +23,4 @@
 .extra-fives-globe { --verse-globe-size: 74px; margin: 0; }
 .extra-fives-name { font-size: 15px; font-weight: 700; color: var(--app-text-strong); }
 @media (prefers-reduced-motion: reduce) { .extra-fives-page { animation: none; } }
+.extra-fives-page.is-instant { animation: none; }

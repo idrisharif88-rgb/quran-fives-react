@@ -19,7 +19,8 @@ const labelOf = (m) => `${SURAH_METADATA[m.surah - 1].name} ${m.ayah}`;
  */
 export default function CounterFivesMarks({ page, onOpen, backRef, children }) {
   // رقم الصفحة التي فُتحت لها صفحة البقية؛ تعود مفتوحة بعد خماسية فُتحت منها (counterReturn.js)
-  const [moreFor, setMoreFor] = useState(takeExtraPage);
+  const [restored] = useState(takeExtraPage);   // عائدة من خماسية: تظهر فوراً بلا حركة دخول
+  const [moreFor, setMoreFor] = useState(restored);
   const marks = fivesOnPage(page);
   const crowded = marks.length > CORNERS.length;
   const shown = crowded ? marks.slice(0, CORNERS.length - 1) : marks;
@@ -65,6 +66,7 @@ export default function CounterFivesMarks({ page, onOpen, backRef, children }) {
         <CounterExtraFivesPage
           page={page}
           marks={rest}
+          instant={restored === page}
           onOpen={(m) => { saveExtraPage(page); setMoreFor(null); onOpen(m); }}
           onBack={() => setMoreFor(null)}
         />

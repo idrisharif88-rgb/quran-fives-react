@@ -6,9 +6,9 @@ const BACK = <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke=
 
 // صفحة «بقية الخماسيات» من أيقونة «+N» على دائرة العدّاد: الخماسيات الزائدة وحدها، أرضاً تدور
 // وتحتها اسم السورة. الضغط يفتح الخماسية، و← أو رجوع الهاتف (backRef في CounterFivesMarks) يعيد إلى العدّاد.
-export default function CounterExtraFivesPage({ page, marks, onOpen, onBack }) {
+export default function CounterExtraFivesPage({ page, marks, instant = false, onOpen, onBack }) {
   return (
-    <div className="extra-fives-page" role="dialog" aria-modal="true" aria-label="بقية الخماسيات" dir="rtl">
+    <div className={`extra-fives-page${instant ? ' is-instant' : ''}`} role="dialog" aria-modal="true" aria-label="بقية الخماسيات" dir="rtl">
       <header className="extra-fives-bar">
         <button type="button" className="extra-fives-back" onClick={onBack} aria-label="رجوع إلى العدّاد">{BACK}</button>
         <div>

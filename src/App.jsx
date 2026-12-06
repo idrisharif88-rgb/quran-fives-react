@@ -600,7 +600,7 @@ function App() {
   // الخطوة تصير 5 (الأيقونات خماسيات) فيُحسب الفهرس بها
   // مغادرة القراءة إلى أيّ شاشة أخرى تُسقط العودة إلى العدّاد
   useEffect(() => {
-    if (viewMode !== 'khmasiyat') {
+    if (viewMode !== 'khmasiyat' && viewMode !== 'page-starts') {
       if (viewMode !== 'night-counter') dropCounterReturn();
       returnToCounterRef.current = false;
       resumeStopwatchRef.current = false;
@@ -616,6 +616,17 @@ function App() {
     }
     setCurrentIndex(indexForSurahAyah(surah, ayah, DEFAULT_STEP));
     setViewMode('khmasiyat');
+    returnToCounterRef.current = true;
+  };
+
+  // مطلع الصفحة فوق دائرة العدّاد: يفتح آيته نفسها في «بدايات الصفحات»، والرجوع يعيد إلى العدّاد بلا سؤال
+  const openPageStartFromCounter = (page) => {
+    resumeStopwatchRef.current = stopwatch.isRunning;
+    holdCounterReturn();
+    stopwatch.leaveScreen();
+    loadPageStartsData();
+    setCurrentPageIndex(page - 1);
+    setViewMode('page-starts');
     returnToCounterRef.current = true;
   };
 
@@ -2208,6 +2219,14 @@ function App() {
       counterSessionBackRef.current();
       return true;
     }
+    // خماسية أو مطلع صفحة فُتح من العدّاد: الرجوع يعيد إلى العدّاد على صفحته
+    if ((viewMode === 'khmasiyat' || viewMode === 'page-starts') && returnToCounterRef.current) {
+      returnToCounterRef.current = false;
+      if (resumeStopwatchRef.current) stopwatch.start();
+      resumeStopwatchRef.current = false;
+      setViewMode('night-counter');
+      return true;
+    }
     if (viewMode === 'starred' || viewMode === 'shared-verses' || viewMode === 'night-counter' || viewMode === 'page-starts' || viewMode === 'page-ends' || viewMode === 'surah-fives' || viewMode === 'surah-pages') {
       // مغادرة العدّاد: إيقاف مؤقت + تصفير الجولة الحالية فقط — تبقى الجولات المحفوظة
       if (viewMode === 'night-counter') stopwatch.leaveScreen();
@@ -2215,14 +2234,6 @@ function App() {
       return true;
     }
 
-    // خماسية فُتحت من أيقونات العدّاد: الرجوع يعيد إلى العدّاد على صفحته
-    if (viewMode === 'khmasiyat' && returnToCounterRef.current) {
-      returnToCounterRef.current = false;
-      if (resumeStopwatchRef.current) stopwatch.start();
-      resumeStopwatchRef.current = false;
-      setViewMode('night-counter');
-      return true;
-    }
 
     // على الشاشة الرئيسية: عرض تأكيد خروج احترافي بدل التوست الأصلي
     setIsExitConfirmOpen(true);
@@ -2861,7 +2872,7 @@ function App() {
               <button
                 className="action-icon"
                 title="العودة للقراءة"
-                onClick={() => setViewMode('khmasiyat')}
+                onClick={() => { if (isPageStartsMode && returnToCounterRef.current) handleHardwareBack(); else setViewMode('khmasiyat'); }}
               >
                 <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
                   <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
@@ -3361,7 +3372,7 @@ function App() {
                 backRef={counterSessionBackRef}
                 onLeave={() => { stopwatch.leaveScreen(); setViewMode('khmasiyat'); }}
               />
-              <CounterPageHead page={activeNightCounter?.value ?? 0} onOpen={openFivesFromCounter} />
+              <CounterPageHead page={activeNightCounter?.value ?? 0} onOpen={openPageStartFromCounter} />
               <div className="night-counter-screen">
                 <CounterFivesMarks
                   page={activeNightCounter?.value ?? 0}
