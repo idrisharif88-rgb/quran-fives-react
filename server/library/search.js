@@ -50,14 +50,19 @@ function hydrate(db, ids, q) {
 }
 
 // قائمة واحدة. bookIds فارغة = كل الكتب. order: rank (الأقرب) | book (ترتيب الكتاب)
-export function searchLibrary(db, q, { bookIds = [], limit = 20, offset = 0, exact = false, order = 'rank' } = {}) {
+// after (رقم آخر مقطع معروض) مع order=book: الصفحة التالية بموضعها (keyset) لا بـ OFFSET،
+// فالصفحة العاشرة لا تقرأ التسع قبلها وتتخطّاها. rank يبقى بـ OFFSET: درجات bm25 تُحسب
+// لكل المطابقات في كل صفحة على أيّ حال، فلا يوفّر الموضع شيئاً هناك.
+export function searchLibrary(db, q, { bookIds = [], limit = 20, offset = 0, exact = false, order = 'rank', after = 0 } = {}) {
   const fts = toFtsQuery(q, { exact });
   if (!fts) return [];
+  const byBook = order === 'book';
+  const from = byBook && after ? stmt(db, 'SELECT book_id, seq FROM passage WHERE id = ?').get(after) : null;
   const ids = stmt(db, `SELECT passage_fts.rowid AS id FROM passage_fts
-    ${bookIds.length || order === 'book' ? 'JOIN passage p ON p.id = passage_fts.rowid' : ''}
-    WHERE passage_fts MATCH ? ${inBooks(bookIds)}
-    ORDER BY ${order === 'book' ? 'p.book_id, p.seq' : RANK} LIMIT ? OFFSET ?`)
-    .all(fts, ...bookIds, limit, offset).map((r) => r.id);
+    ${bookIds.length || byBook ? 'JOIN passage p ON p.id = passage_fts.rowid' : ''}
+    WHERE passage_fts MATCH ? ${inBooks(bookIds)} ${from ? 'AND (p.book_id, p.seq) > (?, ?)' : ''}
+    ORDER BY ${byBook ? 'p.book_id, p.seq' : RANK} LIMIT ? OFFSET ?`)
+    .all(fts, ...bookIds, ...(from ? [from.book_id, from.seq] : []), limit, from ? 0 : offset).map((r) => r.id);
   return hydrate(db, ids, q);
 }
 

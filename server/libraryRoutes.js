@@ -86,7 +86,7 @@ export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFil
   };
 
   app.get('/api/library/search', requireAccount, throttle, withDb((conn, req, res) => {
-    const p = { ...params(req), limit: toInt(req.query.limit, 20, 1, 50), offset: toInt(req.query.offset, 0, 0, 10000) };
+    const p = { ...params(req), limit: toInt(req.query.limit, 20, 1, 50), offset: toInt(req.query.offset, 0, 0, 10000), after: toInt(req.query.after, 0, 0, 1e9) };
     res.json(cached('search', p, () => ({ results: searchLibrary(conn, p.q, p), limit: p.limit, offset: p.offset })));
   }));
 
