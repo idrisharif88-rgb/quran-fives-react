@@ -3,6 +3,7 @@ import cors from 'cors';
 import { createStore, normalizeUser, userKey } from './store.js';
 import { createAccounts, validateEmail } from './accounts.js';
 import { createLimiter } from './rateLimit.js';
+import { createDataCrypto } from './dataCrypto.js';
 import { createOtps } from './otp.js';
 import { createDevices } from './devices.js';
 import { createSessions } from './sessions.js';
@@ -20,6 +21,7 @@ const DEFAULT_LIMITS = {
   emailMail: { windowMs: 15 * 60 * 1000, max: 3 },   // رسائل إلى البريد الواحد
   ipFails: { windowMs: 15 * 60 * 1000, max: 20 },    // محاولات دخول فاشلة لكل عنوان
   userFails: { windowMs: 15 * 60 * 1000, max: 30 },  // محاولات فاشلة على الاسم الواحد
+  librarySearch: { windowMs: 60 * 1000, max: 120 },  // بحث المكتبة لكل حساب في الدقيقة
 };
 
 // الخادم خلف nginx و Cloudflare: عنوان الزائر الحقيقي في ترويسة Cloudflare
@@ -42,11 +44,13 @@ function readCreds(req) {
 }
 
 // adminUser: حساب المشرف (المالك) — يوافق على الحسابات الجديدة ولا يحتاج موافقة
-export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpOptions, adminUser = '', maxFileBytes = 50 * 1024 * 1024, maxUserBytes = 200 * 1024 * 1024, libraryFile }) {
+export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpOptions, adminUser = '', maxFileBytes = 50 * 1024 * 1024, maxUserBytes = 200 * 1024 * 1024, libraryFile, dataKey = null }) {
   const adminName = normalizeUser(adminUser);
-  const store = createStore(dataDir);
+  // dataKey (dataCrypto.js): ملفّات الحسابات والبيانات تُكتب مشفّرة
+  const dataCrypto = createDataCrypto(dataKey);
+  const store = createStore(dataDir, 'users', dataCrypto);
   const accounts = createAccounts(store, { maxUsers });
-  const pending = createStore(dataDir, 'pending');
+  const pending = createStore(dataDir, 'pending', dataCrypto);
   const otps = createOtps(pending, otpOptions);
   const devices = createDevices(store);
   const sessions = createSessions(store);
@@ -200,7 +204,7 @@ export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpO
     if (req.isAdmin || (await accounts.permissionsOf(req.email)).library) return next();
     res.status(403).json({ error: 'المكتبة غير مفعّلة لهذا الحساب', code: 'library-off' });
   }
-  registerLibraryRoutes(app, { requireAccount: [...requireAccount, checkLibrary], dataDir, libraryFile });
+  registerLibraryRoutes(app, { requireAccount: [...requireAccount, checkLibrary], dataDir, libraryFile, searchLimit: cfg.librarySearch });
   // تفسير القمي لصفحة التفسير: لمن فتحه له المشرف (والمشرف دائماً)
   async function checkQummi(req, res, next) {
     if (req.isAdmin || (await accounts.permissionsOf(req.email)).qummi) return next();

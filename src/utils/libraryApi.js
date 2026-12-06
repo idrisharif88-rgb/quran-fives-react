@@ -2,10 +2,10 @@ import { SYNC_URL, SYNC_ENABLED } from './syncConfig';
 import { readAccount, authHeaders } from './syncAccount';
 
 // المكتبة على السيرفر (server/libraryRoutes.js). الطلبات بحساب المستخدم كالمزامنة.
-// الخطأ يحمل kind ليعرض الشاشة المناسبة: offline | signin | pending | locked | unavailable | error
+// الخطأ يحمل kind ليعرض الشاشة المناسبة: offline | signin | pending | locked | busy | unavailable | error
 export const LIBRARY_ENABLED = SYNC_ENABLED;
 
-const KIND_BY_STATUS = { 401: 'signin', 403: 'pending', 503: 'unavailable' };
+const KIND_BY_STATUS = { 401: 'signin', 403: 'pending', 429: 'busy', 503: 'unavailable' };
 
 async function get(path, signal) {
   let res;

@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { createApp } from './app.js';
 import { migrateLegacyOwner, validateEmail } from './accounts.js';
 import { createMailer } from './mailer.js';
+import { loadDataKey, createDataCrypto, verifyDataKey } from './dataCrypto.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -29,6 +30,23 @@ if (MAIL_FROM && !/^([^<>]*<[^<>\s@]+@[^<>\s@]+>|[^<>\s@]+@[^<>\s@]+)$/.test(MAI
 }
 const sendMail = createMailer({ apiKey: MAIL_FROM && RESEND_API_KEY, from: MAIL_FROM });
 
+// مفتاح تشفير ملفّات الحسابات (dataCrypto.js): DATA_KEY أو ملفّ DATA_KEY_FILE خارج مجلّد البيانات.
+// احفظه في مكان آمن غير النسخة الاحتياطية: بلا المفتاح لا تُقرأ البيانات أبداً.
+let DATA_KEY;
+try {
+  DATA_KEY = loadDataKey();
+} catch (e) {
+  console.error(e.message);
+  process.exit(1);
+}
+if (!DATA_KEY) console.warn('تنبيه: لا DATA_KEY ولا DATA_KEY_FILE — ملفّات الحسابات تُكتب بلا تشفير.');
+try {
+  await verifyDataKey(path.join(DATA_DIR, 'users'), createDataCrypto(DATA_KEY));
+} catch (e) {
+  console.error(e.message);
+  process.exit(1);
+}
+
 // بيانات المالك القديمة (KHITMA_USER/KHITMA_CODE) تُستعمل لنقل بياناته إلى حسابه
 // مرّة واحدة فقط؛ بعدها لا حاجة إليها. OWNER_EMAIL يجعل حسابه بريدياً كغيره
 // (يدخل به وبكلمة سرّه القديمة KHITMA_CODE)، و OWNER_NAME اسم الترحيب.
@@ -41,7 +59,7 @@ if (OWNER_EMAIL && validateEmail(OWNER_EMAIL)) {
 const owner = OWNER_EMAIL || process.env.KHITMA_USER || '';
 if (!owner) console.warn('تنبيه: لا OWNER_EMAIL ولا KHITMA_USER — لا مشرف يوافق على الحسابات الجديدة.');
 
-const { app, store, accounts } = createApp({ dataDir: DATA_DIR, maxUsers: MAX_USERS, sendMail, adminUser: owner, maxFileBytes: MAX_FILE_MB * 1024 * 1024, maxUserBytes: MAX_USER_MB * 1024 * 1024, libraryFile: process.env.LIBRARY_DB || undefined });
+const { app, store, accounts } = createApp({ dataDir: DATA_DIR, maxUsers: MAX_USERS, sendMail, adminUser: owner, maxFileBytes: MAX_FILE_MB * 1024 * 1024, maxUserBytes: MAX_USER_MB * 1024 * 1024, libraryFile: process.env.LIBRARY_DB || undefined, dataKey: DATA_KEY });
 
 const migrated = await migrateLegacyOwner({
   store,
