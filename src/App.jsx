@@ -600,7 +600,7 @@ function App() {
   // الخطوة تصير 5 (الأيقونات خماسيات) فيُحسب الفهرس بها
   // مغادرة القراءة إلى أيّ شاشة أخرى تُسقط العودة إلى العدّاد
   useEffect(() => {
-    if (viewMode !== 'khmasiyat' && viewMode !== 'page-starts') {
+    if (viewMode !== 'khmasiyat') {
       if (viewMode !== 'night-counter') dropCounterReturn();
       returnToCounterRef.current = false;
       resumeStopwatchRef.current = false;
@@ -619,15 +619,32 @@ function App() {
     returnToCounterRef.current = true;
   };
 
-  // مطلع الصفحة فوق دائرة العدّاد: يفتح آيته نفسها في «بدايات الصفحات»، والرجوع يعيد إلى العدّاد بلا سؤال
-  const openPageStartFromCounter = (page) => {
+  // مطلع الصفحة فوق دائرة العدّاد: يفتح آيته نفسها في الخماسيات بخطوة 1 (طلب المالك 2026-12-06)،
+  // والرجوع إلى العدّاد يعيد الخطوة السابقة محوَّلةً بالسورة والآية (restoreStepRef).
+  const restoreStepRef = useRef(null);
+  const openVerseFromCounter = (page) => {
+    const start = PAGE_STARTS[page - 1];
+    if (!start) return;
     resumeStopwatchRef.current = stopwatch.isRunning;
     holdCounterReturn();
     stopwatch.leaveScreen();
-    loadPageStartsData();
-    setCurrentPageIndex(page - 1);
-    setViewMode('page-starts');
+    if (stepSize !== 1) {
+      restoreStepRef.current = restoreStepRef.current ?? stepSize;
+      setStepSize(1);
+      setReviewAnchor(null);   // المرساة محسوبة بفهارس الخطوة السابقة
+    }
+    setCurrentIndex(indexForSurahAyah(start.s, start.a, 1));
+    setViewMode('khmasiyat');
     returnToCounterRef.current = true;
+  };
+  const restoreCounterStep = () => {
+    const prev = restoreStepRef.current;
+    if (prev == null) return;
+    restoreStepRef.current = null;
+    const here = getSurahAndRange(currentIndex, stepSize);
+    setCurrentIndex(here.surah ? indexForSurahAyah(here.surah, here.end, prev) : 0);
+    setStepSize(prev);
+    setReviewAnchor(null);
   };
 
   // الانتقال إلى أوّل مجموعة في سورة (أوّل خماسية عند الخطوة 5)
@@ -2220,8 +2237,9 @@ function App() {
       return true;
     }
     // خماسية أو مطلع صفحة فُتح من العدّاد: الرجوع يعيد إلى العدّاد على صفحته
-    if ((viewMode === 'khmasiyat' || viewMode === 'page-starts') && returnToCounterRef.current) {
+    if (viewMode === 'khmasiyat' && returnToCounterRef.current) {
       returnToCounterRef.current = false;
+      restoreCounterStep();
       if (resumeStopwatchRef.current) stopwatch.start();
       resumeStopwatchRef.current = false;
       setViewMode('night-counter');
@@ -2262,6 +2280,7 @@ function App() {
   const goHome = () => {
     mainKeyboard.closeKeyboard();
     returnToCounterRef.current = false;
+    restoreCounterStep();
     dropCounterReturn();
     setIsMoreMenuOpen(false);
     setIsFontMenuOpen(false);
@@ -2872,7 +2891,7 @@ function App() {
               <button
                 className="action-icon"
                 title="العودة للقراءة"
-                onClick={() => { if (isPageStartsMode && returnToCounterRef.current) handleHardwareBack(); else setViewMode('khmasiyat'); }}
+                onClick={() => setViewMode('khmasiyat')}
               >
                 <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
                   <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
@@ -3372,7 +3391,7 @@ function App() {
                 backRef={counterSessionBackRef}
                 onLeave={() => { stopwatch.leaveScreen(); setViewMode('khmasiyat'); }}
               />
-              <CounterPageHead page={activeNightCounter?.value ?? 0} onOpen={openPageStartFromCounter} />
+              <CounterPageHead page={activeNightCounter?.value ?? 0} onOpen={openVerseFromCounter} />
               <div className="night-counter-screen">
                 <CounterFivesMarks
                   page={activeNightCounter?.value ?? 0}
