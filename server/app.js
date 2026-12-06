@@ -21,7 +21,7 @@ const DEFAULT_LIMITS = {
   emailMail: { windowMs: 15 * 60 * 1000, max: 3 },   // رسائل إلى البريد الواحد
   ipFails: { windowMs: 15 * 60 * 1000, max: 20 },    // محاولات دخول فاشلة لكل عنوان
   userFails: { windowMs: 15 * 60 * 1000, max: 30 },  // محاولات فاشلة على الاسم الواحد
-  librarySearch: { windowMs: 60 * 1000, max: 120 },  // بحث المكتبة لكل حساب في الدقيقة
+  librarySearch: { windowMs: 60 * 1000, max: 30 },  // بحث المكتبة لكل حساب في الدقيقة
 };
 
 // الخادم خلف nginx و Cloudflare: عنوان الزائر الحقيقي في ترويسة Cloudflare

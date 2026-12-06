@@ -14,7 +14,7 @@ const toInt = (v, def, min, max) => {
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def;
 };
 
-export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFile, searchLimit = { windowMs: 60 * 1000, max: 120 } }) {
+export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFile, searchLimit = { windowMs: 60 * 1000, max: 30 } }) {
   const file = libraryFile || path.join(dataDir, 'library', 'library.db');
   let db = null;
 

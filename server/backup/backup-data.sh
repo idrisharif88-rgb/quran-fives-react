@@ -1,6 +1,7 @@
 #!/bin/sh
 # نسخة احتياطية يومية لبيانات الخادم، وتُرفع إلى سحابة أخرى غير سحابة الخادم (rclone).
-# المكتبة لا تُنسخ: تُعاد بناؤها بـ library/fetch-books.sh. مفتاح التشفير لا يُنسخ هنا أبداً.
+# من المكتبة تُنسخ library/local وحدها (كتب محوّلة من Word، ليست في git ولا في OpenITI)؛
+# القاعدة (*.db) وكتب OpenITI (src) يُعاد بناؤها بـ library/fetch-books.sh. مفتاح التشفير لا يُنسخ هنا أبداً.
 #
 # المتغيّرات:
 #   DATA_DIR        مجلّد البيانات            (افتراضياً /opt/quran-sync/data)
@@ -21,7 +22,8 @@ out="$BACKUP_DIR/$name"
 
 # الملفّات تُكتب بإعادة تسمية ذرّية، فالنسخة لا تلتقط ملفاً نصف مكتوب؛ .tmp تُستثنى
 tar -czf "$out.part" -C "$(dirname "$DATA_DIR")" \
-  --exclude="$(basename "$DATA_DIR")/library" --exclude='*.tmp' --exclude='*.part' \
+  --exclude="$(basename "$DATA_DIR")/library/*.db" --exclude="$(basename "$DATA_DIR")/library/src" \
+  --exclude='*.tmp' --exclude='*.part' \
   "$(basename "$DATA_DIR")"
 mv "$out.part" "$out"
 chmod 600 "$out"
