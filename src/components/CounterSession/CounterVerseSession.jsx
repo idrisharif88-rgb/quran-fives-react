@@ -22,7 +22,7 @@ export default function CounterVerseSession({ page, backRef, onLeave }) {
     askStop: leave,
     pickStop: s.closePick,
     done: leave,
-    off: null,
+    off: leave,
   }[s.step] ?? null;
 
   useEffect(() => {

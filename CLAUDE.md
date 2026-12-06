@@ -83,7 +83,7 @@ Establish a baseline first, scope checks to changed files, and grep for orphaned
 - **Counting is by mushaf order** (`pageVerses.js`: `versesOnPage`, `verseOrder` = position in `QURAN_VERSES`), so a session can span pages and surahs; both ends count. A stop before the start counts 0 and saves nothing.
 - **The daily total is synced** (`quran-fives-verses-read-v1`, `{ 'YYYY-MM-DD': n }` by device date, `versesRead.js`): a `SYNCED_LOCAL_KEYS` and `SESSION_STORAGE_KEYS` entry, in `isPristineState` and `SyncScopeList`.
 - **Extra fives open their own page** (owner, 2026-12-06): with more than four fives on a page the circle shows three, and the fourth corner is a `VerseGlobe` showing «+N»; it opens `CounterExtraFivesPage` with only the rest (globe + surah name). ← and phone back (`counterMarksBackRef`) return to the counter.
-- **A five opened from the counter's marks unmounts the session.** It resumes without asking if the counter is reopened within 10 minutes (module `memory` in the hook); otherwise the next opening asks again.
+- **A five opened from the counter's marks unmounts the session.** It resumes without asking (reading, or a skipped start) if the counter is reopened within 10 minutes (module `memory` in the hook); a deliberate leave (back, «تم», «تخطَّ») forgets it, so the next opening asks again. A five opened from the extra-fives page reopens that page on return (`reopenExtra` in `CounterFivesMarks`).
 
 # Page Navigation Rules
 
