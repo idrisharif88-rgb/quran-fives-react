@@ -23,3 +23,25 @@ export function addRead(store, day, count) {
   if (!DAY.test(day) || !Number.isInteger(count) || count <= 0) return store;
   return { ...store, [day]: (store[day] || 0) + count };
 }
+
+const shift = (day, n) => { const [y, m, d] = day.split('-').map(Number); return dayKey(new Date(y, m - 1, d + n)); };
+
+/** إحصاء بسيط: اليوم، آخر 7 أيام، هذا الشهر، المجموع، الأيام المتتالية، أفضل يوم، وأعمدة 7 أيام */
+export function readStats(raw, today = dayKey()) {
+  const store = normalizeRead(raw);
+  const days = Object.keys(store).sort().reverse();
+  const last7 = Array.from({ length: 7 }, (_, k) => { const day = shift(today, k - 6); return { day, n: store[day] || 0 }; });
+  let streak = 0;
+  for (let day = store[today] ? today : shift(today, -1); store[day]; day = shift(day, -1)) streak += 1;
+  const best = days.reduce((b, day) => (store[day] > (b?.n || 0) ? { day, n: store[day] } : b), null);
+  return {
+    today: store[today] || 0,
+    week: last7.reduce((s, d) => s + d.n, 0),
+    month: days.filter((d) => d.slice(0, 7) === today.slice(0, 7)).reduce((s, d) => s + store[d], 0),
+    total: days.reduce((s, d) => s + store[d], 0),
+    streak,
+    best,
+    last7,
+    history: days.map((day) => ({ day, n: store[day] })),
+  };
+}

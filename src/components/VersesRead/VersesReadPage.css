@@ -1,0 +1,41 @@
+/* «الآيات المقروءة»: صفحة كاملة فوق التطبيق، تحت ModalDialog (13500) */
+.vr-page {
+  position: fixed; inset: 0; z-index: 13300; display: flex; flex-direction: column;
+  background: var(--app-bg); color: var(--app-text); font-family: 'Tajawal', sans-serif;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.vr-bar { display: flex; align-items: center; gap: 6px; padding: 10px 10px 6px; }
+.vr-back { width: 44px; height: 44px; border: 0; border-radius: 22px; background: none; color: var(--app-text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.vr-title { margin: 0; font-size: 21px; font-weight: 800; color: var(--app-text-strong); }
+.vr-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 16px calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 14px; }
+.vr-scroll > * { flex-shrink: 0; }
+
+.vr-card {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 16px 14px;
+  border: 1px solid var(--app-border); border-radius: 20px; background: var(--app-surface);
+  font: inherit; color: inherit; cursor: pointer;
+}
+.vr-cell { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.vr-cell strong { font-size: 34px; font-weight: 800; color: var(--app-accent-ink); font-variant-numeric: tabular-nums; }
+.vr-cell small, .vr-tile small { font-size: 14px; color: var(--app-muted); }
+.vr-chevron { color: var(--app-muted); display: inline-flex; transition: transform 0.2s; }
+.vr-card.is-open .vr-chevron { transform: rotate(180deg); }
+
+.vr-details { display: flex; flex-direction: column; gap: 14px; animation: vr-in 0.2s ease; }
+@keyframes vr-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.vr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.vr-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px; border: 1px solid var(--app-border); border-radius: 16px; background: var(--app-surface); }
+.vr-tile strong { font-size: 24px; font-weight: 800; color: var(--app-text-strong); }
+
+.vr-chart { display: flex; align-items: flex-end; gap: 8px; height: 170px; padding: 12px 10px 8px; border: 1px solid var(--app-border); border-radius: 16px; background: var(--app-surface); }
+.vr-col { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; }
+.vr-col i { width: 70%; min-height: 3px; border-radius: 6px 6px 2px 2px; background: var(--app-accent-deep); }
+.vr-col em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--app-text-strong); }
+.vr-col small { font-size: 11px; color: var(--app-muted); }
+
+.vr-history { list-style: none; margin: 0; padding: 0; border: 1px solid var(--app-border); border-radius: 16px; background: var(--app-surface); }
+.vr-history li { display: flex; justify-content: space-between; padding: 12px 14px; border-top: 1px solid var(--app-border); font-size: 15px; }
+.vr-history li:first-child { border-top: 0; }
+.vr-history strong { color: var(--app-accent-ink); }
+.vr-empty { margin: 0; text-align: center; color: var(--app-muted); }
+@media (prefers-reduced-motion: reduce) { .vr-details { animation: none; } }

@@ -34,3 +34,15 @@ describe('versesRead', () => {
     expect(normalizeRead({ [d]: 3, bad: 2, '2026-12-07': -1 })).toEqual({ [d]: 3 });
   });
 });
+
+describe('readStats', () => {
+  it('يحسب اليوم والأسبوع والشهر والمجموع والأيام المتتالية', async () => {
+    const { readStats } = await import('./versesRead');
+    const s = readStats({ '2026-12-06': 10, '2026-12-05': 4, '2026-12-04': 6, '2026-12-01': 3, '2026-11-20': 50 }, '2026-12-06');
+    expect(s).toMatchObject({ today: 10, week: 23, month: 23, total: 73, streak: 3, best: { day: '2026-11-20', n: 50 } });
+    expect(s.last7.map((d) => d.n)).toEqual([0, 3, 0, 0, 6, 4, 10]);
+    expect(s.history[0]).toEqual({ day: '2026-12-06', n: 10 });
+    expect(readStats({ '2026-12-05': 2 }, '2026-12-06').streak).toBe(1);
+    expect(readStats({}, '2026-12-06')).toMatchObject({ total: 0, streak: 0, best: null });
+  });
+});
