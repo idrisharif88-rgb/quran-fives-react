@@ -180,3 +180,34 @@
   background-color: var(--app-surface-2);
   border: 2px solid var(--app-accent);
 }
+
+/* ── الخماسيات «تلمع» (shine) ─────────────────────────────────────────────
+   إطار يتوهّج ببطء بلون التطبيق، ورقم الآية على الأرض الدوّارة (VerseGlobe)،
+   وانزلاق ناعم عند التنقّل: التالي يدخل من اليسار والسابق من اليمين. */
+.verse-card.is-shine {
+  animation: verse-shine-glow 4s ease-in-out infinite;
+}
+.verse-card.is-shine.slide-next {
+  animation: verse-slide-next 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), verse-shine-glow 4s ease-in-out 0.28s infinite;
+}
+.verse-card.is-shine.slide-prev {
+  animation: verse-slide-prev 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), verse-shine-glow 4s ease-in-out 0.28s infinite;
+}
+@keyframes verse-shine-glow {
+  0%, 100% { box-shadow: 0 0 0 1px var(--app-accent), 0 0 14px 2px var(--app-accent-glow), 0 4px 10px var(--app-shadow); }
+  50% { box-shadow: 0 0 0 1px var(--app-accent), 0 0 26px 6px var(--app-accent-glow), 0 4px 10px var(--app-shadow); }
+}
+@keyframes verse-slide-next { from { transform: translateX(-48px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes verse-slide-prev { from { transform: translateX(48px); opacity: 0; } to { transform: none; opacity: 1; } }
+.verse-corner-globe {
+  --verse-globe-size: 76px;
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .verse-corner-globe { --verse-globe-size: 70px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .verse-card.is-shine,
+  .verse-card.is-shine.slide-next,
+  .verse-card.is-shine.slide-prev { animation: none; }
+}

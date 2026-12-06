@@ -1,0 +1,55 @@
+import { useEffect, useRef, useState } from 'react';
+import { versesOnPage, versesBetween } from '../utils/pageVerses';
+import useVersesRead from './useVersesRead';
+
+// جلسة العدّاد: «من أي آية تبدأ؟» عند كل فتح، و«أين توقّفت؟» عند الرجوع، ثم العدّ.
+// الخطوات: askStart → (pickStart) → reading → askStop → (pickStop) → done.
+// خماسية تُفتح من أيقونات العدّاد تغلق العدّاد مؤقّتاً: جلسة تُركت قبل أقل من 10 دقائق تُستأنف بلا سؤال.
+const RESUME_MS = 10 * 60 * 1000;
+let memory = null;   // { start, leftAt } جلسة لم تُختم
+
+export default function useCounterVerseSession(page) {
+  const addRead = useVersesRead();
+  const [state, setState] = useState(() => (
+    memory && Date.now() - memory.leftAt < RESUME_MS
+      ? { step: 'reading', start: memory.start }
+      : { step: 'askStart', start: null }
+  ));
+  const latest = useRef(state);
+  useEffect(() => { latest.current = state; }, [state]);
+  useEffect(() => () => {
+    const { step, start } = latest.current;
+    memory = (step === 'reading' || step === 'askStop' || step === 'pickStop') && start
+      ? { start, leftAt: Date.now() } : null;
+  }, []);
+
+  const verses = versesOnPage(page);
+  const stopChoices = state.start ? verses.filter((v) => v.i >= state.start.i) : verses;
+
+  const chooseStart = (v) => setState({ step: 'reading', start: v });
+  const chooseStop = (v) => {
+    const start = state.start || verses[0];
+    const count = versesBetween(start.i, v.i);
+    const today = count ? addRead(count) : null;
+    memory = null;
+    setState({ step: 'done', start, stop: v, count, today });
+  };
+  const forget = () => { memory = null; };
+
+  return {
+    ...state,
+    verses,
+    choices: state.step === 'askStop' || state.step === 'pickStop' ? (stopChoices.length ? stopChoices : verses) : verses,
+    chooseStart,
+    chooseStop,
+    skipStart: () => verses[0] && chooseStart(verses[0]),
+    skipStop: () => {
+      const list = stopChoices.length ? stopChoices : verses;
+      if (list.length) chooseStop(list[list.length - 1]);
+    },
+    openPick: () => setState((s) => ({ ...s, step: s.step === 'askStart' ? 'pickStart' : 'pickStop' })),
+    closePick: () => setState((s) => ({ ...s, step: s.step === 'pickStart' ? 'askStart' : 'askStop' })),
+    askStop: () => setState((s) => ({ ...s, step: 'askStop' })),
+    forget,
+  };
+}

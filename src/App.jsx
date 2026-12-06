@@ -108,7 +108,8 @@ import WelcomeToast from './components/WelcomeToast';
 import AccountBadge from './components/AccountBadge';
 import AccountDelete from './components/AccountDelete/AccountDelete';
 import AccountPending from './components/AccountPending';
-import AdminUsersSheet from './components/AdminUsersSheet';
+import AdminUsersPage from './components/AdminUsers/AdminUsersPage';
+import CounterVerseSession from './components/CounterSession/CounterVerseSession';
 import useAccount from './hooks/useAccount';
 import HomeButton from './components/HomeButton';
 import QuranFal from './components/QuranFal';
@@ -463,6 +464,7 @@ function App() {
   const celebrationBackRef = useRef(null); // نافذة تهنئة مفتوحة (نتيجة اختبار، ختمة) — تضع هنا دالّة إغلاقها
   const hifzBackRef = useRef(null);      // يضعه HifzScreen حين يكون فوقه شيء مفتوح
   const cornerNavBackRef = useRef(null); // يضعه CornerNav حين تكون قائمة السور أو الخطوة مفتوحة
+  const counterSessionBackRef = useRef(null); // CounterVerseSession: آية البدء والتوقّف
   const counterMarksBackRef = useRef(null); // يضعه CounterFivesMarks حين تكون قائمة «…» مفتوحة
   const reviewRecordingsBackRef = useRef(null); // يضعه ReviewRecorder حين تكون «تسجيلات المراجعة» مفتوحة
   const returnToCounterRef = useRef(false); // خماسية فُتحت من أيقونات العدّاد: الرجوع يعيد إليه
@@ -506,6 +508,7 @@ function App() {
   const ijazatStore = useIjazat(persistedAppState.ijazat);   // إجازاتي: تُزامَن مع الحساب
   const [syncCheckNonce, setSyncCheckNonce] = useState(0);   // يعيد فحص الفتح («تحقّق الآن»)
   const [isAdminUsersOpen, setIsAdminUsersOpen] = useState(false);
+  const adminUsersBackRef = useRef(null); // يضعه AdminUsersPage ما دامت صفحة حساب مفتوحة
   const syncUnlocked = Boolean(account);
   // «الدخول بحساب آخر» يعيد التحميل بعد مسح الجهاز، ثم تُفتح اللوحة على نموذج الدخول
   const [isSyncPanelOpen, setIsSyncPanelOpen] = useState(() => {
@@ -2017,6 +2020,10 @@ function App() {
       return true;
     }
     // قائمة المستخدمين مفتوحة فوق لوحة المزامنة: تُغلق وحدها أوّلاً
+    if (adminUsersBackRef.current) {
+      adminUsersBackRef.current();
+      return true;
+    }
     if (isAdminUsersOpen) {
       setIsAdminUsersOpen(false);
       return true;
@@ -2184,6 +2191,10 @@ function App() {
     }
     if (viewMode === 'quranic-wonders') {
       setViewMode('khmasiyat');
+      return true;
+    }
+    if (viewMode === 'night-counter' && counterSessionBackRef.current) {
+      counterSessionBackRef.current();
       return true;
     }
     if (viewMode === 'starred' || viewMode === 'shared-verses' || viewMode === 'night-counter' || viewMode === 'page-starts' || viewMode === 'page-ends' || viewMode === 'surah-fives' || viewMode === 'surah-pages') {
@@ -3306,7 +3317,10 @@ function App() {
                   <button
                     className="action-icon night-counter-top-btn"
                     title="العودة للقراءة"
-                    onClick={() => { stopwatch.leaveScreen(); setViewMode('khmasiyat'); }}
+                    onClick={() => {
+                      if (counterSessionBackRef.current) { counterSessionBackRef.current(); return; }
+                      stopwatch.leaveScreen(); setViewMode('khmasiyat');
+                    }}
                   >
                     <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
                       <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
@@ -3329,6 +3343,11 @@ function App() {
               />
 
               <ReviewRecorder page={activeNightCounter?.value ?? 0} backRef={reviewRecordingsBackRef} />
+              <CounterVerseSession
+                page={activeNightCounter?.value ?? 0}
+                backRef={counterSessionBackRef}
+                onLeave={() => { stopwatch.leaveScreen(); setViewMode('khmasiyat'); }}
+              />
               <CounterPageHead page={activeNightCounter?.value ?? 0} />
               <div className="night-counter-screen">
                 <CounterFivesMarks
@@ -3539,7 +3558,7 @@ function App() {
               onImport: mergeVerseNotes,
               editorBackRef: noteEditorBackRef,
             } : undefined;
-            return <TextDisplay verses={currentVersesText} cornerNumber={cornerNumber} cornerAction={cornerAction} cardClassName={cardClass} notesFlip={notesFlip} verseStyle={cardClass ? { style: verseStyle.style, onChange: verseStyle.setStyle } : undefined} />;
+            return <TextDisplay verses={currentVersesText} cornerNumber={cornerNumber} cornerAction={cornerAction} cardClassName={cardClass} notesFlip={notesFlip} verseStyle={cardClass ? { style: verseStyle.style, onChange: verseStyle.setStyle } : undefined} shine={viewMode === 'khmasiyat'} />;
           })()}
           {/* The main content area (TextDisplay, shared-verses, surah-fives)
               needs to be scrollable if its content overflows.
@@ -4173,7 +4192,7 @@ function App() {
       <DriveRestoreOffer status={accountStatus} user={account?.user} backRef={driveOfferBackRef} />
       <WelcomeToast account={account} />
       {isAdminUsersOpen && (
-        <AdminUsersSheet onClose={() => setIsAdminUsersOpen(false)} formatTime={formatHijriTimestamp} />
+        <AdminUsersPage onClose={() => setIsAdminUsersOpen(false)} formatTime={formatHijriTimestamp} backRef={adminUsersBackRef} />
       )}
       <CustomKeyboard
         visible={mainKeyboard.showKeyboard}

@@ -21,6 +21,7 @@ export const SYNCED_LOCAL_KEYS = [
   'quran-fives-hifz-home-v1',          // رئيسية الحفظ: مسبحتي وآية التفسير وكتابه (hifzHome.js)
   'quran-fives-khatma-pages-v1',       // الصفحات المنقورة لتقدّم الختمة (khatmaPages.js)
   'quran-fives-library-recent-v1',     // عمليات البحث السابقة في المكتبة (libraryRecent.js)
+  'quran-fives-verses-read-v1',        // الآيات المقروءة كل يوم في العدّاد (versesRead.js)
   'quran-fives-keep-lap-v1',           // «أبقِ الجولة» في ساعة الحفظ (useStopwatch) — تركب مع الرفعة التالية
 ];
 export const LOCAL_SYNC_EVENT = 'quran-fives-local-sync';
