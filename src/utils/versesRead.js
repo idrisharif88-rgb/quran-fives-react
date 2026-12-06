@@ -45,3 +45,16 @@ export function readStats(raw, today = dayKey()) {
     history: days.map((day) => ({ day, n: store[day] })),
   };
 }
+
+/** نسخة بلا الأيام المعطاة */
+export function removeDays(store, days) {
+  const drop = new Set(days);
+  return Object.fromEntries(Object.entries(normalizeRead(store)).filter(([day]) => !drop.has(day)));
+}
+
+/** نصّ المشاركة: ملخّص قصير يُفهم حيث يُرسل */
+export function readShareText(s) {
+  const lines = [`📖 قرأتُ اليوم ${s.today} آية`, `هذا الأسبوع ${s.week} · هذا الشهر ${s.month} · المجموع ${s.total}`];
+  if (s.streak > 1) lines.push(`🔥 ${s.streak} أيام متتالية`);
+  return lines.join('\n');
+}

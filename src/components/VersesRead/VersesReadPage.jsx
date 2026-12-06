@@ -1,68 +1,105 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import useVersesReadStats from '../../hooks/useVersesReadStats';
+import { readShareText } from '../../utils/versesRead';
+import { shareText, copyText } from '../../utils/verseNoteShare';
+import { daysText } from '../../utils/readDates';
+import VersesReadSummary from './VersesReadSummary';
+import VersesReadHistory from './VersesReadHistory';
+import VersesReadMenu from './VersesReadMenu';
+import DeleteAllSheet from './DeleteAllSheet';
+import UndoBar from './UndoBar';
+import { BACK, CLOSE, MORE, TRASH } from './icons';
 import './VersesReadPage.css';
 
-const BACK = <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>;
-const CHEVRON = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>;
-
-const asDate = (day) => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d); };
-const weekday = (day) => asDate(day).toLocaleDateString('ar', { weekday: 'short' });
-const fullDay = (day) => asDate(day).toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long' });
-
-// «الآيات المقروءة» (المالك، 2026-12-06): بطاقة مطويّة (اليوم والمجموع) تنفتح على التفاصيل:
-// أرقام الأسبوع والشهر والأيام المتتالية وأفضل يوم، وأعمدة آخر 7 أيام، وسجلّ الأيام.
+// «الآيات المقروءة» (المالك، 2026-12-06): بطاقة مطويّة تنفتح على التفاصيل وسجلّ الأيام.
+// ⋮ : شارك الملخّص، حدّد أياماً للحذف، احذف الكل (بتأكيد). كل حذف يتبعه «تراجع» 5 ثوانٍ.
+// الرجوع يغلق الطبقة العليا أوّلاً: القائمة، ثم التأكيد، ثم وضع التحديد، ثم الصفحة.
 export default function VersesReadPage({ onClose, backRef }) {
-  const s = useVersesReadStats();
+  const { stats, remove, removeAll, restore } = useVersesReadStats();
   const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [confirmAll, setConfirmAll] = useState(false);
+  const [selected, setSelected] = useState(null);   // Set أثناء وضع التحديد، وإلا null
+  const [toast, setToast] = useState(null);         // { id, text, undo? }
+  const hasData = stats.history.length > 0;
 
+  const back = menu ? () => setMenu(false)
+    : confirmAll ? () => setConfirmAll(false)
+    : selected ? () => setSelected(null)
+    : onClose;
   useEffect(() => {
     if (!backRef) return undefined;
-    backRef.current = onClose;
-    return () => { if (backRef.current === onClose) backRef.current = null; };
-  }, [backRef, onClose]);
+    backRef.current = back;
+    return () => { if (backRef.current === back) backRef.current = null; };
+  });
 
-  const max = Math.max(1, ...s.last7.map((d) => d.n));
+  const say = (text, undo) => setToast({ id: Date.now(), text, undo });
+  const hideToast = useCallback(() => setToast(null), []);
+
+  const share = async () => {
+    const text = readShareText(stats);
+    if (await shareText(text, 'الآيات المقروءة')) return;
+    say(await copyText(text) ? 'نُسخ الملخّص' : 'تعذّرت المشاركة');
+  };
+  const toggleDay = (day) => setSelected((cur) => {
+    const next = new Set(cur);
+    if (next.has(day)) next.delete(day); else next.add(day);
+    return next;
+  });
+  const deleteSelected = () => {
+    const before = remove([...selected]);
+    say(`حُذف ${daysText(selected.size)}`, () => restore(before));
+    setSelected(null);
+  };
+  const deleteAll = () => {
+    const before = removeAll();
+    setConfirmAll(false);
+    say('حُذف السجلّ كلّه', () => restore(before));
+  };
+
   return (
     <div className="vr-page" role="dialog" aria-modal="true" aria-label="الآيات المقروءة" dir="rtl">
-      <header className="vr-bar">
-        <button type="button" className="vr-back" onClick={onClose} aria-label="رجوع">{BACK}</button>
-        <h2 className="vr-title">الآيات المقروءة</h2>
-      </header>
+      {selected ? (
+        <header className="vr-bar is-selecting">
+          <button type="button" className="vr-icon-btn" onClick={() => setSelected(null)} aria-label="إلغاء التحديد">{CLOSE}</button>
+          <h2 className="vr-title">{selected.size ? `${selected.size} محدّد` : 'حدّد الأيام'}</h2>
+          <button type="button" className="vr-link-btn" onClick={() => setSelected(new Set(selected.size === stats.history.length ? [] : stats.history.map((d) => d.day)))}>
+            {selected.size === stats.history.length ? 'إلغاء الكل' : 'تحديد الكل'}
+          </button>
+        </header>
+      ) : (
+        <header className="vr-bar">
+          <button type="button" className="vr-icon-btn" onClick={onClose} aria-label="رجوع">{BACK}</button>
+          <h2 className="vr-title">الآيات المقروءة</h2>
+          <button type="button" className="vr-icon-btn" onClick={() => setMenu(true)} aria-label="خيارات" aria-haspopup="menu" aria-expanded={menu}>{MORE}</button>
+        </header>
+      )}
+
       <div className="vr-scroll">
-        <button type="button" className={`vr-card ${open ? 'is-open' : ''}`} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-          <span className="vr-cell"><strong>{s.today}</strong><small>اليوم</small></span>
-          <span className="vr-cell"><strong>{s.total}</strong><small>المجموع</small></span>
-          <span className="vr-chevron">{CHEVRON}</span>
-        </button>
-        {open && (
-          <div className="vr-details">
-            <div className="vr-grid">
-              <span className="vr-tile"><strong>{s.week}</strong><small>آخر 7 أيام</small></span>
-              <span className="vr-tile"><strong>{s.month}</strong><small>هذا الشهر</small></span>
-              <span className="vr-tile"><strong>{s.streak}</strong><small>أيام متتالية</small></span>
-              <span className="vr-tile"><strong>{s.best ? s.best.n : 0}</strong><small>أفضل يوم</small></span>
-            </div>
-            <div className="vr-chart" aria-label="آخر 7 أيام">
-              {s.last7.map((d) => (
-                <span key={d.day} className="vr-col">
-                  <em>{d.n || ''}</em>
-                  <i style={{ height: `${(d.n / max) * 100}%` }} />
-                  <small>{weekday(d.day)}</small>
-                </span>
-              ))}
-            </div>
-            {s.history.length > 0 ? (
-              <ul className="vr-history">
-                {s.history.map((d) => (
-                  <li key={d.day}><span>{fullDay(d.day)}</span><strong>{d.n} آية</strong></li>
-                ))}
-              </ul>
-            ) : (
-              <p className="vr-empty">لا قراءة مسجّلة بعد — اختر آية البدء والتوقّف في العدّاد.</p>
-            )}
-          </div>
+        {!selected && <VersesReadSummary stats={stats} open={open} onToggle={() => setOpen((o) => !o)} />}
+        {(open || selected) && (
+          <VersesReadHistory history={stats.history} selecting={!!selected} selected={selected || new Set()} onToggle={toggleDay} />
         )}
       </div>
+
+      {selected && (
+        <div className="vr-action-bar">
+          <button type="button" className="vr-btn-danger" disabled={!selected.size} onClick={deleteSelected}>
+            {TRASH} احذف{selected.size ? ` (${selected.size})` : ''}
+          </button>
+        </div>
+      )}
+      {menu && (
+        <VersesReadMenu
+          hasData={hasData}
+          onShare={share}
+          onSelect={() => setSelected(new Set())}
+          onDeleteAll={() => setConfirmAll(true)}
+          onClose={() => setMenu(false)}
+        />
+      )}
+      {confirmAll && <DeleteAllSheet days={stats.history.length} total={stats.total} onCancel={() => setConfirmAll(false)} onConfirm={deleteAll} />}
+      {toast && <UndoBar key={toast.id} text={toast.text} onUndo={toast.undo && (() => { toast.undo(); hideToast(); })} onDone={hideToast} />}
     </div>
   );
 }

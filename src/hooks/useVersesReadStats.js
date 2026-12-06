@@ -1,14 +1,25 @@
-import { useEffect, useState } from 'react';
-import { loadStoredState, LOCAL_SYNC_EVENT } from '../utils/persistence';
-import { VERSES_READ_KEY, readStats } from '../utils/versesRead';
+import { useCallback, useEffect, useState } from 'react';
+import { loadStoredState, saveStoredState, LOCAL_SYNC_EVENT } from '../utils/persistence';
+import { VERSES_READ_KEY, normalizeRead, readStats, removeDays } from '../utils/versesRead';
 
-/** إحصاء الآيات المقروءة، يتجدّد عند الحفظ أو المزامنة */
+const load = () => normalizeRead(loadStoredState(VERSES_READ_KEY));
+
+/**
+ * الآيات المقروءة: الإحصاء، والحذف مع التراجع. يتجدّد عند الحفظ أو المزامنة.
+ * الحذف يحفظ في المفتاح المزامَن فيصل إلى الأجهزة الأخرى (الدمج مفتاحاً مفتاحاً).
+ */
 export default function useVersesReadStats() {
-  const [stats, setStats] = useState(() => readStats(loadStoredState(VERSES_READ_KEY)));
+  const [store, setStore] = useState(load);
   useEffect(() => {
-    const reload = () => setStats(readStats(loadStoredState(VERSES_READ_KEY)));
+    const reload = () => setStore(load());
     window.addEventListener(LOCAL_SYNC_EVENT, reload);
     return () => window.removeEventListener(LOCAL_SYNC_EVENT, reload);
   }, []);
-  return stats;
+
+  const write = useCallback((next) => { saveStoredState(VERSES_READ_KEY, next); setStore(next); }, []);
+  /** يحذف ويعيد النسخة السابقة للتراجع */
+  const remove = useCallback((days) => { const before = load(); write(removeDays(before, days)); return before; }, [write]);
+  const removeAll = useCallback(() => { const before = load(); write({}); return before; }, [write]);
+
+  return { stats: readStats(store), remove, removeAll, restore: write };
 }

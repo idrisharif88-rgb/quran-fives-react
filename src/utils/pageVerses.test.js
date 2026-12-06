@@ -46,3 +46,15 @@ describe('readStats', () => {
     expect(readStats({}, '2026-12-06')).toMatchObject({ total: 0, streak: 0, best: null });
   });
 });
+
+describe('removeDays / readShareText', () => {
+  it('يحذف الأيام المختارة وحدها ويكتب الملخّص', async () => {
+    const { removeDays, readShareText } = await import('./versesRead');
+    expect(removeDays({ '2026-12-06': 3, '2026-12-05': 4 }, ['2026-12-05'])).toEqual({ '2026-12-06': 3 });
+    expect(removeDays({ '2026-12-06': 3 }, [])).toEqual({ '2026-12-06': 3 });
+    const text = readShareText({ today: 23, week: 82, month: 82, total: 97, streak: 3 });
+    expect(text).toContain('قرأتُ اليوم 23 آية');
+    expect(text).toContain('🔥 3');
+    expect(readShareText({ today: 1, week: 1, month: 1, total: 1, streak: 1 })).not.toContain('🔥');
+  });
+});
