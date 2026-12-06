@@ -180,3 +180,41 @@
   background-color: var(--app-surface-2);
   border: 2px solid var(--app-accent);
 }
+
+/* ── الخماسيات «تلمع» (shine) ─────────────────────────────────────────────
+   خطّ ذهبي لامع يدور حول إطار البطاقة (طلب المالك 2026-12-06)، ورقم الآية على الأرض الدوّارة،
+   وانزلاق عند التنقّل: التالي يدخل من اليسار والسابق من اليمين.
+   الخطّ تدرّج مخروطي في حدود البطاقة يدور بزاوية --shine-angle (@property)؛
+   المتصفّح الذي لا يعرف @property يرى الخطّ ثابتاً. ألوان الذهب ثابتة كألوان الأرض. */
+@property --shine-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+.verse-card.is-shine {
+  border: 3px solid transparent;
+  background:
+    linear-gradient(var(--app-surface-2), var(--app-surface-2)) padding-box,
+    conic-gradient(from var(--shine-angle),
+      var(--app-accent) 0deg, var(--app-accent) 230deg,
+      #b8860b 262deg, #f5d36b 292deg, #fff6c8 310deg, #f5d36b 326deg, #b8860b 344deg,
+      var(--app-accent) 360deg) border-box;
+  animation: verse-shine-run 4s linear infinite;
+}
+.verse-card.is-shine.slide-next { animation: verse-slide-next 0.38s cubic-bezier(0.2, 0.8, 0.2, 1), verse-shine-run 4s linear infinite; }
+.verse-card.is-shine.slide-prev { animation: verse-slide-prev 0.38s cubic-bezier(0.2, 0.8, 0.2, 1), verse-shine-run 4s linear infinite; }
+@keyframes verse-shine-run { to { --shine-angle: 360deg; } }
+@keyframes verse-slide-next { from { transform: translateX(-90px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes verse-slide-prev { from { transform: translateX(90px); opacity: 0; } to { transform: none; opacity: 1; } }
+.verse-corner-globe {
+  --verse-globe-size: 76px;
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .verse-corner-globe { --verse-globe-size: 70px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .verse-card.is-shine,
+  .verse-card.is-shine.slide-next,
+  .verse-card.is-shine.slide-prev { animation: none; }
+}

@@ -49,5 +49,18 @@ for f in "$OUT"/local/*.mARkdown; do [ -e "$f" ] && FILES="$FILES $f"; done
 
 rm -f "$OUT/library.new.db"
 node --no-warnings library/build.js "$OUT/library.new.db" $FILES
+
+# فحص قبل الاستبدال: كتاب ضائع أو مقاطع ناقصة (>5%) توقف التحديث، والقاعدة الحالية تبقى.
+# لتجاوز الفحص عن قصد (حذف كتاب مثلاً):  FORCE=1 sh library/fetch-books.sh
+if ! node --no-warnings library/compare.js "$OUT/library.db" "$OUT/library.new.db"; then
+  if [ "${FORCE:-}" != 1 ]; then
+    echo "⛔ لم تُستبدل المكتبة. القاعدة الجديدة في $OUT/library.new.db للفحص."
+    exit 1
+  fi
+  echo "⚠️ FORCE=1: استبدال رغم الفحص"
+fi
+
+# النسخة السابقة تبقى للرجوع إليها: sh library/rollback.sh
+[ -f "$OUT/library.db" ] && mv "$OUT/library.db" "$OUT/library.prev.db"
 mv "$OUT/library.new.db" "$OUT/library.db"
 echo "✅ $(du -h "$OUT/library.db" | cut -f1) — أعد التشغيل: pm2 restart quran-sync"

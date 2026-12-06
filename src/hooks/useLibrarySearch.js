@@ -32,7 +32,8 @@ export default function useLibrarySearch() {
     return () => ctrl.abort();
   }, [attempt]);
 
-  const run = useCallback(async (offset) => {
+  // after: آخر مقطع معروض، للصفحة التالية في ترتيب الكتاب (keyset)
+  const run = useCallback(async (offset, after = 0) => {
     ctrlRef.current?.abort();
     const ctrl = new AbortController();
     ctrlRef.current = ctrl;
@@ -42,7 +43,7 @@ export default function useLibrarySearch() {
       // الطلبان معاً لا واحداً بعد الآخر: كتاب واحد يحتاج المجمّعة (للأعداد) والقائمة
       const [g, page] = await Promise.all([
         offset === 0 ? fetchLibraryGrouped(query, opts, ctrl.signal) : null,
-        single ? searchLibrary(query, { ...opts, offset, limit: PAGE }, ctrl.signal) : null,
+        single ? searchLibrary(query, { ...opts, offset, limit: PAGE, after: order === 'book' ? after : 0 }, ctrl.signal) : null,
       ]);
       if (g) setGrouped(g);
       if (page) {
@@ -86,7 +87,7 @@ export default function useLibrarySearch() {
     ...catalog, query, setQuery, selected, setSelected, exact, setExact, order, setOrder,
     groups: grouped.groups, counts: grouped.counts, total, list, single, hasMore, loading, error, recent,
     tooShort: lettersIn(query) < MIN_LETTERS,
-    loadMore: () => run(list.length),
+    loadMore: () => run(list.length, list.at(-1)?.id),
     remember: () => setRecent(rememberSearch(query)),
     forget: (items) => setRecent(forgetSearches(items)),
     clearRecent: () => setRecent(clearSearches()),

@@ -25,8 +25,8 @@
   transition: transform 0.25s ease;
 }
 
-/* في المصحف يتّجه للأسفل: السحبة التالية تعيد النصّ */
-.verse-style-grip.is-mushaf svg {
+/* في النصّ يتّجه للأسفل دائماً (المالك، 2026-12-06)، وفي المصحف للأعلى */
+.verse-style-grip:not(.is-mushaf) svg {
   transform: rotate(180deg);
 }
 

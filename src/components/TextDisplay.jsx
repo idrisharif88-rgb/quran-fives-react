@@ -2,6 +2,7 @@ import { useState } from 'react';
 import VerseNotesBack from './VerseNotesBack';
 import HifzMushafVerses from './hifz/HifzMushafVerses';
 import VerseStyleGrip from './VerseStyleGrip';
+import VerseGlobe from './VerseGlobe/VerseGlobe';
 import { noteKey } from '../utils/verseNotesFile';
 import './TextDisplay.css';
 
@@ -49,7 +50,16 @@ function Verse({ verse }) {
  * @param {object} [verseStyle]    – Text or Madani mushaf face, switched by the arrow on the
  *                                   card's bottom line: { style: 'text' | 'mushaf', onChange }.
  */
-export default function TextDisplay({ verses, cornerNumber, cornerAction, cardClassName = '', notesFlip, verseStyle }) {
+export default function TextDisplay({ verses, cornerNumber, cornerAction, cardClassName = '', notesFlip, verseStyle, shine = false }) {
+  // shine (الخماسيات، اختيار المالك 2026-12-06): إطار يتوهّج، رقم الآية على الأرض الدوّارة،
+  // وانزلاق ناعم عند التنقّل — من اليسار للتالي ومن اليمين للسابق (قراءة من اليمين).
+  const firstId = verses[0] ? verses[0].s * 1000 + verses[0].a : 0;
+  const [prevId, setPrevId] = useState(firstId);
+  const [slide, setSlide] = useState('');
+  if (shine && firstId !== prevId) {
+    setPrevId(firstId);
+    setSlide(firstId > prevId ? 'slide-next' : 'slide-prev');
+  }
   // The turn animation plays only after the user has flipped once, so the
   // card's mount fade-in is not replaced by a flip on first render.
   const [hasFlipped, setHasFlipped] = useState(false);
@@ -62,7 +72,10 @@ export default function TextDisplay({ verses, cornerNumber, cornerAction, cardCl
   const isMushaf = verseStyle?.style === 'mushaf' && verses.length > 0;
 
   const card = (
-    <div className={`verse-card ${cardClassName} ${faceClass}`.trim()}>
+    <div
+      key={shine ? firstId : undefined}
+      className={`verse-card ${cardClassName} ${faceClass} ${shine ? `is-shine ${slide}` : ''}`.trim()}
+    >
       {isBack ? (
         <VerseNotesBack
           verses={verses}
@@ -86,7 +99,9 @@ export default function TextDisplay({ verses, cornerNumber, cornerAction, cardCl
         <div className="verse-corner-row" dir="ltr">
           {!isBack && (
             <div className="verse-corner-number" aria-hidden="true">
-              {cornerNumber ?? ''}
+              {shine && cornerNumber != null
+                ? <VerseGlobe number={cornerNumber} lines={false} className="verse-corner-globe" />
+                : cornerNumber ?? ''}
             </div>
           )}
           {notesFlip && (

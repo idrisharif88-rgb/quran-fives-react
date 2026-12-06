@@ -6,6 +6,7 @@ export const MORE_MENU_ICON_FOR = {
   'المصحف': 'auto_stories',
   'العداد': 'timer',
   'ختماتي': 'task_alt',
+  'الآيات المقروءة': 'book_open_check',
   'المحفوظات': 'bookmarks',
   'إجازاتي': 'award',
   'فقهيات': 'gavel',

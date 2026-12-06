@@ -36,9 +36,12 @@ const queryOf = (q, { bookIds = [], exact = false, order = 'rank' } = {}, extra 
 // { books: [{ id, name, by, section, vols, passages }], sections: [{ id, name }] }
 export const fetchLibraryBooks = (signal) => get('books', signal);
 
+// after: رقم آخر مقطع معروض — الصفحة التالية بموضعها في ترتيب الكتاب (السيرفر يتجاهل offset معه)
 export const searchLibrary = (q, opts = {}, signal) => {
-  const { offset = 0, limit = 20 } = opts;
-  return get(`search?${queryOf(q, opts, { offset: String(offset), limit: String(limit) })}`, signal).then((r) => r.results);
+  const { offset = 0, limit = 20, after = 0 } = opts;
+  const extra = { offset: String(offset), limit: String(limit) };
+  if (after) extra.after = String(after);
+  return get(`search?${queryOf(q, opts, extra)}`, signal).then((r) => r.results);
 };
 
 // { groups: [{ bookId, book, count, hits }], counts: { [bookId]: n } }

@@ -108,7 +108,10 @@ import WelcomeToast from './components/WelcomeToast';
 import AccountBadge from './components/AccountBadge';
 import AccountDelete from './components/AccountDelete/AccountDelete';
 import AccountPending from './components/AccountPending';
-import AdminUsersSheet from './components/AdminUsersSheet';
+import AdminUsersPage from './components/AdminUsers/AdminUsersPage';
+import CounterVerseSession from './components/CounterSession/CounterVerseSession';
+import VersesReadPage from './components/VersesRead/VersesReadPage';
+import { holdCounterReturn, dropCounterReturn } from './utils/counterReturn';
 import useAccount from './hooks/useAccount';
 import HomeButton from './components/HomeButton';
 import QuranFal from './components/QuranFal';
@@ -362,6 +365,9 @@ function App() {
   const closeSecurityLog = useCallback(() => setIsSecurityLogOpen(false), []);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);   // «المكتبة» — لمن أذن له المشرف
   const libraryBackRef = useRef(null);
+  const [isVersesReadOpen, setIsVersesReadOpen] = useState(false);   // «الآيات المقروءة»
+  const versesReadBackRef = useRef(null);
+  const closeVersesRead = useCallback(() => setIsVersesReadOpen(false), []);
   const appScale = useAppScale();   // «حجم العرض»
   const [isScaleOpen, setIsScaleOpen] = useState(false);
   const scaleBackRef = useRef(null);
@@ -463,6 +469,7 @@ function App() {
   const celebrationBackRef = useRef(null); // نافذة تهنئة مفتوحة (نتيجة اختبار، ختمة) — تضع هنا دالّة إغلاقها
   const hifzBackRef = useRef(null);      // يضعه HifzScreen حين يكون فوقه شيء مفتوح
   const cornerNavBackRef = useRef(null); // يضعه CornerNav حين تكون قائمة السور أو الخطوة مفتوحة
+  const counterSessionBackRef = useRef(null); // CounterVerseSession: آية البدء والتوقّف
   const counterMarksBackRef = useRef(null); // يضعه CounterFivesMarks حين تكون قائمة «…» مفتوحة
   const reviewRecordingsBackRef = useRef(null); // يضعه ReviewRecorder حين تكون «تسجيلات المراجعة» مفتوحة
   const returnToCounterRef = useRef(false); // خماسية فُتحت من أيقونات العدّاد: الرجوع يعيد إليه
@@ -506,6 +513,7 @@ function App() {
   const ijazatStore = useIjazat(persistedAppState.ijazat);   // إجازاتي: تُزامَن مع الحساب
   const [syncCheckNonce, setSyncCheckNonce] = useState(0);   // يعيد فحص الفتح («تحقّق الآن»)
   const [isAdminUsersOpen, setIsAdminUsersOpen] = useState(false);
+  const adminUsersBackRef = useRef(null); // يضعه AdminUsersPage ما دامت صفحة حساب مفتوحة
   const syncUnlocked = Boolean(account);
   // «الدخول بحساب آخر» يعيد التحميل بعد مسح الجهاز، ثم تُفتح اللوحة على نموذج الدخول
   const [isSyncPanelOpen, setIsSyncPanelOpen] = useState(() => {
@@ -593,12 +601,14 @@ function App() {
   // مغادرة القراءة إلى أيّ شاشة أخرى تُسقط العودة إلى العدّاد
   useEffect(() => {
     if (viewMode !== 'khmasiyat') {
+      if (viewMode !== 'night-counter') dropCounterReturn();
       returnToCounterRef.current = false;
       resumeStopwatchRef.current = false;
     }
   }, [viewMode]);
   const openFivesFromCounter = ({ surah, ayah }) => {
     resumeStopwatchRef.current = stopwatch.isRunning;
+    holdCounterReturn();
     stopwatch.leaveScreen();
     if (stepSize !== DEFAULT_STEP) {
       setStepSize(DEFAULT_STEP);
@@ -607,6 +617,34 @@ function App() {
     setCurrentIndex(indexForSurahAyah(surah, ayah, DEFAULT_STEP));
     setViewMode('khmasiyat');
     returnToCounterRef.current = true;
+  };
+
+  // مطلع الصفحة فوق دائرة العدّاد: يفتح آيته نفسها في الخماسيات بخطوة 1 (طلب المالك 2026-12-06)،
+  // والرجوع إلى العدّاد يعيد الخطوة السابقة محوَّلةً بالسورة والآية (restoreStepRef).
+  const restoreStepRef = useRef(null);
+  const openVerseFromCounter = (page) => {
+    const start = PAGE_STARTS[page - 1];
+    if (!start) return;
+    resumeStopwatchRef.current = stopwatch.isRunning;
+    holdCounterReturn();
+    stopwatch.leaveScreen();
+    if (stepSize !== 1) {
+      restoreStepRef.current = restoreStepRef.current ?? stepSize;
+      setStepSize(1);
+      setReviewAnchor(null);   // المرساة محسوبة بفهارس الخطوة السابقة
+    }
+    setCurrentIndex(indexForSurahAyah(start.s, start.a, 1));
+    setViewMode('khmasiyat');
+    returnToCounterRef.current = true;
+  };
+  const restoreCounterStep = () => {
+    const prev = restoreStepRef.current;
+    if (prev == null) return;
+    restoreStepRef.current = null;
+    const here = getSurahAndRange(currentIndex, stepSize);
+    setCurrentIndex(here.surah ? indexForSurahAyah(here.surah, here.end, prev) : 0);
+    setStepSize(prev);
+    setReviewAnchor(null);
   };
 
   // الانتقال إلى أوّل مجموعة في سورة (أوّل خماسية عند الخطوة 5)
@@ -2017,6 +2055,10 @@ function App() {
       return true;
     }
     // قائمة المستخدمين مفتوحة فوق لوحة المزامنة: تُغلق وحدها أوّلاً
+    if (adminUsersBackRef.current) {
+      adminUsersBackRef.current();
+      return true;
+    }
     if (isAdminUsersOpen) {
       setIsAdminUsersOpen(false);
       return true;
@@ -2098,6 +2140,10 @@ function App() {
     }
     if (securityLogBackRef.current) {
       securityLogBackRef.current();
+      return true;
+    }
+    if (versesReadBackRef.current) {
+      versesReadBackRef.current();
       return true;
     }
     if (libraryBackRef.current) {
@@ -2186,6 +2232,19 @@ function App() {
       setViewMode('khmasiyat');
       return true;
     }
+    if (viewMode === 'night-counter' && counterSessionBackRef.current) {
+      counterSessionBackRef.current();
+      return true;
+    }
+    // خماسية أو مطلع صفحة فُتح من العدّاد: الرجوع يعيد إلى العدّاد على صفحته
+    if (viewMode === 'khmasiyat' && returnToCounterRef.current) {
+      returnToCounterRef.current = false;
+      restoreCounterStep();
+      if (resumeStopwatchRef.current) stopwatch.start();
+      resumeStopwatchRef.current = false;
+      setViewMode('night-counter');
+      return true;
+    }
     if (viewMode === 'starred' || viewMode === 'shared-verses' || viewMode === 'night-counter' || viewMode === 'page-starts' || viewMode === 'page-ends' || viewMode === 'surah-fives' || viewMode === 'surah-pages') {
       // مغادرة العدّاد: إيقاف مؤقت + تصفير الجولة الحالية فقط — تبقى الجولات المحفوظة
       if (viewMode === 'night-counter') stopwatch.leaveScreen();
@@ -2193,14 +2252,6 @@ function App() {
       return true;
     }
 
-    // خماسية فُتحت من أيقونات العدّاد: الرجوع يعيد إلى العدّاد على صفحته
-    if (viewMode === 'khmasiyat' && returnToCounterRef.current) {
-      returnToCounterRef.current = false;
-      if (resumeStopwatchRef.current) stopwatch.start();
-      resumeStopwatchRef.current = false;
-      setViewMode('night-counter');
-      return true;
-    }
 
     // على الشاشة الرئيسية: عرض تأكيد خروج احترافي بدل التوست الأصلي
     setIsExitConfirmOpen(true);
@@ -2229,6 +2280,8 @@ function App() {
   const goHome = () => {
     mainKeyboard.closeKeyboard();
     returnToCounterRef.current = false;
+    restoreCounterStep();
+    dropCounterReturn();
     setIsMoreMenuOpen(false);
     setIsFontMenuOpen(false);
     setIsPageStartsMenuOpen(false);
@@ -2880,7 +2933,7 @@ function App() {
               </button>
               {isMoreMenuOpen && (
                 <div className="ayah-menu-popover more-menu-popover more-menu-list" dir="rtl" style={{ minWidth: '180px' }}>
-                  {['المصحف', 'العداد', 'ختماتي', 'المحفوظات', 'إجازاتي', ...(isOwner ? ['فقهيات', 'دفتر التحديثات', 'سجل الأخطاء', 'سجل الأمان'] : []), ...(canLibrary ? ['المكتبة'] : []), 'فأل القرآن', 'البحث في القرآن', 'الوضع الليلي', ACCENT_THEME_LABEL, 'الخط', 'حجم العرض', 'شاشة البداية', 'إعدادات الصوت', 'خماسيات - سور', 'اختبار سور', 'عجائب قرآنية', 'شرح البرنامج', 'تواصل معنا', 'مزامنة QR', 'المزامنة السحابية', 'السور المتشابهة في العدد', 'إعادة تعيين التطبيق'].map(option => (
+                  {['المصحف', 'العداد', 'ختماتي', 'الآيات المقروءة', 'المحفوظات', 'إجازاتي', ...(isOwner ? ['فقهيات', 'دفتر التحديثات', 'سجل الأخطاء', 'سجل الأمان'] : []), ...(canLibrary ? ['المكتبة'] : []), 'فأل القرآن', 'البحث في القرآن', 'الوضع الليلي', ACCENT_THEME_LABEL, 'الخط', 'حجم العرض', 'شاشة البداية', 'إعدادات الصوت', 'خماسيات - سور', 'اختبار سور', 'عجائب قرآنية', 'شرح البرنامج', 'تواصل معنا', 'مزامنة QR', 'المزامنة السحابية', 'السور المتشابهة في العدد', 'إعادة تعيين التطبيق'].map(option => (
                     <button
                       key={`more-${option}`}
                       type="button"
@@ -2888,6 +2941,7 @@ function App() {
                       onClick={() => {
                         if (option === 'المصحف') { mainKeyboard.closeKeyboard(); setIsMushafOpen(true); setIsMoreMenuOpen(false); return; }
                         if (option === 'العداد') { setViewMode('night-counter'); setIsMoreMenuOpen(false); return; }
+                        if (option === 'الآيات المقروءة') { mainKeyboard.closeKeyboard(); setIsVersesReadOpen(true); setIsMoreMenuOpen(false); return; }
                         if (option === 'ختماتي') { mainKeyboard.closeKeyboard(); setIsKhatmaListOpen(true); setIsMoreMenuOpen(false); return; }
                         if (option === 'إجازاتي') { mainKeyboard.closeKeyboard(); setIsIjazatOpen(true); setIsMoreMenuOpen(false); return; }
                         if (option === 'المحفوظات') { setIsSavedSessionsOpen(true); setIsMoreMenuOpen(false); return; }
@@ -3306,7 +3360,10 @@ function App() {
                   <button
                     className="action-icon night-counter-top-btn"
                     title="العودة للقراءة"
-                    onClick={() => { stopwatch.leaveScreen(); setViewMode('khmasiyat'); }}
+                    onClick={() => {
+                      if (counterSessionBackRef.current) { counterSessionBackRef.current(); return; }
+                      stopwatch.leaveScreen(); setViewMode('khmasiyat');
+                    }}
                   >
                     <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
                       <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
@@ -3329,7 +3386,12 @@ function App() {
               />
 
               <ReviewRecorder page={activeNightCounter?.value ?? 0} backRef={reviewRecordingsBackRef} />
-              <CounterPageHead page={activeNightCounter?.value ?? 0} />
+              <CounterVerseSession
+                page={activeNightCounter?.value ?? 0}
+                backRef={counterSessionBackRef}
+                onLeave={() => { stopwatch.leaveScreen(); setViewMode('khmasiyat'); }}
+              />
+              <CounterPageHead page={activeNightCounter?.value ?? 0} onOpen={openVerseFromCounter} />
               <div className="night-counter-screen">
                 <CounterFivesMarks
                   page={activeNightCounter?.value ?? 0}
@@ -3539,7 +3601,7 @@ function App() {
               onImport: mergeVerseNotes,
               editorBackRef: noteEditorBackRef,
             } : undefined;
-            return <TextDisplay verses={currentVersesText} cornerNumber={cornerNumber} cornerAction={cornerAction} cardClassName={cardClass} notesFlip={notesFlip} verseStyle={cardClass ? { style: verseStyle.style, onChange: verseStyle.setStyle } : undefined} />;
+            return <TextDisplay verses={currentVersesText} cornerNumber={cornerNumber} cornerAction={cornerAction} cardClassName={cardClass} notesFlip={notesFlip} verseStyle={cardClass ? { style: verseStyle.style, onChange: verseStyle.setStyle } : undefined} shine={viewMode === 'khmasiyat'} />;
           })()}
           {/* The main content area (TextDisplay, shared-verses, surah-fives)
               needs to be scrollable if its content overflows.
@@ -4173,7 +4235,7 @@ function App() {
       <DriveRestoreOffer status={accountStatus} user={account?.user} backRef={driveOfferBackRef} />
       <WelcomeToast account={account} />
       {isAdminUsersOpen && (
-        <AdminUsersSheet onClose={() => setIsAdminUsersOpen(false)} formatTime={formatHijriTimestamp} />
+        <AdminUsersPage onClose={() => setIsAdminUsersOpen(false)} formatTime={formatHijriTimestamp} backRef={adminUsersBackRef} />
       )}
       <CustomKeyboard
         visible={mainKeyboard.showKeyboard}
@@ -4218,6 +4280,7 @@ function App() {
       {isErrorLogOpen && isOwner && <ErrorLogScreen onClose={closeErrorLog} backRef={errorLogBackRef} />}
       {isSecurityLogOpen && isOwner && <SecurityLogScreen onClose={closeSecurityLog} backRef={securityLogBackRef} />}
       {isLibraryOpen && canLibrary && <Library onClose={closeLibrary} backRef={libraryBackRef} />}
+      {isVersesReadOpen && <VersesReadPage onClose={closeVersesRead} backRef={versesReadBackRef} />}
       {isFiqhOpen && isOwner && (
         <div style={{
           position: 'fixed', inset: 0, background: 'var(--app-bg)',

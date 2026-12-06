@@ -4,8 +4,8 @@ import './VerseStyleGrip.css';
 const DRAG_PX = 14;   // سحبة أقصر من هذا لمسة
 
 /**
- * سهم عريض مصمت تحت خطّ البطاقة السفلي (خارجها) يبدّل شكلها: للأعلى ← المصحف المدني، للأسفل ← النصّ.
- * يتّجه السهم نحو الحركة المتاحة، واللمسة وحدها تبدّل أيضاً.
+ * سهم عريض مصمت تحت خطّ البطاقة السفلي (خارجها) يبدّل شكلها: في النصّ يتّجه للأسفل (طلب المالك)،
+ * والسحب للأسفل يفتح المصحف المدني؛ في المصحف يتّجه للأعلى والسحب للأعلى يعيد النصّ. اللمسة وحدها تبدّل أيضاً.
  */
 export default function VerseStyleGrip({ style, onChange }) {
   const startY = useRef(null);
@@ -22,8 +22,8 @@ export default function VerseStyleGrip({ style, onChange }) {
     const dy = e.clientY - startY.current;
     startY.current = null;
     if (Math.abs(dy) < DRAG_PX) onChange(next);
-    else if (dy < 0 && !isMushaf) onChange('mushaf');
-    else if (dy > 0 && isMushaf) onChange('text');
+    else if (dy > 0 && !isMushaf) onChange('mushaf');
+    else if (dy < 0 && isMushaf) onChange('text');
   };
 
   return (

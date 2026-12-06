@@ -24,6 +24,7 @@ export const SESSION_STORAGE_KEYS = [
   'quran-fives-hifz-home-v1',          // رئيسية الحفظ: مسبحتي وآية التفسير وكتابه
   'quran-fives-khatma-pages-v1',       // الصفحات المنقورة لتقدّم الختمة
   'quran-fives-library-recent-v1',     // عمليات البحث السابقة في المكتبة
+  'quran-fives-verses-read-v1',        // الآيات المقروءة كل يوم في العدّاد
 ];
 const KHITMA_CACHE_KEY = 'quran-fives-khitma-cache-v1';
 
@@ -66,5 +67,6 @@ export function isPristineState(state) {
     && !state.activeAyahTest
     && !state.activePageStartsTest
     && isEmpty(state.localStores?.['quran-fives-updates-notebook-v1'])
-    && isEmpty(state.localStores?.['quran-fives-khatma-pages-v1']);
+    && isEmpty(state.localStores?.['quran-fives-khatma-pages-v1'])
+    && isEmpty(state.localStores?.['quran-fives-verses-read-v1']);
 }

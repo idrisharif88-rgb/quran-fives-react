@@ -43,7 +43,7 @@ export async function reconcile(snapshot, attempt = 0) {
     if (!remoteState) {
       if (pristine) return 'none';
       if (deviceDataIsForeign()) return 'emptyCloud';
-      await putState(local, remoteAt);
+      await putState(local, remoteAt, remoteState);
       return 'pushed';
     }
 
@@ -59,7 +59,7 @@ export async function reconcile(snapshot, attempt = 0) {
 
     if (!remoteNews) {
       if (!localNews) return 'none';
-      await putState(local, remoteAt);
+      await putState(local, remoteAt, remoteState);
       return 'pushed';
     }
     if (!localNews) {
@@ -70,7 +70,7 @@ export async function reconcile(snapshot, attempt = 0) {
     // تغيّر الطرفان: دمج، ثم رفع النتيجة. الأحدث يفوز في القيمة الواحدة التي غيّراها معاً.
     const newer = lastLocalEdit() > remoteAt ? 'local' : 'remote';
     const merged = mergeStates(getSyncBase(), local, remoteState, newer);
-    await putState(merged, remoteAt);
+    await putState(merged, remoteAt, remoteState);
     if (deepEqual(merged, local)) return 'pushed';
     writeLocal(merged, getSyncMeta().updatedAt);
     return 'reload';
