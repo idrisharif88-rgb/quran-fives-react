@@ -111,6 +111,8 @@ import AccountPending from './components/AccountPending';
 import AdminUsersPage from './components/AdminUsers/AdminUsersPage';
 import CounterVerseSession from './components/CounterSession/CounterVerseSession';
 import VersesReadPage from './components/VersesRead/VersesReadPage';
+import VirtuesPage from './components/Virtues/VirtuesPage';
+import AmuletsPage from './components/Virtues/AmuletsPage';
 import { holdCounterReturn, dropCounterReturn } from './utils/counterReturn';
 import useAccount from './hooks/useAccount';
 import HomeButton from './components/HomeButton';
@@ -368,6 +370,12 @@ function App() {
   const [isVersesReadOpen, setIsVersesReadOpen] = useState(false);   // «الآيات المقروءة»
   const versesReadBackRef = useRef(null);
   const closeVersesRead = useCallback(() => setIsVersesReadOpen(false), []);
+  const [isVirtuesOpen, setIsVirtuesOpen] = useState(false);   // «خواص السور»
+  const virtuesBackRef = useRef(null);
+  const closeVirtues = useCallback(() => setIsVirtuesOpen(false), []);
+  const [isAmuletsOpen, setIsAmuletsOpen] = useState(false);   // «الأحراز والتعاويذ» بالصلاحية نفسها
+  const amuletsBackRef = useRef(null);
+  const closeAmulets = useCallback(() => setIsAmuletsOpen(false), []);
   const appScale = useAppScale();   // «حجم العرض»
   const [isScaleOpen, setIsScaleOpen] = useState(false);
   const scaleBackRef = useRef(null);
@@ -507,6 +515,7 @@ function App() {
   // بلا حساب لا خروج يُبدَّل به، فالتنقّل مفتوح للزائر
   const canSwitchSection = !account || Boolean(accountStatus?.sectionSwitch);
   const khatmaPages = useKhatmaPages();   // الصفحات المنقورة في العدّادات: مصدر تقدّم الختمة
+  const canVirtues = Boolean(account && (accountStatus?.virtues || accountStatus?.admin));   // «خواص السور» بإذن المشرف، والمالك دائماً (ولو كان الخادم أقدم)
   const canLibrary = Boolean(account && accountStatus?.library);   // «المكتبة» بإذن المشرف (والمشرف دائماً)   // بإذن المشرف: حفظ ⇄ خماسيات بلا خروج
   const hifzHome = useHifzHome();
   const hijriReminder = useHijriReminder(isOwner);   // المشرف: إضافة بدايات الأشهر الهجرية كل شهر
@@ -2146,6 +2155,14 @@ function App() {
       versesReadBackRef.current();
       return true;
     }
+    if (amuletsBackRef.current) {
+      amuletsBackRef.current();
+      return true;
+    }
+    if (virtuesBackRef.current) {
+      virtuesBackRef.current();
+      return true;
+    }
     if (libraryBackRef.current) {
       libraryBackRef.current();
       return true;
@@ -2933,7 +2950,7 @@ function App() {
               </button>
               {isMoreMenuOpen && (
                 <div className="ayah-menu-popover more-menu-popover more-menu-list" dir="rtl" style={{ minWidth: '180px' }}>
-                  {['المصحف', 'العداد', 'ختماتي', 'الآيات المقروءة', 'المحفوظات', 'إجازاتي', ...(isOwner ? ['فقهيات', 'دفتر التحديثات', 'سجل الأخطاء', 'سجل الأمان'] : []), ...(canLibrary ? ['المكتبة'] : []), 'فأل القرآن', 'البحث في القرآن', 'الوضع الليلي', ACCENT_THEME_LABEL, 'الخط', 'حجم العرض', 'شاشة البداية', 'إعدادات الصوت', 'خماسيات - سور', 'اختبار سور', 'عجائب قرآنية', 'شرح البرنامج', 'تواصل معنا', 'مزامنة QR', 'المزامنة السحابية', 'السور المتشابهة في العدد', 'إعادة تعيين التطبيق'].map(option => (
+                  {['المصحف', 'العداد', 'ختماتي', 'الآيات المقروءة', 'المحفوظات', 'إجازاتي', ...(isOwner ? ['فقهيات', 'دفتر التحديثات', 'سجل الأخطاء', 'سجل الأمان'] : []), ...(canLibrary ? ['المكتبة'] : []), ...(canVirtues ? ['خواص السور', 'الأحراز والتعاويذ'] : []), 'فأل القرآن', 'البحث في القرآن', 'الوضع الليلي', ACCENT_THEME_LABEL, 'الخط', 'حجم العرض', 'شاشة البداية', 'إعدادات الصوت', 'خماسيات - سور', 'اختبار سور', 'عجائب قرآنية', 'شرح البرنامج', 'تواصل معنا', 'مزامنة QR', 'المزامنة السحابية', 'السور المتشابهة في العدد', 'إعادة تعيين التطبيق'].map(option => (
                     <button
                       key={`more-${option}`}
                       type="button"
@@ -2948,6 +2965,8 @@ function App() {
                         if (option === 'دفتر التحديثات') { mainKeyboard.closeKeyboard(); setIsNotebookOpen(true); setIsMoreMenuOpen(false); return; }
                         if (option === 'سجل الأخطاء') { setIsErrorLogOpen(true); setIsMoreMenuOpen(false); return; }
                         if (option === 'سجل الأمان') { setIsSecurityLogOpen(true); setIsMoreMenuOpen(false); return; }
+                        if (option === 'خواص السور') { mainKeyboard.closeKeyboard(); setIsVirtuesOpen(true); setIsMoreMenuOpen(false); return; }
+                        if (option === 'الأحراز والتعاويذ') { mainKeyboard.closeKeyboard(); setIsAmuletsOpen(true); setIsMoreMenuOpen(false); return; }
                         if (option === 'المكتبة') { mainKeyboard.closeKeyboard(); setIsLibraryOpen(true); setIsMoreMenuOpen(false); return; }
                         if (option === 'فقهيات') { mainKeyboard.closeKeyboard(); setIsFiqhOpen(true); setIsMoreMenuOpen(false); return; }
                         if (option === 'فأل القرآن') { mainKeyboard.closeKeyboard(); setIsFalOpen(true); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
@@ -3600,6 +3619,7 @@ function App() {
               onSave: saveVerseNote,
               onImport: mergeVerseNotes,
               editorBackRef: noteEditorBackRef,
+              virtues: canVirtues,
             } : undefined;
             return <TextDisplay verses={currentVersesText} cornerNumber={cornerNumber} cornerAction={cornerAction} cardClassName={cardClass} notesFlip={notesFlip} verseStyle={cardClass ? { style: verseStyle.style, onChange: verseStyle.setStyle } : undefined} shine={viewMode === 'khmasiyat'} />;
           })()}
@@ -4281,6 +4301,18 @@ function App() {
       {isSecurityLogOpen && isOwner && <SecurityLogScreen onClose={closeSecurityLog} backRef={securityLogBackRef} />}
       {isLibraryOpen && canLibrary && <Library onClose={closeLibrary} backRef={libraryBackRef} />}
       {isVersesReadOpen && <VersesReadPage onClose={closeVersesRead} backRef={versesReadBackRef} />}
+      {isVirtuesOpen && canVirtues && <VirtuesPage onClose={closeVirtues} backRef={virtuesBackRef} />}
+      {isAmuletsOpen && canVirtues && (
+        <AmuletsPage
+          onClose={closeAmulets}
+          backRef={amuletsBackRef}
+          onJump={(surah, ayah) => {
+            setCurrentIndex(indexForSurahAyah(surah, ayah, stepSize));
+            setViewMode('khmasiyat');
+            setIsAmuletsOpen(false);
+          }}
+        />
+      )}
       {isFiqhOpen && isOwner && (
         <div style={{
           position: 'fixed', inset: 0, background: 'var(--app-bg)',

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خواص السور والآيات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: هادئ، دقيق، مرجعي — فهرس كتاب يُراجَع لا إعلان.
+   IDEA: هامش مصحف مخطوط: السورة عنوان بخط النسخ، والفوائد حواشٍ تحتها، والمصدر رقم صفحة في الحاشية.
+   PICTURE: العمل نفسه هو الصورة: شريط السور، والبحث، والحواشي مرتّبة بالسورة.
+   COLOUR/TYPE: أخضر المصحف الداكن #0e4d36، ذهب #c99a2e للمصدر، أرض بيضاء؛ ليلاً #0f1915. Amiri للعناوين، Tajawal للنص.
+   LAYOUT: رأس فيه العنوان والأرقام والبحث، ثم شريط سور أفقي، ثم أقسام السور عموداً واحداً حتى 860px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1915);--soft:light-dark(#f3f7f4,#16231d);--ink:light-dark(#14201a,#e7efe9);--mute:light-dark(#5b6b62,#9db1a5);--line:light-dark(#dfe8e2,#243a30);--green:light-dark(#0e4d36,#58c08f);--greenbg:light-dark(#0e4d36,#1d5c43);--gold:light-dark(#8a6512,#e4bd5c);--goldbg:light-dark(#fbf3df,#2c2614)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 Tajawal,"Noto Naskh Arabic",sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--greenbg);color:#fff;padding:clamp(26px,4vw,48px) 0 22px}
+h1{font:700 clamp(32px,6vw,48px)/1.15 Amiri,serif;margin:0 0 6px;text-wrap:balance}
+.sub{margin:0;opacity:.88;font-size:16px}
+.nums{display:flex;flex-wrap:wrap;gap:10px 26px;margin:18px 0 0;padding:0;list-style:none}
+.nums b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.nums span{font-size:14px;opacity:.85}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0 10px}
+.search{display:flex;gap:8px;align-items:center}
+.search input{flex:1;height:48px;border:1.5px solid var(--line);border-radius:24px;padding:0 18px;font:inherit;font-size:16px;background:var(--soft);color:var(--ink)}
+.search input:focus{outline:2px solid var(--green);outline-offset:1px}
+.seg{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.seg button{height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--bg)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:thin}
+.chips a{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;background:var(--soft);color:var(--ink);text-decoration:none;font-size:14px;white-space:nowrap}
+.chips a i{font-style:normal;color:var(--mute);font-size:12px}
+.chips a:focus-visible,.seg button:focus-visible{outline:2px solid var(--green)}
+main{padding:8px 0 64px}
+.note{margin:18px 0 6px;padding:12px 16px;border-radius:12px;background:var(--goldbg);color:var(--ink);font-size:15px}
+section{padding-top:26px;scroll-margin-top:170px}
+.sh{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--green);padding-bottom:6px;margin-bottom:6px}
+.sh .no{flex:none;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--green);color:var(--bg);font-weight:800;font-size:15px;align-self:center}
+.sh h2{margin:0;font:700 30px/1.2 Amiri,serif;color:var(--green)}
+.sh small{margin-inline-start:auto;color:var(--mute);font-size:14px;white-space:nowrap}
+ol{list-style:none;margin:0;padding:0}
+ol li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;padding:14px 2px;border-bottom:1px solid var(--line)}
+.vb{grid-row:span 2;align-self:start;min-width:74px;text-align:center;padding:4px 10px;border-radius:10px;border:1.5px solid var(--green);color:var(--green);font-size:14px;font-weight:700;line-height:1.5}
+.vb.all{border-style:dashed;color:var(--mute);border-color:var(--line)}
+.t{margin:0}
+.src{justify-self:start;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--gold);background:var(--goldbg);border-radius:8px;padding:2px 10px;white-space:nowrap}
+mark{background:light-dark(#fff1b8,#5a4a12);color:inherit;border-radius:3px}
+.empty{text-align:center;color:var(--mute);padding:40px 0}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding:20px 0 40px}
+@media(max-width:600px){li{grid-template-columns:minmax(0,1fr)}.vb{grid-row:auto;justify-self:start;min-width:0}.sh h2{font-size:26px}section{scroll-margin-top:200px}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>خواص السور والآيات</h1>
+  <p class="sub">من «خزانة الأسرار في الختوم والأذكار» — السيد محمد تقي المقدم، الجزء الأول، الفصل الرابع «الاستشفاء بالقرآن»، الصفحات 196–296.</p>
+  <ul class="nums"><li><b id="nRows">0</b><span>فائدة</span></li><li><b id="nSurahs">0</b><span>سورة</span></li><li><b id="nVerses">0</b><span>مرتبطة بآيات محددة</span></li></ul>
+</div></header>
+<div class="tools"><div class="wrap">
+  <div class="search"><input id="q" type="search" placeholder="ابحث: سورة، رقم آية، أو كلمة مثل «الرزق» أو «العين»" aria-label="بحث"></div>
+  <div class="seg" role="group" aria-label="نوع الارتباط">
+    <button data-f="all" aria-pressed="true">الكل</button>
+    <button data-f="surah" aria-pressed="false">السورة كاملة</button>
+    <button data-f="verse" aria-pressed="false">آيات محددة</button>
+  </div>
+  <nav class="chips" id="chips" aria-label="السور"></nav>
+</div></div>
+<main class="wrap">
+  <p class="note">كل فائدة ملخّصة في ثلاثين كلمة أو أقل، كما وردت في الكتاب دون حكم على أسانيدها. الرقم الذهبي هو الجزء والصفحة للرجوع إلى النص الكامل.</p>
+  <div id="list"></div>
+</main>
+<footer><div class="wrap">مسودة للمراجعة قبل إدخالها في تطبيق الخماسيات. استُخرجت بقراءة صفحات الكتاب المصوّرة؛ أي خطأ في رقم آية أو صفحة يُصحَّح عند المراجعة.</div></footer>
+<script>__DATA__</script>
+<script>
+{
+const {names, rows} = DATA;
+const toAr = (s) => String(s).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = (s) => String(s).replace(/[ً-ْٰـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+const verseLabel = (a) => a ? 'الآية ' + toAr(a.replace(/-/g, '–').replace(/, /g, '، ')) : 'السورة كاملة';
+const bySurah = new Map();
+rows.forEach((r, i) => { r.i = i; if (!bySurah.has(r.s)) bySurah.set(r.s, []); bySurah.get(r.s).push(r); });
+const order = [...bySurah.keys()].sort((a, b) => a - b);
+order.forEach((s) => bySurah.get(s).sort((x, y) => (x.a ? 1 : 0) - (y.a ? 1 : 0) || x.i - y.i));
+document.getElementById('nRows').textContent = toAr(rows.length);
+document.getElementById('nSurahs').textContent = toAr(order.length);
+document.getElementById('nVerses').textContent = toAr(rows.filter((r) => r.a).length);
+let filter = 'all', query = '';
+const qEl = document.getElementById('q'), list = document.getElementById('list'), chips = document.getElementById('chips');
+const mark = (text, q) => {
+  const safe = esc(text);
+  if (!q) return safe;
+  const n = norm(text), i = n.indexOf(q);
+  if (i < 0) return safe;
+  // يطابق على النص المجرّد ويعلّم الكلمة في النص الأصلي بقدر الإمكان
+  let start = -1, end = -1, k = 0;
+  for (let j = 0; j < text.length; j++) { const c = norm(text[j]); if (!c) continue; if (k === i) start = j; k += c.length; if (k === i + q.length) { end = j + 1; break; } }
+  if (start < 0 || end < 0) return safe;
+  return esc(text.slice(0, start)) + '<mark>' + esc(text.slice(start, end)) + '</mark>' + esc(text.slice(end));
+};
+function render() {
+  const q = norm(query.trim());
+  const num = /^\d+$/.test(query.trim()) ? query.trim() : null;
+  let shown = 0;
+  const parts = [], chipParts = [];
+  order.forEach((s) => {
+    const name = names[s - 1];
+    const items = bySurah.get(s).filter((r) => {
+      if (filter === 'surah' && r.a) return false;
+      if (filter === 'verse' && !r.a) return false;
+      if (!q) return true;
+      if (norm(name).includes(q)) return true;
+      if (num && (String(s) === num || r.a.split(/[^\d]+/).includes(num))) return true;
+      return norm(r.t).includes(q);
+    });
+    if (!items.length) return;
+    shown += items.length;
+    chipParts.push(`<a href="#s${s}">${esc(name)} <i>${toAr(items.length)}</i></a>`);
+    parts.push(`<section id="s${s}"><div class="sh"><span class="no">${toAr(s)}</span><h2>سورة ${esc(name)}</h2><small>${toAr(items.length)} فائدة</small></div><ol>` +
+      items.map((r) => `<li><span class="vb ${r.a ? '' : 'all'}">${verseLabel(r.a)}</span><p class="t">${mark(r.t, num ? '' : q)}</p><span class="src">ج${toAr(r.v)} · ص ${toAr(r.p)}</span></li>`).join('') +
+      '</ol></section>');
+  });
+  list.innerHTML = parts.join('') || '<p class="empty">لا نتائج — جرّب كلمة أخرى أو اسم سورة.</p>';
+  chips.innerHTML = chipParts.join('');
+}
+qEl.addEventListener('input', () => { query = qEl.value; render(); });
+document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+  filter = b.dataset.f;
+  document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  render();
+}));
+render();
+}
+</script>
+</body>
+</html>
