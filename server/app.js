@@ -143,6 +143,7 @@ export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpO
       sectionSwitch: req.isAdmin || permissions.sectionSwitch,
       library: req.isAdmin || permissions.library,
       qummi: req.isAdmin || permissions.qummi,
+      virtues: req.isAdmin || permissions.virtues,
     });
   });
 

@@ -1,5 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import VerseNotesBack from './VerseNotesBack';
+import VerseBackTabs from './Virtues/VerseBackTabs';
+import useSurahVirtues from '../hooks/useSurahVirtues';
+import { virtuesForVerses } from '../utils/surahVirtues';
 import HifzMushafVerses from './hifz/HifzMushafVerses';
 import VerseStyleGrip from './VerseStyleGrip';
 import VerseGlobe from './VerseGlobe/VerseGlobe';
@@ -70,6 +73,20 @@ export default function TextDisplay({ verses, cornerNumber, cornerAction, cardCl
   // علامة التفسير: مصباح على زرّ «i» إن كان لآية من آيات البطاقة تفسير على ظهرها
   const hasNotes = Boolean(notesFlip) && verses.some((verse) => notesFlip.notes?.[noteKey(verse)]?.trim());
   const isMushaf = verseStyle?.style === 'mushaf' && verses.length > 0;
+  // «أسرار»: خواص آيات البطاقة — لمن له صلاحية «خواص السور» وحين يوجد شيء يُعرض
+  const virtueRows = useSurahVirtues(Boolean(notesFlip?.virtues));
+  const virtues = useMemo(() => (virtueRows ? virtuesForVerses(virtueRows, verses) : null), [virtueRows, verses]);
+  const hasVirtues = Boolean(virtues && (virtues.verses.length || virtues.whole.length));
+
+  const notesBack = isBack && (
+    <VerseNotesBack
+      verses={verses}
+      notes={notesFlip.notes}
+      onSave={notesFlip.onSave}
+      onImport={notesFlip.onImport}
+      editorBackRef={notesFlip.editorBackRef}
+    />
+  );
 
   const card = (
     <div
@@ -77,13 +94,7 @@ export default function TextDisplay({ verses, cornerNumber, cornerAction, cardCl
       className={`verse-card ${cardClassName} ${faceClass} ${shine ? `is-shine ${slide}` : ''}`.trim()}
     >
       {isBack ? (
-        <VerseNotesBack
-          verses={verses}
-          notes={notesFlip.notes}
-          onSave={notesFlip.onSave}
-          onImport={notesFlip.onImport}
-          editorBackRef={notesFlip.editorBackRef}
-        />
+        hasVirtues ? <VerseBackTabs virtues={virtues}>{notesBack}</VerseBackTabs> : notesBack
       ) : (
         <div className={`verse-scroll${isMushaf ? ' is-mushaf' : ''}`}>
           {isMushaf

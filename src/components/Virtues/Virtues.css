@@ -1,0 +1,32 @@
+/* «خواص السور»: خطّ تجوال عريض (اختيار المالك، 2026-12-07) */
+.virtue-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.virtue-item { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 12px 0; border-bottom: 1px solid var(--app-border); }
+.virtue-item:last-child { border-bottom: 0; }
+.virtue-tag { font-family: 'Tajawal', sans-serif; font-size: 13px; font-weight: 700; color: var(--app-accent-ink); }
+.virtue-text { margin: 0; font-family: 'Tajawal', sans-serif; font-weight: 700; font-size: 17px; line-height: 1.75; color: var(--app-text); }
+.virtue-src {
+  font-family: 'Tajawal', sans-serif; font-size: 12px; font-weight: 700; padding: 1px 10px; border-radius: 999px;
+  border: 1px solid var(--app-border-strong); color: var(--app-muted);
+}
+.virtue-group { margin: 14px 0 0; font-family: 'Tajawal', sans-serif; font-size: 14px; font-weight: 800; color: var(--app-text-strong); }
+.virtue-group:first-child { margin-top: 0; }
+
+/* تبويبا ظهر البطاقة «تفسير | أسرار» */
+.verse-back-tabs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.verse-back-tablist {
+  flex: none; display: flex; gap: 4px; margin: 50px 46px 0; padding: 3px; border-radius: 999px;
+  background: color-mix(in srgb, var(--app-accent) 12%, transparent);
+}
+.verse-back-tab {
+  flex: 1; height: 34px; border: 0; border-radius: 999px; background: none; cursor: pointer;
+  font-family: 'Tajawal', sans-serif; font-size: 15px; font-weight: 700; color: var(--app-muted);
+}
+.verse-back-tab.is-on { background: var(--app-accent-deep); color: var(--app-accent-deep-contrast); }
+.verse-back-tabs .verse-notes-list { padding-top: 12px; }
+.verse-back-virtues { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 46px 12px; }
+
+/* المرجع (APA 7): مسافة معلّقة كقائمة المراجع، والعنوان مائل */
+.virtues-ref { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--app-border-strong); font-family: 'Tajawal', sans-serif; }
+.virtues-ref h3 { margin: 0 0 6px; font-size: 14px; font-weight: 800; color: var(--app-text-strong); }
+.virtues-ref p { margin: 0; padding-inline-start: 1.5em; text-indent: -1.5em; font-size: 13px; font-weight: 700; line-height: 1.8; color: var(--app-muted); }
+.virtues-ref cite { font-style: italic; color: var(--app-text); }

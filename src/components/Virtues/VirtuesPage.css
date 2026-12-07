@@ -1,0 +1,33 @@
+/* «خواص السور»: صفحة كاملة فوق التطبيق، تحت ModalDialog (13500) */
+.virtues-page {
+  position: fixed; inset: 0; z-index: 13300; display: flex; flex-direction: column;
+  background: var(--app-bg); color: var(--app-text); font-family: 'Tajawal', sans-serif; font-weight: 700;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.virtues-bar { display: flex; align-items: center; gap: 6px; padding: 10px 10px 6px; }
+.virtues-icon-btn { flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: none; color: var(--app-text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.virtues-title { flex: 1; margin: 0; font-size: 21px; font-weight: 800; color: var(--app-text-strong); }
+
+.virtues-tools { display: flex; flex-direction: column; gap: 10px; padding: 0 16px 8px; }
+.virtues-search { display: flex; align-items: center; border: 1px solid var(--app-border-strong); border-radius: 14px; background: var(--app-surface); padding-inline-start: 12px; }
+.virtues-search input { flex: 1; min-width: 0; height: 46px; border: 0; background: none; color: var(--app-text); font: inherit; font-size: 16px; outline: none; }
+.virtues-search input::-webkit-search-cancel-button { display: none; }
+.virtues-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.virtues-chip { height: 36px; padding: 0 14px; border: 1px solid var(--app-border-strong); border-radius: 999px; background: var(--app-surface); color: var(--app-text); font: inherit; font-size: 14px; cursor: pointer; }
+.virtues-chip.is-on { background: var(--app-accent-deep); border-color: var(--app-accent-deep); color: var(--app-accent-deep-contrast); }
+
+.virtues-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.virtues-empty { margin: 24px 0; text-align: center; color: var(--app-muted); }
+
+.virtues-surahs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.virtues-surah {
+  width: 100%; display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 8px 14px;
+  border: 1px solid var(--app-border); border-radius: 16px; background: var(--app-surface);
+  font: inherit; color: inherit; text-align: start; cursor: pointer;
+}
+.virtues-num {
+  flex: none; width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--app-accent) 12%, transparent); color: var(--app-accent-ink); font-size: 13px;
+}
+.virtues-name { flex: 1; font-size: 17px; }
+.virtues-count { flex: none; font-size: 14px; color: var(--app-muted); }
