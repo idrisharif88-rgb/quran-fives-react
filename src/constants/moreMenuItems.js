@@ -32,5 +32,6 @@ export const MORE_MENU_ICON_FOR = {
   'مزامنة QR': 'qr_code_scanner',
   'المزامنة السحابية': 'cloud',
   'السور المتشابهة في العدد': 'similar_surahs',
+  'تحديث الموقع': 'download',
   'إعادة تعيين التطبيق': 'restart_alt',
 };

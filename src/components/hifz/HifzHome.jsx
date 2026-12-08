@@ -6,6 +6,7 @@ import { TAFSEER_BOOKS, allowedTafseerBook } from '../../utils/tafseerApi';
 import { readAccountStatus } from '../../utils/syncAccount';
 import HifzRing from './HifzRing';
 import SectionSwitchIcon from '../SectionSwitch/SectionSwitchIcon';
+import WebUpdateLink from '../WebUpdateSheet/WebUpdateLink';
 import { refsText, isMulti } from './hifzText';
 
 const BookIcon = () => (
@@ -78,6 +79,7 @@ export default function HifzHome({ program, plan, today, home, tafseerRef, onOpe
       </div>
 
       {onSwitchSection && <SectionSwitchIcon to="fives" onClick={onSwitchSection} />}
+      <WebUpdateLink />
     </>
   );
 }
