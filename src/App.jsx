@@ -95,6 +95,8 @@ import useVolumeNav from './hooks/useVolumeNav';
 import useHoldRepeat from './hooks/useHoldRepeat';
 import PullToRefresh from './components/PullToRefresh/PullToRefresh';
 import WebUpdateBar from './components/WebUpdateBar';
+import WebUpdateSheet from './components/WebUpdateSheet/WebUpdateSheet';
+import { openWebUpdateSheet } from './utils/webUpdate';
 import CounterSectionName from './components/CounterSections/CounterSectionName';
 import CounterSectionArrows from './components/CounterSections/CounterSectionArrows';
 import { dayKey } from './utils/hifzSchedule';
@@ -474,6 +476,7 @@ function App() {
   }, []);
   const hifzTrial = useHifzTrial();   // وضع التجربة للمشرف: برنامج منفصل على الجهاز، لا يُزامَن
   const hifzContacts = useHifzContacts(persistedAppState.hifzContacts);
+  const webUpdateBackRef = useRef(null); // نافذة «تحديث الموقع»
   const celebrationBackRef = useRef(null); // نافذة تهنئة مفتوحة (نتيجة اختبار، ختمة) — تضع هنا دالّة إغلاقها
   const hifzBackRef = useRef(null);      // يضعه HifzScreen حين يكون فوقه شيء مفتوح
   const cornerNavBackRef = useRef(null); // يضعه CornerNav حين تكون قائمة السور أو الخطوة مفتوحة
@@ -2026,6 +2029,10 @@ function App() {
       noteEditorBackRef.current();
       return true;
     }
+    if (webUpdateBackRef.current) {
+      webUpdateBackRef.current();
+      return true;
+    }
     // نافذة التهنئة (نتيجة اختبار، محطّة، ختمة)
     if (celebrationBackRef.current) {
       celebrationBackRef.current();
@@ -2817,6 +2824,7 @@ function App() {
         />
       )}
       {!hijriReminder.open && <WebUpdateBar backRef={celebrationBackRef} />}
+      <WebUpdateSheet backRef={webUpdateBackRef} />
       {isKhatmaProgressOpen && (
         <KhatmaProgressDialog
           khatmas={khatmaList}
@@ -2950,7 +2958,7 @@ function App() {
               </button>
               {isMoreMenuOpen && (
                 <div className="ayah-menu-popover more-menu-popover more-menu-list" dir="rtl" style={{ minWidth: '180px' }}>
-                  {['المصحف', 'العداد', 'ختماتي', 'الآيات المقروءة', 'المحفوظات', 'إجازاتي', ...(isOwner ? ['فقهيات', 'دفتر التحديثات', 'سجل الأخطاء', 'سجل الأمان'] : []), ...(canLibrary ? ['المكتبة'] : []), ...(canVirtues ? ['خواص السور', 'الأحراز والتعاويذ'] : []), 'فأل القرآن', 'البحث في القرآن', 'الوضع الليلي', ACCENT_THEME_LABEL, 'الخط', 'حجم العرض', 'شاشة البداية', 'إعدادات الصوت', 'خماسيات - سور', 'اختبار سور', 'عجائب قرآنية', 'شرح البرنامج', 'تواصل معنا', 'مزامنة QR', 'المزامنة السحابية', 'السور المتشابهة في العدد', 'إعادة تعيين التطبيق'].map(option => (
+                  {['المصحف', 'العداد', 'ختماتي', 'الآيات المقروءة', 'المحفوظات', 'إجازاتي', ...(isOwner ? ['فقهيات', 'دفتر التحديثات', 'سجل الأخطاء', 'سجل الأمان'] : []), ...(canLibrary ? ['المكتبة'] : []), ...(canVirtues ? ['خواص السور', 'الأحراز والتعاويذ'] : []), 'فأل القرآن', 'البحث في القرآن', 'الوضع الليلي', ACCENT_THEME_LABEL, 'الخط', 'حجم العرض', 'شاشة البداية', 'إعدادات الصوت', 'خماسيات - سور', 'اختبار سور', 'عجائب قرآنية', 'شرح البرنامج', 'تواصل معنا', 'مزامنة QR', 'المزامنة السحابية', 'السور المتشابهة في العدد', ...(Capacitor.isNativePlatform() ? [] : ['تحديث الموقع']), 'إعادة تعيين التطبيق'].map(option => (
                     <button
                       key={`more-${option}`}
                       type="button"
@@ -2985,6 +2993,7 @@ function App() {
                         if (option === 'مزامنة QR') { mainKeyboard.closeKeyboard(); setIsQRSyncOpen(true); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
                         if (option === 'المزامنة السحابية') { mainKeyboard.closeKeyboard(); setIsSyncPanelOpen(true); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
                         if (option === 'السور المتشابهة في العدد') { setViewMode(prev => prev === 'shared-verses' ? 'khmasiyat' : 'shared-verses'); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
+                        if (option === 'تحديث الموقع') { mainKeyboard.closeKeyboard(); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); openWebUpdateSheet(); return; }
                         if (option === 'إعادة تعيين التطبيق') { mainKeyboard.closeKeyboard(); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); setIsResetConfirmOpen(true); return; }
                         setIsMoreMenuOpen(false);
                       }}

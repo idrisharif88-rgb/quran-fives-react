@@ -1,0 +1,108 @@
+.web-update-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-family: 'Tajawal', sans-serif;
+}
+
+.web-update-sheet__version {
+  margin: 0;
+  opacity: 0.8;
+}
+
+.web-update-sheet__version b {
+  opacity: 1;
+}
+
+.web-update-sheet__btn {
+  min-height: 48px;
+  border-radius: 14px;
+  border: 0;
+  background: var(--app-accent-deep);
+  color: #fff;
+  font: 700 16px 'Tajawal', sans-serif;
+  cursor: pointer;
+}
+
+.web-update-sheet__btn--ghost {
+  background: transparent;
+  color: var(--app-accent-ink);
+  border: 2px solid var(--app-accent-ink);
+}
+
+.web-update-sheet__btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.web-update-sheet__btn:focus-visible {
+  outline: 3px solid var(--app-accent-ink);
+  outline-offset: 2px;
+}
+
+.web-update-sheet__status {
+  margin: 0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 15px;
+}
+
+.web-update-sheet__status--ok {
+  background: color-mix(in srgb, var(--app-accent-ink) 12%, transparent);
+  color: var(--app-accent-ink);
+}
+
+.web-update-sheet__status--new {
+  background: color-mix(in srgb, #e0a000 18%, transparent);
+}
+
+.web-update-sheet__status--wait {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.web-update-sheet__note {
+  margin: 0;
+  font-size: 13px;
+  text-align: center;
+  opacity: 0.75;
+}
+
+.web-update-sheet__spin {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 3px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: web-update-spin 0.8s linear infinite;
+}
+
+@keyframes web-update-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .web-update-sheet__spin { animation: none; }
+}
+
+.web-update-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px auto 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--app-accent-ink);
+  font: 700 15px 'Tajawal', sans-serif;
+  cursor: pointer;
+}
+
+.web-update-link svg {
+  width: 20px;
+  height: 20px;
+}
