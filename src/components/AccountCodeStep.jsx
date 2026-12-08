@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import PasswordInput from './PasswordInput';
+import { PASSWORD_RULE } from '../utils/syncAccount';
 
 /**
  * الخطوة الثانية: رمز التأكيد المُرسل إلى البريد — لتفعيل حساب جديد (verify)،
@@ -47,7 +48,11 @@ export default function AccountCodeStep({ auth }) {
         />
       )}
 
+      {isReset && <p className="account-form-hint">{PASSWORD_RULE}.</p>}
       <p className="account-form-hint">الرمز صالح 15 دقيقة. إن لم يصل فانظر في البريد غير المرغوب.</p>
+      {pending.kind === 'verify' && (
+        <p className="account-form-hint">إن كان للبريد حساب من قبل فلن يصله رمز، بل رسالة تدلّه على الدخول.</p>
+      )}
 
       {error && <p className="account-form-error" role="alert">{error}</p>}
 

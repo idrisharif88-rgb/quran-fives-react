@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MIN_CODE_LENGTH } from '../utils/syncAccount';
+import { PASSWORD_RULE } from '../utils/syncAccount';
 import { readAgeGate } from '../utils/ageGate';
 import PasswordInput from './PasswordInput';
 import AgeGate from './AgeGate/AgeGate';
@@ -122,7 +122,7 @@ export default function AccountForm({ auth, initialMode = 'login' }) {
         <>
           <PasswordInput value={confirm} onChange={edit(setConfirm)} placeholder="أعد كتابة كلمة السر" aria-label="أعد كتابة كلمة السر" />
           <p className="account-form-hint">
-            كلمة السر {MIN_CODE_LENGTH} أحرف على الأقل. سنرسل رمز تأكيد إلى بريدك.
+            {PASSWORD_RULE}. سنرسل رمز تأكيد إلى بريدك.
           </p>
         </>
       )}
