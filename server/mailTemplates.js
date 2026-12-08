@@ -82,3 +82,29 @@ export function otpMail(kind, otp, name = '') {
   const copy = KINDS[kind];
   return { subject: copy.subject(otp), text: text(copy, otp, name), html: html(copy, otp, name) };
 }
+
+// من حاول التسجيل ببريد مسجّل: لا رمز، بل تنبيه لصاحب البريد. الموقع والتطبيق
+// يردّان كأنّ الحساب جديد، فلا يعرف الغريب أنّ البريد مسجّل.
+export function takenMail(name = '') {
+  const title = 'بريدك مسجّل من قبل';
+  const lines = [
+    `طلب أحدهم إنشاء حساب جديد في ${APP_NAME} بهذا البريد، وله حساب من قبل.`,
+    'إن كنت أنت فادخل بكلمة سرّك، أو اختر «نسيت كلمة السر» في شاشة الدخول.',
+    'إن لم تطلب ذلك فتجاهل هذه الرسالة، وحسابك في أمان.',
+  ];
+  const greeting = name ? `مرحباً ${name}،` : '';
+  const text = [...(greeting ? [greeting, ''] : []), title, '', ...lines].join('\n');
+  const html = `<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${title}</title></head>
+<body style="margin:0;padding:32px 12px;background:#f2f5f3;font-family:${FONT};direction:rtl;text-align:right;">
+<div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:14px;border:1px solid #e1e7e3;">
+  <div style="background:#0b5d2a;border-radius:14px 14px 0 0;padding:20px 28px;color:#ffffff;font-size:20px;font-weight:700;">${APP_NAME}</div>
+  <div style="padding:24px 28px;color:#16211b;font-size:15px;line-height:1.8;">
+    ${greeting ? `<p style="font-weight:700;">${escapeHtml(greeting)}</p>` : ''}
+    <p style="font-size:19px;font-weight:700;">${title}</p>
+    ${lines.map(l => `<p>${l}</p>`).join('\n    ')}
+  </div>
+</div>
+</body></html>`;
+  return { subject: `${title} — ${APP_NAME}`, text, html };
+}

@@ -1,12 +1,19 @@
-window.onerror = (msg, src, line, col, err) => {
+// شاشة الخطأ: النصّ يُوضع نصّاً (textContent) لا HTML، فرسالة خطأ تحمل وسوماً لا تُنفَّذ
+function showCrash(color, text) {
+  const pre = document.createElement('pre');
+  pre.style.cssText = `color:${color};padding:20px;font-size:14px;direction:ltr;white-space:pre-wrap`;
+  pre.textContent = text;
   document.body.style.background = 'white';
-  document.body.innerHTML = `<pre style="color:red;padding:20px;font-size:14px;direction:ltr;white-space:pre-wrap">${msg}\n\n${src}\nLine: ${line}\n\n${err?.stack || ''}</pre>`;
+  document.body.replaceChildren(pre);
+}
+
+window.onerror = (msg, src, line, col, err) => {
+  showCrash('red', `${msg}\n\n${src}\nLine: ${line}\n\n${err?.stack || ''}`);
   return true;
 };
 
 window.addEventListener('unhandledrejection', (e) => {
-  document.body.style.background = 'white';
-  document.body.innerHTML = `<pre style="color:orange;padding:20px;font-size:14px;direction:ltr;white-space:pre-wrap">Unhandled Promise:\n${e.reason?.stack || e.reason}</pre>`;
+  showCrash('orange', `Unhandled Promise:\n${e.reason?.stack || e.reason}`);
 });
 
 // شاشة البداية أوّلاً، في ملفّ صغير: تُرسم وتبدأ تلاوتها قبل أن يُحمَّل التطبيق الثقيل

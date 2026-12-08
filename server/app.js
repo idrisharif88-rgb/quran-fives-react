@@ -8,6 +8,7 @@ import { applyPatch, hashState, validOps } from './statePatch.js';
 import { createOtps } from './otp.js';
 import { createDevices } from './devices.js';
 import { createSessions } from './sessions.js';
+import { securityHeaders } from './securityHeaders.js';
 import { registerAuthRoutes } from './authRoutes.js';
 import { registerAdminRoutes } from './adminRoutes.js';
 import { registerFileRoutes } from './fileRoutes.js';
@@ -61,6 +62,8 @@ export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpO
 
   const app = express();
   app.set('trust proxy', 'loopback');
+  app.disable('x-powered-by');
+  app.use(securityHeaders);
   app.use(cors());
   // سجلّ الأمان: يراقب كل طلب ويكتب المرفوض والحسّاس بعد انتهاء الردّ (securityLog.js).
   // قبل قارئ JSON، فتُسجَّل الحمولات التالفة التي يرفضها هو أيضاً.

@@ -27,7 +27,9 @@ async function call(method, route, { headers = {}, body } = {}, origin = base) {
 
 // صندوق صادر وهمي بدل Resend: آخر رمز أُرسل إلى كل بريد
 const outbox = new Map();
+const notices = new Map();   // رسائل بلا رمز (بريد مسجّل)
 const sendMail = async ({ to, subject, text, html }) => {
+  if (!/\d{6}/.test(text)) { notices.set(to, subject); return; }
   const otp = text.match(/\d{6}/)[0];
   // الرمز في العنوان (يظهر في الإشعار) وفي نسخة HTML أيضاً
   assert.ok(subject.startsWith(otp), subject);
@@ -56,7 +58,8 @@ before(async () => {
   // حالة الخادم القديم: ملفّان مشتركان يملكهما المالك
   await fs.writeFile(path.join(dataDir, 'state.json'), JSON.stringify({ updatedAt: 111, state: { currentIndex: 7 }, writeId: 'w0' }));
   await fs.writeFile(path.join(dataDir, 'khitma.json'), JSON.stringify({ updatedAt: 222, list: [{ id: '1' }] }));
-  const s = await start({ dataDir, maxUsers: 3, adminUser: 'Owner' });
+  // حدّ البريد لكل عنوان أوسع هنا: كل الاختبارات من عنوان واحد (حدود البريد لها اختبارها)
+  const s = await start({ dataDir, maxUsers: 3, adminUser: 'Owner', limits: { ipMail: { windowMs: 60 * 60 * 1000, max: 50 }, emailMail: { windowMs: 15 * 60 * 1000, max: 10 } } });
   server = s.srv; base = s.origin; main = s;
   assert.equal(await migrateLegacyOwner({ ...s, dataDir, user: 'Owner', code: '12345' }), true);
   // لا يتكرّر النقل
@@ -88,12 +91,13 @@ test('طلب بلا حساب مرفوض، والرمز المشترك القدي
 
 test('التسجيل بالبريد: لا حساب قبل تأكيد الرمز', async () => {
   const reg = (user, code) => call('POST', '/api/auth/register', { body: { name: 'أحمد علي', user, code } });
-  assert.equal((await reg('ahmad', '123456')).status, 400);          // ليس بريداً
-  assert.equal((await reg('a:b@x.com', '123456')).status, 400);
+  assert.equal((await reg('ahmad', 'Pass123!')).status, 400);          // ليس بريداً
+  assert.equal((await reg('a:b@x.com', 'Pass123!')).status, 400);
+  for (const tag of ['<script>@x.com', 'a@x.com"onload', "a'b@x.com"]) assert.equal((await reg(tag, 'Pass123!')).status, 400);
   assert.equal((await reg('ahmad@example.com', '123')).status, 400); // كلمة سر قصيرة
 
-  assert.equal((await reg(' Ahmad@Example.com ', 'secret1')).status, 202);
-  const ahmad = basic('ahmad@example.com', 'secret1');
+  assert.equal((await reg(' Ahmad@Example.com ', 'Secret1!x')).status, 202);
+  const ahmad = basic('ahmad@example.com', 'Secret1!x');
   assert.equal((await call('POST', '/api/auth/login', { headers: ahmad })).status, 401);
 
   const verify = (otp) => call('POST', '/api/auth/verify', { body: { user: 'ahmad@example.com', otp } });
@@ -104,12 +108,12 @@ test('التسجيل بالبريد: لا حساب قبل تأكيد الرمز'
   devices.ahmad = verified.json.device;                              // تأكيد البريد يوثّق الجهاز
   assert.equal(verified.json.name, 'أحمد علي');                       // اسم الترحيب
   // بلا اسم لا تسجيل
-  assert.equal((await call('POST', '/api/auth/register', { body: { user: 'noname@example.com', code: '123456' } })).status, 400);
+  assert.equal((await call('POST', '/api/auth/register', { body: { user: 'noname@example.com', code: 'Pass123!' } })).status, 400);
   assert.equal((await verify(otp)).status, 400);                     // الرمز يُستعمل مرّة
 });
 
 test('موافقة المشرف: الحساب الجديد لا يزامن قبلها، والمشرف وحده يوافق', async () => {
-  const ahmad = basic('ahmad@example.com', 'secret1', devices.ahmad);
+  const ahmad = basic('ahmad@example.com', 'Secret1!x', devices.ahmad);
   const owner = basic('owner', '12345');
   // داخلٌ لكن بانتظار الموافقة
   assert.deepEqual((await call('GET', '/api/auth/me', { headers: ahmad })).json, { name: 'أحمد علي', approved: false, admin: false, hifzCustomStart: false, googleBackup: false, hifzExtraPortion: false, sectionSwitch: false, library: false, qummi: false, virtues: false });
@@ -156,12 +160,20 @@ test('موافقة المشرف: الحساب الجديد لا يزامن قب�
     assert.equal((await permit(owner, { ...grant, permission, allowed: false })).status, 200);
     assert.equal((await call('GET', '/api/auth/me', { headers: ahmad })).json[permission], false);
   }
-  // البريد المسجّل لا يُسجَّل ثانية
-  assert.equal((await call('POST', '/api/auth/register', { body: { name: 'أحمد علي', user: 'AHMAD@example.com', code: 'another1' } })).status, 409);
+  // البريد المسجّل لا يُسجَّل ثانية، والردّ لا يكشف ذلك: 202 كالجديد،
+  // ويصل صاحبَ البريد تنبيهٌ بلا رمز، فالتأكيد يفشل
+  const again = await call('POST', '/api/auth/register', { body: { name: 'أحمد علي', user: 'AHMAD@example.com', code: 'Another1!' } });
+  assert.equal(again.status, 202);
+  assert.match(notices.get('ahmad@example.com'), /مسجّل/);
+  assert.equal((await call('POST', '/api/auth/verify', { body: { user: 'ahmad@example.com', otp: '000000' } })).status, 400);
+  // كلمة سر ضعيفة تُرفض في التسجيل
+  for (const weak of ['short1!', 'longpassword!', 'longpassword1']) {
+    assert.equal((await call('POST', '/api/auth/register', { body: { name: 'أحمد علي', user: 'weak@example.com', code: weak } })).status, 400);
+  }
 });
 
 test('كل مستخدم يرى بياناته وحده', async () => {
-  const ahmad = basic('ahmad@example.com', 'secret1', devices.ahmad);
+  const ahmad = basic('ahmad@example.com', 'Secret1!x', devices.ahmad);
   const fresh = await call('GET', '/api/state', { headers: ahmad });
   assert.deepEqual(fresh.json, { updatedAt: 0, state: null });
 
@@ -185,9 +197,9 @@ test('كل مستخدم يرى بياناته وحده', async () => {
 });
 
 test('الدخول بخطوتين: كلمة السر وحدها لا تفتح البيانات من جهاز جديد', async () => {
-  const pass = basic('ahmad@example.com', 'secret1');
+  const pass = basic('ahmad@example.com', 'Secret1!x');
   assert.equal((await call('GET', '/api/state', { headers: pass })).status, 401);
-  assert.equal((await call('GET', '/api/state', { headers: basic('ahmad@example.com', 'secret1', 'forged') })).status, 401);
+  assert.equal((await call('GET', '/api/state', { headers: basic('ahmad@example.com', 'Secret1!x', 'forged') })).status, 401);
 
   outbox.delete('ahmad@example.com');
   // كلمة سر خاطئة لا تُرسل بريداً
@@ -203,11 +215,11 @@ test('الدخول بخطوتين: كلمة السر وحدها لا تفتح ا
   assert.equal(done.json.name, 'أحمد علي');
   assert.equal((await confirm(otp)).status, 400);
 
-  const second = basic('ahmad@example.com', 'secret1', done.json.device);
+  const second = basic('ahmad@example.com', 'Secret1!x', done.json.device);
   assert.equal((await call('GET', '/api/state', { headers: second })).json.state.currentIndex, 99);
   // الجهاز الموثوق يدخل بلا رمز جديد، والجهاز الأوّل ما زال يعمل
   assert.equal((await call('POST', '/api/auth/login', { headers: second })).status, 200);
-  assert.equal((await call('GET', '/api/state', { headers: basic('ahmad@example.com', 'secret1', devices.ahmad) })).status, 200);
+  assert.equal((await call('GET', '/api/state', { headers: basic('ahmad@example.com', 'Secret1!x', devices.ahmad) })).status, 200);
   // مفتاح جهاز حسابٍ لا يفتح حساباً آخر
   assert.equal((await call('GET', '/api/state', { headers: basic('owner', 'wrong', done.json.device) })).status, 401);
 });
@@ -222,27 +234,27 @@ test('استرجاع كلمة السر: الرمز يبدّلها ويُخرج �
   const otp = outbox.get('ahmad@example.com');
   const confirm = (o, code) => call('POST', '/api/auth/reset/confirm', { body: { user: 'ahmad@example.com', otp: o, code } });
   assert.equal((await confirm(otp, '123')).status, 400);              // كلمة قصيرة لا تُتلف الرمز
-  const done = await confirm(otp, 'newsecret');
+  const done = await confirm(otp, 'NewSecret9#');
   assert.equal(done.status, 200);
-  assert.equal((await call('POST', '/api/auth/login', { headers: basic('ahmad@example.com', 'secret1') })).status, 401);
+  assert.equal((await call('POST', '/api/auth/login', { headers: basic('ahmad@example.com', 'Secret1!x') })).status, 401);
   // الجهاز القديم خرج حتى مع الكلمة الجديدة
-  assert.equal((await call('GET', '/api/state', { headers: basic('ahmad@example.com', 'newsecret', devices.ahmad) })).status, 401);
-  const state = await call('GET', '/api/state', { headers: basic('ahmad@example.com', 'newsecret', done.json.device) });
+  assert.equal((await call('GET', '/api/state', { headers: basic('ahmad@example.com', 'NewSecret9#', devices.ahmad) })).status, 401);
+  const state = await call('GET', '/api/state', { headers: basic('ahmad@example.com', 'NewSecret9#', done.json.device) });
   assert.equal(state.json.state.currentIndex, 99);
 });
 
 test('السقف MAX_USERS يوقف التسجيل دون أن يمسّ الحسابات القائمة', async () => {
-  assert.equal((await signUp('third@example.com', '123456')).status, 201);
-  const full = await call('POST', '/api/auth/register', { body: { name: 'أحمد علي', user: 'fourth@example.com', code: '123456' } });
+  assert.equal((await signUp('third@example.com', 'Pass123!')).status, 201);
+  const full = await call('POST', '/api/auth/register', { body: { name: 'أحمد علي', user: 'fourth@example.com', code: 'Pass123!' } });
   assert.equal(full.status, 403);
-  assert.equal((await call('POST', '/api/auth/login', { headers: basic('third@example.com', '123456', devices['third@example.com']) })).status, 200);
+  assert.equal((await call('POST', '/api/auth/login', { headers: basic('third@example.com', 'Pass123!', devices['third@example.com']) })).status, 200);
 });
 
 test('رمز التأكيد: ينتهي بالوقت ويسقط بعد 5 محاولات خاطئة', async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'quran-sync-otp-'));
   let clock = 1000;
   const s = await start({ dataDir: dir, otpOptions: { ttlMs: 500, now: () => clock } });
-  const reg = (user) => call('POST', '/api/auth/register', { body: { name: 'أحمد علي', user, code: '123456' } }, s.origin);
+  const reg = (user) => call('POST', '/api/auth/register', { body: { name: 'أحمد علي', user, code: 'Pass123!' } }, s.origin);
   const verify = (user, otp) => call('POST', '/api/auth/verify', { body: { user, otp } }, s.origin);
   try {
     await reg('late@example.com');
@@ -271,7 +283,7 @@ test('تحديد المحاولات: دخول فاشل متكرّر ورسائل
       userFails: { windowMs: 60000, max: 50 },
     },
   });
-  const reg = (user) => call('POST', '/api/auth/register', { body: { name: 'أحمد علي', user, code: '123456' } }, s.origin);
+  const reg = (user) => call('POST', '/api/auth/register', { body: { name: 'أحمد علي', user, code: 'Pass123!' } }, s.origin);
   try {
     // البريد الواحد: رسالتان ثم رفض
     assert.equal((await reg('u1@example.com')).status, 202);
@@ -288,11 +300,11 @@ test('تحديد المحاولات: دخول فاشل متكرّر ورسائل
 
     // طلبات بلا بيانات دخول لا تُحتسب محاولات فاشلة
     for (let i = 0; i < 5; i++) await call('GET', '/api/state', {}, s.origin);
-    assert.equal((await u2('123456')).status, 200);
+    assert.equal((await u2('Pass123!')).status, 200);
 
     for (let i = 0; i < 3; i++) assert.equal((await u2('bad')).status, 401);
     // بعد بلوغ الحدّ يُرفض حتى الرمز الصحيح
-    assert.equal((await u2('123456')).status, 429);
+    assert.equal((await u2('Pass123!')).status, 429);
   } finally {
     s.srv.close();
     await fs.rm(dir, { recursive: true, force: true });
@@ -322,7 +334,7 @@ test('فشل خدمة البريد يُعلن 503 ولا يُنشئ حساباً
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'quran-sync-mail-'));
   const s = await start({ dataDir: dir, sendMail: async () => { throw new Error('down'); } });
   try {
-    const r = await call('POST', '/api/auth/register', { body: { name: 'أحمد علي', user: 'x@example.com', code: '123456' } }, s.origin);
+    const r = await call('POST', '/api/auth/register', { body: { name: 'أحمد علي', user: 'x@example.com', code: 'Pass123!' } }, s.origin);
     assert.equal(r.status, 503);
     assert.equal(await s.accounts.exists('x@example.com'), false);
   } finally {
@@ -335,9 +347,9 @@ test('ملف الإجازة: رفع، قائمة، تنزيل، حدّ الحج�
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'quran-sync-files-'));
   const s = await start({ dataDir: dir, maxFileBytes: 1024 });
   try {
-    await signUp('f@example.com', '123456', s.origin);
+    await signUp('f@example.com', 'Pass123!', s.origin);
     await s.accounts.setApproved('f@example.com', true);
-    const auth = basic('f@example.com', '123456', devices['f@example.com']);
+    const auth = basic('f@example.com', 'Pass123!', devices['f@example.com']);
     const pdf = Buffer.from('%PDF-1.4 test');
     const put = (id, body) => fetch(s.origin + '/api/files/ijaza/' + id, {
       method: 'PUT',
@@ -369,9 +381,9 @@ test('تسجيلات الحفظ: رفع مع بيانات، نوع مقبول، 
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'quran-sync-hifz-'));
   const s = await start({ dataDir: dir, maxFileBytes: 4096, maxUserBytes: 3000 });
   try {
-    await signUp('h@example.com', '123456', s.origin);
+    await signUp('h@example.com', 'Pass123!', s.origin);
     await s.accounts.setApproved('h@example.com', true);
-    const auth = basic('h@example.com', '123456', devices['h@example.com']);
+    const auth = basic('h@example.com', 'Pass123!', devices['h@example.com']);
     const put = (id, body, type = 'audio/webm', meta) => fetch(s.origin + '/api/files/hifz/' + id, {
       method: 'PUT',
       headers: { ...auth, 'Content-Type': type, ...(meta ? { 'X-File-Meta': encodeURIComponent(JSON.stringify(meta)) } : {}) },
@@ -403,9 +415,9 @@ test('ملف إجازة بالاسم القديم (<id>.pdf) يُقرأ ويُح
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'quran-sync-legacy-'));
   const s = await start({ dataDir: dir });
   try {
-    await signUp('l@example.com', '123456', s.origin);
+    await signUp('l@example.com', 'Pass123!', s.origin);
     await s.accounts.setApproved('l@example.com', true);
-    const auth = basic('l@example.com', '123456', devices['l@example.com']);
+    const auth = basic('l@example.com', 'Pass123!', devices['l@example.com']);
     const { userKey } = await import('../store.js');
     const folder = path.join(dir, 'users', userKey('l@example.com'), 'files', 'ijaza');
     await fs.mkdir(folder, { recursive: true });
@@ -427,11 +439,11 @@ test('صلاحية نسخ جوجل: يمنحها المشرف لحساب بعي�
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'quran-sync-gb-'));
   const s = await start({ dataDir: dir, adminUser: 'boss@example.com' });
   try {
-    await signUp('boss@example.com', '123456', s.origin);
-    await signUp('g@example.com', '123456', s.origin);
+    await signUp('boss@example.com', 'Pass123!', s.origin);
+    await signUp('g@example.com', 'Pass123!', s.origin);
     await s.accounts.setApproved('g@example.com', true);
-    const boss = basic('boss@example.com', '123456', devices['boss@example.com']);
-    const g = basic('g@example.com', '123456', devices['g@example.com']);
+    const boss = basic('boss@example.com', 'Pass123!', devices['boss@example.com']);
+    const g = basic('g@example.com', 'Pass123!', devices['g@example.com']);
     assert.equal((await call('GET', '/api/auth/me', { headers: g }, s.origin)).json.googleBackup, false);
     const grant = { user: 'g@example.com', permission: 'googleBackup', allowed: true };
     assert.equal((await call('POST', '/api/admin/users/permission', { headers: g, body: grant }, s.origin)).status, 403);
@@ -455,21 +467,21 @@ test('حذف الحساب: من التطبيق ومن صفحة الويب، وي
     assert.match(await page.text(), /حذف حساب/);
 
     // التطبيق: كلمة السر + الجهاز، ولو لم يوافق المشرف بعد
-    await signUp('app@example.com', '123456', s.origin);
-    const noDevice = basic('app@example.com', '123456');
+    await signUp('app@example.com', 'Pass123!', s.origin);
+    const noDevice = basic('app@example.com', 'Pass123!');
     assert.equal((await call('POST', '/api/account/delete', { headers: noDevice }, s.origin)).status, 401);
-    const inApp = await call('POST', '/api/account/delete', { headers: basic('app@example.com', '123456', devices['app@example.com']) }, s.origin);
+    const inApp = await call('POST', '/api/account/delete', { headers: basic('app@example.com', 'Pass123!', devices['app@example.com']) }, s.origin);
     assert.equal(inApp.status, 200);
     assert.equal(await s.accounts.exists('app@example.com'), false);
 
     // الويب: كلمة السر ← رمز بالبريد ← الحذف. البيانات والملفات تذهب معه.
-    await signUp('web@example.com', '123456', s.origin);
+    await signUp('web@example.com', 'Pass123!', s.origin);
     await s.accounts.setApproved('web@example.com', true);
-    const full = basic('web@example.com', '123456', devices['web@example.com']);
+    const full = basic('web@example.com', 'Pass123!', devices['web@example.com']);
     await call('PUT', '/api/state', { headers: full, body: { state: { a: 1 }, baseUpdatedAt: 0 } }, s.origin);
     await fetch(`${s.origin}/api/files/ijaza/f1`, { method: 'PUT', headers: { ...full, 'Content-Type': 'application/pdf' }, body: Buffer.from('%PDF-1') });
     await fs.access(path.join(userDir('web@example.com'), 'state.json'));
-    const web = basic('web@example.com', '123456');
+    const web = basic('web@example.com', 'Pass123!');
     assert.equal((await call('POST', '/api/account/delete/request', { headers: basic('web@example.com', 'wrong-pass') }, s.origin)).status, 401);
     assert.equal((await call('POST', '/api/account/delete/request', { headers: web }, s.origin)).status, 202);
     const otp = outbox.get('web@example.com');
@@ -481,8 +493,8 @@ test('حذف الحساب: من التطبيق ومن صفحة الويب، وي
     assert.equal((await call('POST', '/api/auth/login', { headers: web }, s.origin)).status, 401);
 
     // حساب المشرف لا يُحذف
-    await signUp('boss@example.com', '123456', s.origin);
-    const boss = basic('boss@example.com', '123456', devices['boss@example.com']);
+    await signUp('boss@example.com', 'Pass123!', s.origin);
+    const boss = basic('boss@example.com', 'Pass123!', devices['boss@example.com']);
     assert.equal((await call('POST', '/api/account/delete', { headers: boss }, s.origin)).status, 400);
     assert.equal((await call('POST', '/api/account/delete/request', { headers: boss }, s.origin)).status, 400);
     assert.equal(await s.accounts.exists('boss@example.com'), true);
@@ -497,13 +509,13 @@ test('جلسة الموقع: مفتاح بدل كلمة السر، ولا يصل
   const s = await start({ dataDir: dir, maxUsers: 5 });
   try {
     const user = 'session@example.com';
-    await signUp(user, 'secret12', s.origin);
+    await signUp(user, 'Secret12!', s.origin);
     await s.accounts.setApproved(user, true);
     const device = devices[user];
-    const password = basic(user, 'secret12', device);
+    const password = basic(user, 'Secret12!', device);
 
     // إنشاء الجلسة يتطلّب كلمة السر ومفتاح الجهاز معاً
-    assert.equal((await call('POST', '/api/auth/session', { headers: basic(user, 'secret12') }, s.origin)).status, 401);
+    assert.equal((await call('POST', '/api/auth/session', { headers: basic(user, 'Secret12!') }, s.origin)).status, 401);
     assert.equal((await call('POST', '/api/auth/session', { headers: basic(user, 'wrong-pass', device) }, s.origin)).status, 401);
     const created = await call('POST', '/api/auth/session', { headers: password }, s.origin);
     assert.equal(created.status, 201);
@@ -515,7 +527,7 @@ test('جلسة الموقع: مفتاح بدل كلمة السر، ولا يصل
     assert.equal((await call('GET', '/api/state', { headers: session }, s.origin)).status, 200);
     assert.equal((await call('GET', '/api/auth/me', { headers: session }, s.origin)).status, 200);
     assert.equal((await call('GET', '/api/state', { headers: basic(user, token) }, s.origin)).status, 401);
-    await signUp('other@example.com', 'secret12', s.origin);
+    await signUp('other@example.com', 'Secret12!', s.origin);
     assert.equal((await call('GET', '/api/state', { headers: basic('other@example.com', token, devices['other@example.com']) }, s.origin)).status, 401);
 
     // لا يدخل ولا يولّد جلسة ولا يحذف الحساب؛ وكلمة السر تبقى صالحة
@@ -544,12 +556,12 @@ test('جلسة الموقع: مفتاح بدل كلمة السر، ولا يصل
     // تغيير كلمة السر يبطل كل الجلسات
     const beforeReset = (await call('POST', '/api/auth/session', { headers: password }, s.origin)).json.token;
     await call('POST', '/api/auth/reset/request', { body: { user } }, s.origin);
-    const reset = await call('POST', '/api/auth/reset/confirm', { body: { user, otp: outbox.get(user), code: 'newsecret1' } }, s.origin);
+    const reset = await call('POST', '/api/auth/reset/confirm', { body: { user, otp: outbox.get(user), code: 'NewSecret1!' } }, s.origin);
     assert.equal(reset.status, 200);
     assert.equal((await call('GET', '/api/state', { headers: basic(user, beforeReset, reset.json.device) }, s.origin)).status, 401);
 
     // الحذف بكلمة السر ما زال يعمل
-    assert.equal((await call('POST', '/api/account/delete', { headers: basic(user, 'newsecret1', reset.json.device) }, s.origin)).status, 200);
+    assert.equal((await call('POST', '/api/account/delete', { headers: basic(user, 'NewSecret1!', reset.json.device) }, s.origin)).status, 200);
   } finally {
     s.srv.close();
     await fs.rm(dir, { recursive: true, force: true });
@@ -566,7 +578,7 @@ test('سجلّ الأخطاء: يُستقبل بلا حساب، يُنظَّف،
   assert.equal((await call('POST', '/api/errors', { body: { entries: [] } })).status, 400);
 
   // غير المالك لا يقرأ
-  const denied = await call('GET', '/api/admin/errors', { headers: basic('third@example.com', '123456', devices['third@example.com']) });
+  const denied = await call('GET', '/api/admin/errors', { headers: basic('third@example.com', 'Pass123!', devices['third@example.com']) });
   assert.equal(denied.status, 403);
 
   const owner = basic('owner', '12345');
@@ -588,7 +600,7 @@ test('سجلّ الأخطاء: يُستقبل بلا حساب، يُنظَّف،
   const named = await call('POST', '/api/admin/errors/device', { headers: owner, body: { installId: 'inst-1', name: ' هاتفي ' } });
   assert.equal(named.json.names['inst-1'], 'هاتفي');
   assert.equal((await call('GET', '/api/admin/errors', { headers: owner })).json.names['inst-1'], 'هاتفي');
-  assert.equal((await call('POST', '/api/admin/errors/device', { headers: basic('third@example.com', '123456', devices['third@example.com']), body: { installId: 'x', name: 'y' } })).status, 403);
+  assert.equal((await call('POST', '/api/admin/errors/device', { headers: basic('third@example.com', 'Pass123!', devices['third@example.com']), body: { installId: 'x', name: 'y' } })).status, 403);
 
   assert.equal((await call('DELETE', '/api/admin/errors', { headers: owner })).status, 200);
   assert.equal((await call('GET', '/api/admin/errors', { headers: owner })).json.entries.length, 0);
@@ -598,7 +610,7 @@ test('سجلّ الأمان: يسجّل المرفوض والحسّاس، لا �
   const owner = basic('owner', '12345');
   const before = (await call('GET', '/api/admin/security?days=1', { headers: owner })).json.total;
   await call('GET', '/api/state', { headers: basic('third@example.com', 'wrong-pass', devices['third@example.com']) });   // كلمة سر خاطئة
-  await call('GET', '/api/admin/users', { headers: basic('third@example.com', '123456', devices['third@example.com']) });  // ليس المالك
+  await call('GET', '/api/admin/users', { headers: basic('third@example.com', 'Pass123!', devices['third@example.com']) });  // ليس المالك
   await fetch(base + '/api/wp-admin');                                                                                   // تجسّس
   await call('GET', '/api/state', { headers: owner });                                                                   // استعمال عادي
   await new Promise((r) => setTimeout(r, 100));
@@ -614,5 +626,14 @@ test('سجلّ الأمان: يسجّل المرفوض والحسّاس، لا �
   const denied = fresh.find((e) => e.type === 'admin_denied');
   assert.equal(denied.level, 'alert');
   assert.equal(denied.verified, true);
-  assert.equal((await call('GET', '/api/admin/security', { headers: basic('third@example.com', '123456', devices['third@example.com']) })).status, 403);
+  assert.equal((await call('GET', '/api/admin/security', { headers: basic('third@example.com', 'Pass123!', devices['third@example.com']) })).status, 403);
+});
+
+test('ترويسات الأمان على كل ردّ', async () => {
+  const res = await fetch(base + '/api/health');
+  assert.match(res.headers.get('strict-transport-security'), /max-age=31536000/);
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(res.headers.get('x-frame-options'), 'DENY');
+  assert.match(res.headers.get('content-security-policy'), /default-src 'none'/);
+  assert.equal(res.headers.get('x-powered-by'), null);
 });

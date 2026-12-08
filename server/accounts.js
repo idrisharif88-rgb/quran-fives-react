@@ -12,7 +12,8 @@ async function hashCode(code, salt) {
   return scryptAsync(String(code), salt, KEY_LEN);
 }
 
-const EMAIL_RE = /^[^\s@:]+@[^\s@:]+\.[^\s@:]+$/;
+// بلا وسوم ولا علامات اقتباس: البريد يُعرض في قائمة المستخدمين والسجلّات
+const EMAIL_RE = /^[^\s@:<>"'`]+@[^\s@:<>"'`]+\.[^\s@:<>"'`]+$/;
 
 // شروط التسجيل الجديد فقط: الحساب الجديد بريد إلكتروني. الدخول لا يفحصها، فحساب
 // المالك المنقول (اسم لا بريد) يبقى صالحاً مهما كان اسمه أو طول رمزه القديم.
@@ -29,9 +30,13 @@ export function validateName(name) {
     ? null : 'الاسم من حرفين إلى 40 حرفاً';
 }
 
+// كلمة السر الجديدة فقط (تسجيل، استرجاع): 8 أحرف على الأقل، فيها رقم ورمز.
+// الدخول لا يفحصها، فكلمات السر القديمة الأقصر تبقى صالحة.
+export const PASSWORD_RULE = 'كلمة السر 8 أحرف على الأقل، فيها رقم ورمز مثل ! أو @';
 export function validateCode(code) {
-  return typeof code === 'string' && code.length >= 6 && code.length <= 128
-    ? null : 'كلمة السر 6 أحرف على الأقل';
+  return typeof code === 'string' && code.length >= 8 && code.length <= 128
+    && /\p{Nd}/u.test(code) && /[^\p{L}\p{N}]/u.test(code)
+    ? null : PASSWORD_RULE;
 }
 
 export function createAccounts(store, { maxUsers }) {

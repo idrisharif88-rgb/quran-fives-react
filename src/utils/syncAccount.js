@@ -87,8 +87,9 @@ export function authHeaders(creds) {
 
 // شروط الحساب الجديد — تطابق ما يفرضه الخادم (server/accounts.js).
 // الحساب الجديد بريد إلكتروني؛ الدخول لا يُفحص، فالحسابات الأقدم (اسم لا بريد) تبقى صالحة.
-export const MIN_CODE_LENGTH = 6;
-const EMAIL_RE = /^[^\s@:]+@[^\s@:]+\.[^\s@:]+$/;
+export const MIN_CODE_LENGTH = 8;
+export const PASSWORD_RULE = `كلمة السر ${MIN_CODE_LENGTH} أحرف على الأقل، فيها رقم ورمز مثل ! أو @`;
+const EMAIL_RE = /^[^\s@:<>"'`]+@[^\s@:<>"'`]+\.[^\s@:<>"'`]+$/;
 
 export function validateEmail(user) {
   return user.length <= 254 && EMAIL_RE.test(user) ? null : 'اكتب بريداً إلكترونياً صحيحاً';
@@ -98,8 +99,10 @@ export function validateName(name) {
   return name.length >= 2 && name.length <= 40 && !/[<>]/.test(name) ? null : 'اكتب اسمك (حرفان على الأقل)';
 }
 
+// كلمة السر الجديدة فقط (تسجيل، استرجاع)؛ الدخول لا يفحصها فتبقى الكلمات القديمة صالحة.
 export function validateCode(code) {
-  return code.length >= MIN_CODE_LENGTH ? null : `كلمة السر ${MIN_CODE_LENGTH} أحرف على الأقل`;
+  return code.length >= MIN_CODE_LENGTH && /\p{Nd}/u.test(code) && /[^\p{L}\p{N}]/u.test(code)
+    ? null : PASSWORD_RULE;
 }
 
 // أرقام لوحة المفاتيح العربية (٠-٩) والفارسية (۰-۹) إلى اللاتينية. الخادم يقارن كلمة

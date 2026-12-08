@@ -1,6 +1,6 @@
 import { normalizeUser, userKey } from './store.js';
 import { validateEmail, validateCode, validateName } from './accounts.js';
-import { otpMail } from './mailTemplates.js';
+import { otpMail, takenMail } from './mailTemplates.js';
 
 const TOO_MANY = { error: 'محاولات كثيرة — حاول لاحقاً' };
 const BAD_OTP = { error: 'رمز التأكيد غير صحيح أو منتهي الصلاحية' };
@@ -12,21 +12,22 @@ const BAD_OTP = { error: 'رمز التأكيد غير صحيح أو منتهي 
 export function registerAuthRoutes(app, { accounts, otps, devices, sessions, sendMail, ipMail, emailMail, clientIp, checkPassword }) {
   // يرسل رمزاً بالبريد. الحدّان (لكل عنوان ولكل بريد) يحميان رصيد خدمة الإرسال.
   // يعيد حالة HTTP للفشل، أو 0 عند النجاح.
-  async function mailOtp(req, kind, email, name, payload) {
+  async function mailTo(req, email, message) {
     const ip = clientIp(req);
     const key = userKey(email);
     if (ipMail.blocked(ip) || emailMail.blocked(key)) return 429;
     ipMail.hit(ip);
     emailMail.hit(key);
-    const otp = await otps.issue(kind, key, payload);
     try {
-      await sendMail({ to: email, ...otpMail(kind, otp, name) });
+      await sendMail({ to: email, ...await message(key) });
       return 0;
     } catch (e) {
       console.error('فشل إرسال البريد:', e.message);
       return 503;
     }
   }
+  const mailOtp = (req, kind, email, name, payload) =>
+    mailTo(req, email, async (key) => otpMail(kind, await otps.issue(kind, key, payload), name));
 
   const fail = (res, status) => res.status(status)
     .json(status === 429 ? TOO_MANY : { error: 'تعذّر إرسال البريد — حاول لاحقاً' });
@@ -38,7 +39,13 @@ export function registerAuthRoutes(app, { accounts, otps, devices, sessions, sen
     if (invalid) return res.status(400).json({ error: invalid });
     const email = normalizeUser(user);
     const displayName = name.trim();
-    if (await accounts.exists(email)) return res.status(409).json({ error: 'هذا البريد مسجّل' });
+    // بريد مسجّل: الردّ نفسه كأنّه جديد، فلا يكشف المسار أيّ البُرُد مسجّل.
+    // صاحب البريد وحده يعلم، برسالة تدلّه على الدخول أو استرجاع كلمة السر.
+    if (await accounts.exists(email)) {
+      const status = await mailTo(req, email, async () => takenMail(await accounts.nameOf(email)));
+      if (status) return fail(res, status);
+      return res.status(202).json({ ok: true, pending: true });
+    }
     if (await accounts.isFull()) return res.status(403).json({ error: 'اكتمل عدد المستخدمين' });
     const status = await mailOtp(req, 'verify', email, displayName, { ...await accounts.hashNew(code), name: displayName });
     if (status) return fail(res, status);

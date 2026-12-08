@@ -48,8 +48,13 @@ describe('شروط الحساب الجديد', () => {
   });
 
   it('كلمة السر: 6 أحرف على الأقل', () => {
-    expect(validateCode('123456')).toBeNull();
-    expect(validateCode('12345')).toBeTruthy();
+    expect(validateEmail('<script>@x.com')).toBeTruthy();
+    expect(validateEmail('a@x.com')).toBeNull();
+    expect(validateCode('salam12!')).toBeNull();
+    expect(validateCode('سلام١٢٣٤!')).toBeNull();          // حروف وأرقام عربية
+    expect(validateCode('sal12!')).toBeTruthy();            // قصيرة
+    expect(validateCode('salam12345')).toBeTruthy();        // بلا رمز
+    expect(validateCode('salam!!!!')).toBeTruthy();         // بلا رقم
   });
 });
 
