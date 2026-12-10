@@ -31,7 +31,8 @@ export default function AgentScreen({ onClose, backRef, onJump, isOwner }) {
   }, [backRef, view, speech, onClose]);
 
   const listen = () => { setView('listening'); speech.start(); };
-  const sendVoice = async () => { const t = speech.text; await speech.stop(); setView('chat'); chat.send(t, { voice: true }); };
+  // لا ننتظر إيقاف الميكروفون: خدمة أندرويد قد لا تردّ على stop فيبدو الزرّ معطّلاً
+  const sendVoice = () => { const t = speech.text; speech.stop(); setView('chat'); chat.send(t, { voice: true }); };
   const cancelVoice = () => { speech.cancel(); setView('chat'); };
   const sendDraft = (e) => { e?.preventDefault(); chat.send(draft); setDraft(''); };
 
