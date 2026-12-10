@@ -217,6 +217,13 @@ DATA_KEY_FILE=/etc/quran-sync/data.key pm2 restart quran-sync --update-env && pm
 ```
 The server refuses to start with a wrong key, and warns when it has none.
 
+**«المساعد» (Gemini key).** Keep the key in a root-only file and point the server at it:
+```bash
+sudo sh -c 'read -s K && printf %s "$K" > /etc/quran-sync/gemini.key' && sudo chmod 600 /etc/quran-sync/gemini.key
+GEMINI_API_KEY_FILE=/etc/quran-sync/gemini.key pm2 restart quran-sync --update-env && pm2 save
+```
+Without it the rest of the server works and the assistant answers 503.
+
 **Daily backup to another cloud.** Set up an rclone remote once (`rclone config`, e.g. a Google Drive remote named `gdrive`), then:
 ```bash
 chmod +x /opt/quran-sync/backup/backup-data.sh

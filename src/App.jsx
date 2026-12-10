@@ -63,6 +63,7 @@ import UpdatesNotebook from './components/UpdatesNotebook/UpdatesNotebook';
 import ErrorLogScreen from './components/ErrorLog/ErrorLogScreen';
 import SecurityLogScreen from './components/SecurityLog/SecurityLogScreen';
 import Library from './components/Library/Library';
+import AgentScreen from './components/Agent/AgentScreen';
 import AppScaleSheet from './components/AppScale/AppScaleSheet';
 import ContactUs from './components/ContactUs/ContactUs';
 import WelcomeScreen from './components/Welcome/WelcomeScreen';
@@ -369,6 +370,8 @@ function App() {
   const closeSecurityLog = useCallback(() => setIsSecurityLogOpen(false), []);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);   // «المكتبة» — لمن أذن له المشرف
   const libraryBackRef = useRef(null);
+  const [isAgentOpen, setIsAgentOpen] = useState(false);   // «المساعد» — لمن أذن له المشرف
+  const agentBackRef = useRef(null);
   const [isVersesReadOpen, setIsVersesReadOpen] = useState(false);   // «الآيات المقروءة»
   const versesReadBackRef = useRef(null);
   const closeVersesRead = useCallback(() => setIsVersesReadOpen(false), []);
@@ -519,6 +522,7 @@ function App() {
   const canSwitchSection = !account || Boolean(accountStatus?.sectionSwitch);
   const khatmaPages = useKhatmaPages();   // الصفحات المنقورة في العدّادات: مصدر تقدّم الختمة
   const canVirtues = Boolean(account && (accountStatus?.virtues || accountStatus?.admin));   // «خواص السور» بإذن المشرف، والمالك دائماً (ولو كان الخادم أقدم)
+  const canAgent = Boolean(account && (accountStatus?.agent || accountStatus?.admin));   // «المساعد» بإذن المشرف، والمالك دائماً
   const canLibrary = Boolean(account && accountStatus?.library);   // «المكتبة» بإذن المشرف (والمشرف دائماً)   // بإذن المشرف: حفظ ⇄ خماسيات بلا خروج
   const hifzHome = useHifzHome();
   const hijriReminder = useHijriReminder(isOwner);   // المشرف: إضافة بدايات الأشهر الهجرية كل شهر
@@ -2174,6 +2178,10 @@ function App() {
       libraryBackRef.current();
       return true;
     }
+    if (agentBackRef.current) {
+      agentBackRef.current();
+      return true;
+    }
     // إجازاتي: داخل القسم يرجع درجةً درجة، ومن قائمته يُغلق
     if (ijazatBackRef.current) {
       ijazatBackRef.current();
@@ -2958,7 +2966,7 @@ function App() {
               </button>
               {isMoreMenuOpen && (
                 <div className="ayah-menu-popover more-menu-popover more-menu-list" dir="rtl" style={{ minWidth: '180px' }}>
-                  {['المصحف', 'العداد', 'ختماتي', 'الآيات المقروءة', 'المحفوظات', 'إجازاتي', ...(isOwner ? ['فقهيات', 'دفتر التحديثات', 'سجل الأخطاء', 'سجل الأمان'] : []), ...(canLibrary ? ['المكتبة'] : []), ...(canVirtues ? ['خواص السور', 'الأحراز والتعاويذ'] : []), 'فأل القرآن', 'البحث في القرآن', 'الوضع الليلي', ACCENT_THEME_LABEL, 'الخط', 'حجم العرض', 'شاشة البداية', 'إعدادات الصوت', 'خماسيات - سور', 'اختبار سور', 'عجائب قرآنية', 'شرح البرنامج', 'تواصل معنا', 'مزامنة QR', 'المزامنة السحابية', 'السور المتشابهة في العدد', ...(Capacitor.isNativePlatform() ? [] : ['تحديث الموقع']), 'إعادة تعيين التطبيق'].map(option => (
+                  {['المصحف', 'العداد', 'ختماتي', 'الآيات المقروءة', 'المحفوظات', 'إجازاتي', ...(isOwner ? ['فقهيات', 'دفتر التحديثات', 'سجل الأخطاء', 'سجل الأمان'] : []), ...(canLibrary ? ['المكتبة'] : []), ...(canAgent ? ['المساعد'] : []), ...(canVirtues ? ['خواص السور', 'الأحراز والتعاويذ'] : []), 'فأل القرآن', 'البحث في القرآن', 'الوضع الليلي', ACCENT_THEME_LABEL, 'الخط', 'حجم العرض', 'شاشة البداية', 'إعدادات الصوت', 'خماسيات - سور', 'اختبار سور', 'عجائب قرآنية', 'شرح البرنامج', 'تواصل معنا', 'مزامنة QR', 'المزامنة السحابية', 'السور المتشابهة في العدد', ...(Capacitor.isNativePlatform() ? [] : ['تحديث الموقع']), 'إعادة تعيين التطبيق'].map(option => (
                     <button
                       key={`more-${option}`}
                       type="button"
@@ -2976,6 +2984,7 @@ function App() {
                         if (option === 'خواص السور') { mainKeyboard.closeKeyboard(); setIsVirtuesOpen(true); setIsMoreMenuOpen(false); return; }
                         if (option === 'الأحراز والتعاويذ') { mainKeyboard.closeKeyboard(); setIsAmuletsOpen(true); setIsMoreMenuOpen(false); return; }
                         if (option === 'المكتبة') { mainKeyboard.closeKeyboard(); setIsLibraryOpen(true); setIsMoreMenuOpen(false); return; }
+                        if (option === 'المساعد') { mainKeyboard.closeKeyboard(); setIsAgentOpen(true); setIsMoreMenuOpen(false); return; }
                         if (option === 'فقهيات') { mainKeyboard.closeKeyboard(); setIsFiqhOpen(true); setIsMoreMenuOpen(false); return; }
                         if (option === 'فأل القرآن') { mainKeyboard.closeKeyboard(); setIsFalOpen(true); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
                         if (option === 'البحث في القرآن') { mainKeyboard.closeKeyboard(); setIsSearchOpen(true); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
@@ -4309,6 +4318,7 @@ function App() {
       {isErrorLogOpen && isOwner && <ErrorLogScreen onClose={closeErrorLog} backRef={errorLogBackRef} />}
       {isSecurityLogOpen && isOwner && <SecurityLogScreen onClose={closeSecurityLog} backRef={securityLogBackRef} />}
       {isLibraryOpen && canLibrary && <Library onClose={closeLibrary} backRef={libraryBackRef} />}
+      {isAgentOpen && canAgent && <AgentScreen onClose={() => setIsAgentOpen(false)} backRef={agentBackRef} isOwner={isOwner} onJump={(surah, ayah) => { setCurrentIndex(indexForSurahAyah(surah, ayah, stepSize)); setViewMode('khmasiyat'); setIsAgentOpen(false); }} />}
       {isVersesReadOpen && <VersesReadPage onClose={closeVersesRead} backRef={versesReadBackRef} />}
       {isVirtuesOpen && canVirtues && <VirtuesPage onClose={closeVirtues} backRef={virtuesBackRef} />}
       {isAmuletsOpen && canVirtues && (

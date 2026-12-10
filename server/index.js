@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createApp } from './app.js';
@@ -59,7 +60,14 @@ if (OWNER_EMAIL && validateEmail(OWNER_EMAIL)) {
 const owner = OWNER_EMAIL || process.env.KHITMA_USER || '';
 if (!owner) console.warn('تنبيه: لا OWNER_EMAIL ولا KHITMA_USER — لا مشرف يوافق على الحسابات الجديدة.');
 
-const { app, store, accounts } = createApp({ dataDir: DATA_DIR, maxUsers: MAX_USERS, sendMail, adminUser: owner, maxFileBytes: MAX_FILE_MB * 1024 * 1024, maxUserBytes: MAX_USER_MB * 1024 * 1024, libraryFile: process.env.LIBRARY_DB || undefined, dataKey: DATA_KEY });
+// مفتاح Gemini للمساعد (agentRoutes.js): GEMINI_API_KEY أو ملفّ GEMINI_API_KEY_FILE. بدونه المساعد متوقّف وحده.
+let GEMINI_KEY = (process.env.GEMINI_API_KEY || '').trim();
+if (!GEMINI_KEY && process.env.GEMINI_API_KEY_FILE) {
+  try { GEMINI_KEY = fs.readFileSync(process.env.GEMINI_API_KEY_FILE, 'utf8').trim(); } catch (e) { console.error('GEMINI_API_KEY_FILE:', e.message); }
+}
+if (!GEMINI_KEY) console.warn('تنبيه: لا GEMINI_API_KEY — «المساعد» متوقّف.');
+
+const { app, store, accounts } = createApp({ dataDir: DATA_DIR, maxUsers: MAX_USERS, sendMail, adminUser: owner, maxFileBytes: MAX_FILE_MB * 1024 * 1024, maxUserBytes: MAX_USER_MB * 1024 * 1024, libraryFile: process.env.LIBRARY_DB || undefined, dataKey: DATA_KEY, geminiKey: GEMINI_KEY });
 
 const migrated = await migrateLegacyOwner({
   store,
