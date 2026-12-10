@@ -15,6 +15,7 @@ import { registerFileRoutes } from './fileRoutes.js';
 import { registerAccountDeleteRoutes } from './accountDeleteRoutes.js';
 import { registerLibraryRoutes } from './libraryRoutes.js';
 import { registerTafsirRoutes } from './tafsirRoutes.js';
+import { registerAgentRoutes } from './agentRoutes.js';
 import { registerErrorLogRoutes } from './errorLogRoutes.js';
 import { createSecurityLog, registerSecurityRoutes } from './securityLog.js';
 
@@ -46,7 +47,7 @@ function readCreds(req) {
 }
 
 // adminUser: حساب المشرف (المالك) — يوافق على الحسابات الجديدة ولا يحتاج موافقة
-export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpOptions, adminUser = '', maxFileBytes = 50 * 1024 * 1024, maxUserBytes = 200 * 1024 * 1024, libraryFile, dataKey = null }) {
+export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpOptions, adminUser = '', maxFileBytes = 50 * 1024 * 1024, maxUserBytes = 200 * 1024 * 1024, libraryFile, dataKey = null, geminiKey = '', agentFetch }) {
   const adminName = normalizeUser(adminUser);
   // dataKey (dataCrypto.js): ملفّات الحسابات والبيانات تُكتب مشفّرة
   const dataCrypto = createDataCrypto(dataKey);
@@ -147,6 +148,7 @@ export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpO
       library: req.isAdmin || permissions.library,
       qummi: req.isAdmin || permissions.qummi,
       virtues: req.isAdmin || permissions.virtues,
+      agent: req.isAdmin || permissions.agent,
     });
   });
 
@@ -234,7 +236,9 @@ export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpO
     if (req.isAdmin || (await accounts.permissionsOf(req.email)).library) return next();
     res.status(403).json({ error: 'المكتبة غير مفعّلة لهذا الحساب', code: 'library-off' });
   }
-  registerLibraryRoutes(app, { requireAccount: [...requireAccount, checkLibrary], dataDir, libraryFile, searchLimit: cfg.librarySearch });
+  const library = registerLibraryRoutes(app, { requireAccount: [...requireAccount, checkLibrary], dataDir, libraryFile, searchLimit: cfg.librarySearch });
+  // «المساعد»: لمن فتحه له المشرف، والمكتبة فيه لمن فُتحت له (agentRoutes.js)
+  registerAgentRoutes(app, { requireAccount, accounts, dataDir, apiKey: geminiKey, openLibrary: library.open, fetchImpl: agentFetch });
   // تفسير القمي لصفحة التفسير: لمن فتحه له المشرف (والمشرف دائماً)
   async function checkQummi(req, res, next) {
     if (req.isAdmin || (await accounts.permissionsOf(req.email)).qummi) return next();

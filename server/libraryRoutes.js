@@ -101,4 +101,7 @@ export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFil
     if (!passage) return res.status(404).json({ error: 'غير موجود' });
     revalidate(res).json(passage);
   }));
+
+  // المساعد (agentRoutes.js) يبحث في القاعدة نفسها
+  return { open };
 }

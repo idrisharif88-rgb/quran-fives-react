@@ -6,5 +6,6 @@ export const ADMIN_PERMISSIONS = [
   { key: 'googleBackup', label: 'نسخ جوجل درايف', hint: 'نسخة يومية في حسابه' },
   { key: 'library', label: 'المكتبة', hint: 'البحث في الكتب' },
   { key: 'qummi', label: 'تفسير القمي', hint: 'يظهر في صفحة التفسير' },
+  { key: 'agent', label: 'المساعد', hint: 'أسئلة بالصوت عن القرآن والمكتبة، بحدّ يومي' },
   { key: 'virtues', label: 'خواص السور', hint: '«خواص السور» و«الأحراز والتعاويذ» في «المزيد»، وتبويب «أسرار» على البطاقة' },
 ];

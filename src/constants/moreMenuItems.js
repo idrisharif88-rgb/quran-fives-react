@@ -14,6 +14,7 @@ export const MORE_MENU_ICON_FOR = {
   'سجل الأخطاء': 'bug',
   'سجل الأمان': 'shield_alert',
   'المكتبة': 'library_big',
+  'المساعد': 'mic',
   'خواص السور': 'scroll_text',
   'الأحراز والتعاويذ': 'shield_check',
   'فأل القرآن': 'auto_awesome',
