@@ -32,27 +32,33 @@ export function splitSources(text, seen) {
 }
 
 // history: [{ role: 'user'|'model', text }] — نصّ الأدوار السابقة وحده
-export async function runAgent({ apiKey, model, question, history = [], ctx, thinkingLevel = '', fetchImpl }) {
+// signal: يوقف الحلقة بين الجولات وأثناء الطلب. usage يُجمع في ctx.usage أيضاً، فما صُرف قبل الإيقاف يُحتسب.
+export async function runAgent({ apiKey, model, question, history = [], ctx, thinkingLevel = '', fetchImpl, signal }) {
   const tools = toolsFor(ctx);
   const contents = [
     ...history.map((h) => ({ role: h.role === 'model' ? 'model' : 'user', parts: [{ text: h.text }] })),
     { role: 'user', parts: [{ text: question }] },
   ];
   const usage = { input: 0, output: 0 };
+  ctx.usage ??= { input: 0, output: 0 };
   ctx.seen = { verses: new Map(), passages: new Map() };
 
   for (let round = 0; round < MAX_ROUNDS; round += 1) {
+    signal?.throwIfAborted();
     let r;
     try {
-      r = await generate({ apiKey, model, system: SYSTEM, contents, tools, thinkingLevel, fetchImpl });
+      r = await generate({ apiKey, model, system: SYSTEM, contents, tools, thinkingLevel, fetchImpl, signal });
     } catch (e) {
       // نموذج لا يقبل مستوى التفكير المختار: يُعاد الطلب بافتراضيّه
       if (e.status !== 400 || !thinkingLevel) throw e;
       thinkingLevel = '';
-      r = await generate({ apiKey, model, system: SYSTEM, contents, tools, fetchImpl });
+      r = await generate({ apiKey, model, system: SYSTEM, contents, tools, fetchImpl, signal });
     }
-    usage.input += r.usage.promptTokenCount || 0;
-    usage.output += (r.usage.candidatesTokenCount || 0) + (r.usage.thoughtsTokenCount || 0);
+    const spent = { input: r.usage.promptTokenCount || 0, output: (r.usage.candidatesTokenCount || 0) + (r.usage.thoughtsTokenCount || 0) };
+    usage.input += spent.input;
+    usage.output += spent.output;
+    ctx.usage.input += spent.input;
+    ctx.usage.output += spent.output;
     contents.push(r.content);
     const calls = (r.content.parts || []).filter((p) => p.functionCall);
     if (!calls.length) {
@@ -81,6 +87,7 @@ export async function runWithModel(opts) {
     first = await runAgent({ ...opts, model: AUTO.first });
     if (first.complete && first.answer) return { ...first, model: AUTO.first };
   } catch (e) {
+    if (opts.signal?.aborted) throw e;
     console.warn('agent auto:', AUTO.first, e.message);
   }
   const second = await runAgent({ ...opts, model: AUTO.then });

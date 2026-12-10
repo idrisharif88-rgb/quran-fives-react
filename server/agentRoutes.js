@@ -46,11 +46,16 @@ export function registerAgentRoutes(app, { requireAccount, accounts, store: user
     burst.hit(req.userKey);
 
     quran ??= loadQuran();
+    // ⏹️ في التطبيق يُغلق الطلب: نوقف أسئلة Gemini الباقية فلا يُصرف ما لا يُعرض
+    const stop = new AbortController();
+    res.on('close', () => { if (!res.writableEnded) stop.abort(); });
+    const ctx = { usage: { input: 0, output: 0 } };
     try {
       const out = await runWithModel({
+        signal: stop.signal,
         apiKey, model: settings.model, thinkingLevel: settings.thinkingLevel, question, history, fetchImpl,
         // بيانات الحساب نفسه بالأقسام التي فتحها المالك: للمالك وحده الآن (agent/myData.js)
-        ctx: {
+        ctx: Object.assign(ctx, {
           quran, library: allowed.library, openLibrary, mine: req.isAdmin,
           sections: Object.fromEntries(sectionsWith(settings.dataSections).map((x) => [x.id, x.on])),
           readMine: memo(async () => ({
@@ -58,12 +63,17 @@ export function registerAgentRoutes(app, { requireAccount, accounts, store: user
             state: await userStore.read(req.userKey, 'state.json', { state: null }),
             files: { hifz: await userStore.read(req.userKey, 'hifz-files.json', {}), ijaza: await userStore.read(req.userKey, 'ijaza-files.json', {}) },
           })),
-        },
+        }),
       });
       await store.record(req.email, out.usage);
       const left = req.isAdmin || !settings.dailyLimit ? null : Math.max(0, settings.dailyLimit - used - 1);
       res.json({ answer: out.answer, verses: out.verses, passages: out.passages, model: out.model, left });
     } catch (e) {
+      if (stop.signal.aborted) {
+        // أوقفه المستخدم: ما صُرف حتى الإيقاف يُحتسب، ولا ردّ (الاتصال مغلق)
+        if (ctx.usage.input || ctx.usage.output) await store.record(req.email, ctx.usage);
+        return;
+      }
       console.error('agent:', e.message);
       const busy = e.status === 429 || e.status === 503;
       res.status(busy ? 503 : 502).json({ error: busy ? 'الخدمة مشغولة، حاول بعد قليل' : 'تعذّر الجواب', code: busy ? 'agent-busy' : 'agent-error' });

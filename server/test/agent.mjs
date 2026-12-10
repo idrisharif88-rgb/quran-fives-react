@@ -117,3 +117,17 @@ test('auto: cheap model first, stronger one only when the first fails; thinking 
   assert.equal((await runAgent({ apiKey: 'k', model: 'm', thinkingLevel: 'high', question: 'س', ctx: { quran }, fetchImpl: noThinking })).answer, 'تم');
   assert.equal(calls, 2);
 });
+
+test('stop: an aborted question makes no further Gemini call and keeps what was spent', async () => {
+  const stop = new AbortController();
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls += 1;
+    stop.abort();   // المستخدم يضغط ⏹️ أثناء الجولة الأولى
+    return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { role: 'model', parts: [{ functionCall: { name: 'search_quran', args: { query: 'صبر' } } }] } }], usageMetadata: { promptTokenCount: 7, candidatesTokenCount: 1 } }) };
+  };
+  const ctx = { quran };
+  await assert.rejects(runWithModel({ apiKey: 'k', model: 'auto', question: 'س', ctx, fetchImpl, signal: stop.signal }), { name: 'AbortError' });
+  assert.equal(calls, 1);   // لا جولة ثانية ولا انتقال إلى النموذج الأقوى
+  assert.deepEqual(ctx.usage, { input: 7, output: 1 });
+});
