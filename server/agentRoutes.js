@@ -2,6 +2,7 @@ import { createAgentStore } from './agent/agentStore.js';
 import { loadQuran } from './agent/quranIndex.js';
 import { runAgent } from './agent/agentLoop.js';
 import { listModels } from './agent/gemini.js';
+import { DATA_SECTIONS, sectionsWith } from './agent/myData.js';
 import { createLimiter } from './rateLimit.js';
 
 // «المساعد»: سؤال بالصوت أو الكتابة → Gemini مع أدوات القرآن والمكتبة على هذا الخادم.
@@ -10,6 +11,8 @@ import { createLimiter } from './rateLimit.js';
 const MAX_QUESTION = 500;
 const MAX_HISTORY = 8;
 const MODEL_ID = /^gemini-[\w.-]{1,60}$/;
+// يُقرأ مرة واحدة لكل سؤال مهما طلبته الأدوات
+const memo = (fn) => { let p; return () => (p ??= fn()); };
 
 export function registerAgentRoutes(app, { requireAccount, accounts, store: userStore, dataDir, apiKey, openLibrary, fetchImpl, perMinute = { windowMs: 60 * 1000, max: 6 } }) {
   const store = createAgentStore(dataDir);
@@ -45,10 +48,15 @@ export function registerAgentRoutes(app, { requireAccount, accounts, store: user
     try {
       const out = await runAgent({
         apiKey, model: settings.model, question, history, fetchImpl,
-        // سجلّات الحساب نفسه: للمالك وحده الآن (agent/myRecords.js)
+        // بيانات الحساب نفسه بالأقسام التي فتحها المالك: للمالك وحده الآن (agent/myData.js)
         ctx: {
           quran, library: allowed.library, openLibrary, mine: req.isAdmin,
-          readMine: async () => ({ khitma: await userStore.read(req.userKey, 'khitma.json', { list: [] }), state: await userStore.read(req.userKey, 'state.json', { state: null }) }),
+          sections: Object.fromEntries(sectionsWith(settings.dataSections).map((x) => [x.id, x.on])),
+          readMine: memo(async () => ({
+            khitma: await userStore.read(req.userKey, 'khitma.json', { list: [] }),
+            state: await userStore.read(req.userKey, 'state.json', { state: null }),
+            files: { hifz: await userStore.read(req.userKey, 'hifz-files.json', {}), ijaza: await userStore.read(req.userKey, 'ijaza-files.json', {}) },
+          })),
         },
       });
       await store.record(req.email, out.usage);
@@ -67,11 +75,12 @@ export function registerAgentRoutes(app, { requireAccount, accounts, store: user
     if (apiKey) {
       try { models = await listModels({ apiKey, fetchImpl }); } catch (e) { console.error('agent models:', e.message); }
     }
-    res.json({ settings: await store.settings(), models, usage: await store.usage(), keySet: Boolean(apiKey) });
+    const settings = await store.settings();
+    res.json({ settings, sections: sectionsWith(settings.dataSections), models, usage: await store.usage(), keySet: Boolean(apiKey) });
   });
 
   app.put('/api/agent/settings', requireAccount, requireAdmin, async (req, res) => {
-    const { model, dailyLimit } = req.body || {};
+    const { model, dailyLimit, dataSections } = req.body || {};
     const next = {};
     if (model !== undefined) {
       if (typeof model !== 'string' || !MODEL_ID.test(model)) return res.status(400).json({ error: 'نموذج غير صالح' });
@@ -81,6 +90,13 @@ export function registerAgentRoutes(app, { requireAccount, accounts, store: user
       if (!Number.isInteger(dailyLimit) || dailyLimit < 0 || dailyLimit > 500) return res.status(400).json({ error: 'حدّ غير صالح' });
       next.dailyLimit = dailyLimit;
     }
-    res.json({ settings: await store.saveSettings(next) });
+    if (dataSections !== undefined) {
+      const ids = new Set(DATA_SECTIONS.map((x) => x.id));
+      const entries = dataSections && typeof dataSections === 'object' ? Object.entries(dataSections) : null;
+      if (!entries || entries.some(([k, v]) => !ids.has(k) || typeof v !== 'boolean')) return res.status(400).json({ error: 'أقسام غير صالحة' });
+      next.dataSections = { ...(await store.settings()).dataSections, ...dataSections };
+    }
+    const settings = await store.saveSettings(next);
+    res.json({ settings, sections: sectionsWith(settings.dataSections) });
   });
 }

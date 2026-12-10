@@ -103,3 +103,15 @@
 .agent-stepper button:disabled { opacity: 0.4; }
 .agent-row { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; }
 .agent-row-user span { font-size: 13px; color: var(--app-muted); overflow: hidden; text-overflow: ellipsis; }
+.agent-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; font-size: 16px; cursor: pointer; }
+.agent-switch input {
+  appearance: none; flex-shrink: 0; width: 46px; height: 26px; border-radius: 999px; position: relative; cursor: pointer;
+  background: var(--app-border-strong); transition: background 0.2s;
+}
+.agent-switch input::after {
+  content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 999px;
+  background: #fff; transition: inset-inline-start 0.2s;
+}
+.agent-switch input:checked { background: var(--app-accent-deep); }
+.agent-switch input:checked::after { inset-inline-start: 23px; }
+.agent-switch input:disabled { opacity: 0.6; }

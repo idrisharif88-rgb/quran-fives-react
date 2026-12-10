@@ -20,8 +20,8 @@ export default function AgentSettings() {
     setSaving(true);
     setError('');
     try {
-      const { settings } = await saveAgentSettings(patch);
-      setData((d) => ({ ...d, settings }));
+      const { settings, sections } = await saveAgentSettings(patch);
+      setData((d) => ({ ...d, settings, sections }));
     } catch (e) { setError(AGENT_ERROR_TEXT[e.kind] || AGENT_ERROR_TEXT.error); }
     setSaving(false);
   };
@@ -57,6 +57,17 @@ export default function AgentSettings() {
           <button type="button" aria-label="أكثر" disabled={saving || limit >= 500} onClick={() => save({ dailyLimit: Math.min(500, limit + 5) })}>+</button>
         </div>
         <p className="agent-muted">أنت بلا حدّ.</p>
+      </section>
+
+      <section className="agent-panel">
+        <h3>ما يراه المساعد من بياناتي</h3>
+        <p className="agent-muted">المفتوح وحده يُقرأ ويُرسل إلى Gemini مع السؤال.</p>
+        {data.sections.map((x) => (
+          <label key={x.id} className="agent-switch">
+            <span>{x.label}</span>
+            <input type="checkbox" role="switch" checked={x.on} disabled={saving} onChange={() => save({ dataSections: { [x.id]: !x.on } })} />
+          </label>
+        ))}
       </section>
 
       <section className="agent-panel">

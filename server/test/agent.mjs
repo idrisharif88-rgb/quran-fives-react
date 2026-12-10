@@ -7,7 +7,7 @@ import path from 'node:path';
 import { loadQuran, searchQuran, getVerses } from '../agent/quranIndex.js';
 import { runAgent, splitSources } from '../agent/agentLoop.js';
 import { createAgentStore } from '../agent/agentStore.js';
-import { summarizeRecords } from '../agent/myRecords.js';
+import { DATA_SECTIONS, defaultSections, sectionValue, listMyData, getMyData } from '../agent/myData.js';
 import { toolsFor } from '../agent/tools.js';
 
 const quran = loadQuran();
@@ -68,22 +68,22 @@ test('store: settings defaults, daily count, monthly usage', async () => {
   assert.deepEqual(u.total, { questions: 2, input: 15, output: 3 });
 });
 
-test('my records: owner-only tool, khitmas and reading summarized', () => {
-  assert.ok(!toolsFor({ library: true, mine: false }).some((t) => t.name === 'get_my_records'));
-  assert.ok(toolsFor({ library: false, mine: true }).some((t) => t.name === 'get_my_records'));
-  const now = Date.parse('2026-12-10T12:00:00Z');
-  const r = summarizeRecords({
+test('my data: every synced field has a section, closed sections are never read', () => {
+  assert.ok(!toolsFor({ library: true, mine: false }).some((t) => t.name === 'get_my_data'));
+  assert.ok(toolsFor({ library: false, mine: true }).some((t) => t.name === 'get_my_data'));
+  const data = {
     khitma: { list: [{ id: '2', intention: 'لوالدي', timestamp: Date.parse('2026-11-01') }, { id: '1', intention: '', timestamp: Date.parse('2026-06-01') }] },
-    state: { state: { localStores: {
-      'quran-fives-verses-read-v1': { '2026-12-09': 20, '2026-12-10': 5, '2026-01-01': 7 },
-      'quran-fives-khatma-pages-v1': { 1: Date.parse('2026-10-01'), 2: Date.parse('2026-11-05'), 3: Date.parse('2026-12-01') },
-    } } },
-  }, now);
-  assert.equal(r.khitmas.total, 2);
-  assert.equal(r.khitmas.first, '2026-06-01');
-  assert.equal(r.khitmas.last, '2026-11-01');
-  assert.equal(r.versesRead.totalVerses, 32);
-  assert.deepEqual(r.versesRead.last14Days, { '2026-12-09': 20, '2026-12-10': 5 });
-  assert.equal(r.currentKhatma.pagesReadSinceLastKhitma, 2);
-  assert.equal(summarizeRecords({ khitma: null, state: null }, now).khitmas.total, 0);
+    state: { state: { nightCounters: [{ id: 1 }], verseNotes: { 5: 'سرّ' }, brandNew: 1, localStores: { 'quran-fives-verses-read-v1': { '2026-12-09': 20 }, 'quran-fives-new-v1': 2 } } },
+    files: { hifz: { a: { name: 'x.webm', size: 9, addedAt: Date.parse('2026-12-01'), meta: { refs: ['1:1'] } } } },
+  };
+  const allowed = defaultSections();
+  assert.deepEqual(sectionValue('khitmas', data).khitmas.map((k) => k.date), ['2026-06-01', '2026-11-01']);
+  assert.deepEqual(sectionValue('other', data), { brandNew: 1, 'quran-fives-new-v1': 2 });   // حقل جديد لا يضيع
+  assert.equal(sectionValue('hifzRecordings', data).files[0].addedAt, '2026-12-01');
+  assert.equal(allowed.verseNotes, false);
+  assert.match(getMyData(data, allowed, 'verseNotes').error, /مغلق/);
+  assert.match(getMyData(data, allowed, 'other').error, /مغلق/);
+  assert.ok(!listMyData(data, allowed).some((s) => s.section === 'verseNotes'));
+  assert.equal(getMyData(data, allowed, 'counters').data.nightCounters.length, 1);
+  assert.equal(new Set(DATA_SECTIONS.map((s) => s.id)).size, DATA_SECTIONS.length);
 });
