@@ -4,6 +4,8 @@ import { fetchAgentSettings, saveAgentSettings, AGENT_ERROR_TEXT } from '../../u
 // إعدادات المالك: النموذج (من قائمة Google الحيّة)، الحدّ اليومي لكل مستخدم، واستهلاك الشهر.
 // التكلفة الدقيقة في Google AI Studio ← Spend؛ هنا الأسئلة والرموز.
 const fmt = (n) => Number(n || 0).toLocaleString('en');
+// التفكير يُحسب رموز إخراج: أدنى = أرخص وأسرع، عالٍ = أدقّ في الأسئلة الصعبة
+const THINKING = [['', 'افتراضي'], ['minimal', 'أدنى'], ['low', 'منخفض'], ['medium', 'متوسط'], ['high', 'عالٍ']];
 
 export default function AgentSettings() {
   const [data, setData] = useState(null);
@@ -29,7 +31,9 @@ export default function AgentSettings() {
   if (!data) return <div className="agent-settings"><p className="agent-muted">{error || 'يُحمَّل…'}</p></div>;
   const { settings, usage } = data;
   // النموذج المحفوظ يبقى ظاهراً ولو لم يعد في قائمة Google
-  const models = data.models.some((m) => m.id === settings.model) ? data.models : [{ id: settings.model, name: settings.model }, ...data.models];
+  const listed = data.models.some((m) => m.id === settings.model) || settings.model === 'auto' ? data.models : [{ id: settings.model, name: settings.model }, ...data.models];
+  const auto = data.auto ? [{ id: 'auto', name: `تلقائي — ${data.auto.first} ثم ${data.auto.then}` }] : [];
+  const models = [...auto, ...listed];
   const limit = settings.dailyLimit;
 
   return (
@@ -47,6 +51,16 @@ export default function AgentSettings() {
             </label>
           ))}
         </div>
+      </section>
+
+      <section className="agent-panel">
+        <h3>مستوى التفكير</h3>
+        <div className="agent-chips">
+          {THINKING.map(([id, label]) => (
+            <button type="button" key={id || 'default'} className={`agent-level${(settings.thinkingLevel || '') === id ? ' is-on' : ''}`} aria-pressed={(settings.thinkingLevel || '') === id} disabled={saving} onClick={() => save({ thinkingLevel: id })}>{label}</button>
+          ))}
+        </div>
+        <p className="agent-muted">التفكير يُحسب رموز إخراج: الأدنى أرخص وأسرع، والعالي للأسئلة الصعبة.</p>
       </section>
 
       <section className="agent-panel">

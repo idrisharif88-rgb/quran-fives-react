@@ -1,6 +1,6 @@
 import { createAgentStore } from './agent/agentStore.js';
 import { loadQuran } from './agent/quranIndex.js';
-import { runAgent } from './agent/agentLoop.js';
+import { runWithModel, AUTO } from './agent/agentLoop.js';
 import { listModels } from './agent/gemini.js';
 import { DATA_SECTIONS, sectionsWith } from './agent/myData.js';
 import { createLimiter } from './rateLimit.js';
@@ -11,6 +11,7 @@ import { createLimiter } from './rateLimit.js';
 const MAX_QUESTION = 500;
 const MAX_HISTORY = 8;
 const MODEL_ID = /^gemini-[\w.-]{1,60}$/;
+const THINKING = ['', 'minimal', 'low', 'medium', 'high'];
 // يُقرأ مرة واحدة لكل سؤال مهما طلبته الأدوات
 const memo = (fn) => { let p; return () => (p ??= fn()); };
 
@@ -46,8 +47,8 @@ export function registerAgentRoutes(app, { requireAccount, accounts, store: user
 
     quran ??= loadQuran();
     try {
-      const out = await runAgent({
-        apiKey, model: settings.model, question, history, fetchImpl,
+      const out = await runWithModel({
+        apiKey, model: settings.model, thinkingLevel: settings.thinkingLevel, question, history, fetchImpl,
         // بيانات الحساب نفسه بالأقسام التي فتحها المالك: للمالك وحده الآن (agent/myData.js)
         ctx: {
           quran, library: allowed.library, openLibrary, mine: req.isAdmin,
@@ -61,7 +62,7 @@ export function registerAgentRoutes(app, { requireAccount, accounts, store: user
       });
       await store.record(req.email, out.usage);
       const left = req.isAdmin || !settings.dailyLimit ? null : Math.max(0, settings.dailyLimit - used - 1);
-      res.json({ answer: out.answer, verses: out.verses, passages: out.passages, model: settings.model, left });
+      res.json({ answer: out.answer, verses: out.verses, passages: out.passages, model: out.model, left });
     } catch (e) {
       console.error('agent:', e.message);
       const busy = e.status === 429 || e.status === 503;
@@ -76,19 +77,23 @@ export function registerAgentRoutes(app, { requireAccount, accounts, store: user
       try { models = await listModels({ apiKey, fetchImpl }); } catch (e) { console.error('agent models:', e.message); }
     }
     const settings = await store.settings();
-    res.json({ settings, sections: sectionsWith(settings.dataSections), models, usage: await store.usage(), keySet: Boolean(apiKey) });
+    res.json({ settings, sections: sectionsWith(settings.dataSections), models, auto: AUTO, usage: await store.usage(), keySet: Boolean(apiKey) });
   });
 
   app.put('/api/agent/settings', requireAccount, requireAdmin, async (req, res) => {
-    const { model, dailyLimit, dataSections } = req.body || {};
+    const { model, dailyLimit, dataSections, thinkingLevel } = req.body || {};
     const next = {};
     if (model !== undefined) {
-      if (typeof model !== 'string' || !MODEL_ID.test(model)) return res.status(400).json({ error: 'نموذج غير صالح' });
+      if (typeof model !== 'string' || (model !== AUTO.id && !MODEL_ID.test(model))) return res.status(400).json({ error: 'نموذج غير صالح' });
       next.model = model;
     }
     if (dailyLimit !== undefined) {
       if (!Number.isInteger(dailyLimit) || dailyLimit < 0 || dailyLimit > 500) return res.status(400).json({ error: 'حدّ غير صالح' });
       next.dailyLimit = dailyLimit;
+    }
+    if (thinkingLevel !== undefined) {
+      if (!THINKING.includes(thinkingLevel)) return res.status(400).json({ error: 'مستوى تفكير غير صالح' });
+      next.thinkingLevel = thinkingLevel;
     }
     if (dataSections !== undefined) {
       const ids = new Set(DATA_SECTIONS.map((x) => x.id));

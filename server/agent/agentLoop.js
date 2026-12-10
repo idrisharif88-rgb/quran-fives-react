@@ -32,7 +32,7 @@ export function splitSources(text, seen) {
 }
 
 // history: [{ role: 'user'|'model', text }] — نصّ الأدوار السابقة وحده
-export async function runAgent({ apiKey, model, question, history = [], ctx, fetchImpl }) {
+export async function runAgent({ apiKey, model, question, history = [], ctx, thinkingLevel = '', fetchImpl }) {
   const tools = toolsFor(ctx);
   const contents = [
     ...history.map((h) => ({ role: h.role === 'model' ? 'model' : 'user', parts: [{ text: h.text }] })),
@@ -42,14 +42,22 @@ export async function runAgent({ apiKey, model, question, history = [], ctx, fet
   ctx.seen = { verses: new Map(), passages: new Map() };
 
   for (let round = 0; round < MAX_ROUNDS; round += 1) {
-    const r = await generate({ apiKey, model, system: SYSTEM, contents, tools, fetchImpl });
+    let r;
+    try {
+      r = await generate({ apiKey, model, system: SYSTEM, contents, tools, thinkingLevel, fetchImpl });
+    } catch (e) {
+      // نموذج لا يقبل مستوى التفكير المختار: يُعاد الطلب بافتراضيّه
+      if (e.status !== 400 || !thinkingLevel) throw e;
+      thinkingLevel = '';
+      r = await generate({ apiKey, model, system: SYSTEM, contents, tools, fetchImpl });
+    }
     usage.input += r.usage.promptTokenCount || 0;
     usage.output += (r.usage.candidatesTokenCount || 0) + (r.usage.thoughtsTokenCount || 0);
     contents.push(r.content);
     const calls = (r.content.parts || []).filter((p) => p.functionCall);
     if (!calls.length) {
       const text = (r.content.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join('').trim();
-      return { ...splitSources(text, ctx.seen), usage, rounds: round + 1 };
+      return { ...splitSources(text, ctx.seen), usage, rounds: round + 1, complete: true };
     }
     const parts = [];
     for (const { functionCall: fc } of calls) {
@@ -60,5 +68,22 @@ export async function runAgent({ apiKey, model, question, history = [], ctx, fet
     contents.push({ role: 'user', parts });
   }
   // ما زال يطلب أدوات بعد آخر جولة: يُعرض ما وُجد بلا جواب مكتوب
-  return { answer: 'لم أصل إلى جواب كامل — جرّب سؤالاً أقصر أو أدقّ.', verses: [], passages: [], usage, rounds: MAX_ROUNDS };
+  return { answer: 'لم أصل إلى جواب كامل — جرّب سؤالاً أقصر أو أدقّ.', verses: [], passages: [], usage, rounds: MAX_ROUNDS, complete: false };
+}
+
+// «تلقائي»: الأرخص يجيب أولاً، وإن تعثّر (خطأ، أو بلا جواب) أعاد الأقوى السؤال نفسه. الاستهلاك يُجمع من الاثنين.
+export const AUTO = { id: 'auto', first: 'gemini-3.5-flash-lite', then: 'gemini-4-hydrogen' };
+
+export async function runWithModel(opts) {
+  if (opts.model !== AUTO.id) return { ...(await runAgent(opts)), model: opts.model };
+  let first;
+  try {
+    first = await runAgent({ ...opts, model: AUTO.first });
+    if (first.complete && first.answer) return { ...first, model: AUTO.first };
+  } catch (e) {
+    console.warn('agent auto:', AUTO.first, e.message);
+  }
+  const second = await runAgent({ ...opts, model: AUTO.then });
+  const usage = first ? { input: first.usage.input + second.usage.input, output: first.usage.output + second.usage.output } : second.usage;
+  return { ...second, usage, model: AUTO.then };
 }

@@ -18,13 +18,15 @@ async function call(url, apiKey, init = {}, fetchImpl = fetch) {
 }
 
 // محتوى ردّ النموذج يُعاد كما هو في الطلب التالي: يحمل thoughtSignature لكل استدعاء أداة
-export async function generate({ apiKey, model, system, contents, tools, fetchImpl }) {
+// thinkingLevel: minimal | low | medium | high — فارغ = افتراضي النموذج. التفكير يُحسب رموز إخراج.
+export async function generate({ apiKey, model, system, contents, tools, thinkingLevel, fetchImpl }) {
   const body = await call(`${BASE}/models/${encodeURIComponent(model)}:generateContent`, apiKey, {
     method: 'POST',
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: system }] },
       contents,
       tools: tools.length ? [{ functionDeclarations: tools }] : undefined,
+      generationConfig: thinkingLevel ? { thinkingConfig: { thinkingLevel } } : undefined,
     }),
   }, fetchImpl);
   const content = body.candidates?.[0]?.content || { role: 'model', parts: [] };

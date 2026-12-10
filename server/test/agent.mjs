@@ -5,7 +5,7 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { loadQuran, searchQuran, getVerses } from '../agent/quranIndex.js';
-import { runAgent, splitSources } from '../agent/agentLoop.js';
+import { runAgent, runWithModel, splitSources } from '../agent/agentLoop.js';
 import { createAgentStore } from '../agent/agentStore.js';
 import { DATA_SECTIONS, defaultSections, sectionValue, listMyData, getMyData } from '../agent/myData.js';
 import { toolsFor } from '../agent/tools.js';
@@ -59,7 +59,8 @@ test('loop: tool call → result sent back with the model content → answer', a
 test('store: settings defaults, daily count, monthly usage', async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'agent-'));
   const store = createAgentStore(dir);
-  assert.equal((await store.settings()).model, 'gemini-4-hydrogen');
+  assert.equal((await store.settings()).model, 'auto');
+  assert.equal((await store.settings()).thinkingLevel, 'low');
   await store.saveSettings({ dailyLimit: 5 });
   assert.equal((await store.settings()).dailyLimit, 5);
   await Promise.all([store.record('a@x.com', { input: 10, output: 2 }), store.record('a@x.com', { input: 5, output: 1 })]);
@@ -86,4 +87,33 @@ test('my data: every synced field has a section, closed sections are never read'
   assert.ok(!listMyData(data, allowed).some((s) => s.section === 'verseNotes'));
   assert.equal(getMyData(data, allowed, 'counters').data.nightCounters.length, 1);
   assert.equal(new Set(DATA_SECTIONS.map((s) => s.id)).size, DATA_SECTIONS.length);
+});
+
+test('auto: cheap model first, stronger one only when the first fails; thinking level sent', async () => {
+  const seen = [];
+  const answer = (text) => ({ ok: true, status: 200, json: async () => ({ candidates: [{ content: { role: 'model', parts: [{ text }] } }], usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1 } }) });
+  const ok = async (url, init) => { seen.push([url.match(/models\/([^:]+)/)[1], JSON.parse(init.body).generationConfig]); return answer('جواب'); };
+  const r = await runWithModel({ apiKey: 'k', model: 'auto', thinkingLevel: 'low', question: 'س', ctx: { quran }, fetchImpl: ok });
+  assert.equal(r.model, 'gemini-3.5-flash-lite');
+  assert.deepEqual(seen, [['gemini-3.5-flash-lite', { thinkingConfig: { thinkingLevel: 'low' } }]]);
+
+  seen.length = 0;
+  const failFirst = async (url, init) => {
+    const model = url.match(/models\/([^:]+)/)[1];
+    seen.push(model);
+    if (model === 'gemini-3.5-flash-lite') return { ok: false, status: 500, json: async () => ({ error: { message: 'x' } }) };
+    return answer('جواب أقوى');
+  };
+  const r2 = await runWithModel({ apiKey: 'k', model: 'auto', question: 'س', ctx: { quran }, fetchImpl: failFirst });
+  assert.equal(r2.model, 'gemini-4-hydrogen');
+  assert.equal(r2.answer, 'جواب أقوى');
+
+  // نموذج يرفض مستوى التفكير: يُعاد الطلب بلا مستوى
+  let calls = 0;
+  const noThinking = async (url, init) => {
+    calls += 1;
+    return JSON.parse(init.body).generationConfig ? { ok: false, status: 400, json: async () => ({}) } : answer('تم');
+  };
+  assert.equal((await runAgent({ apiKey: 'k', model: 'm', thinkingLevel: 'high', question: 'س', ctx: { quran }, fetchImpl: noThinking })).answer, 'تم');
+  assert.equal(calls, 2);
 });
