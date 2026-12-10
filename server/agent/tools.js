@@ -1,5 +1,6 @@
 import { searchQuran, getVerses } from './quranIndex.js';
 import { searchLibrary, getPassage } from '../library/search.js';
+import { summarizeRecords } from './myRecords.js';
 
 // أدوات المساعد: ما يستطيع Gemini طلبه من الخادم. كل نتيجة صغيرة عمداً (كلفة الرموز).
 // المكتبة لا تُعرض إلا لمن فُتحت له (ctx.library)، كما في مسارات /api/library.
@@ -63,9 +64,17 @@ const LIBRARY_TOOLS = [
   },
 ];
 
-export const toolsFor = ({ library }) => (library ? [...QURAN_TOOLS, ...LIBRARY_TOOLS] : QURAN_TOOLS);
+const MY_TOOLS = [
+  {
+    name: 'get_my_records',
+    description: 'سجلّات المستخدم نفسه من حسابه: عدد ختماته وتواريخها ونيّاتها، والآيات المقروءة يومياً، وصفحات الختمة الحالية.',
+    parameters: { type: 'object', properties: {} },
+  },
+];
 
-// ctx: { quran, library, openLibrary(), seen: { verses: Map, passages: Map } }
+export const toolsFor = ({ library, mine }) => [...QURAN_TOOLS, ...(library ? LIBRARY_TOOLS : []), ...(mine ? MY_TOOLS : [])];
+
+// ctx: { quran, library, openLibrary(), mine, readMine(), seen: { verses: Map, passages: Map } }
 // seen يجمع ما أعادته الأدوات، فلا يُعرض للمستخدم مصدر لم يأتِ من البيانات فعلاً.
 export async function runTool(name, args = {}, ctx) {
   if (name === 'search_quran') {
@@ -79,6 +88,7 @@ export async function runTool(name, args = {}, ctx) {
     verses.forEach((v) => ctx.seen.verses.set(`${v.s}:${v.a}`, v));
     return { verses };
   }
+  if (name === 'get_my_records' && ctx.mine) return summarizeRecords(await ctx.readMine());
   if ((name === 'search_library' || name === 'get_passage') && ctx.library) {
     const db = await ctx.openLibrary();
     if (!db) return { error: 'المكتبة غير متوفرة الآن' };

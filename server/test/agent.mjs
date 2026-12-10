@@ -7,6 +7,8 @@ import path from 'node:path';
 import { loadQuran, searchQuran, getVerses } from '../agent/quranIndex.js';
 import { runAgent, splitSources } from '../agent/agentLoop.js';
 import { createAgentStore } from '../agent/agentStore.js';
+import { summarizeRecords } from '../agent/myRecords.js';
+import { toolsFor } from '../agent/tools.js';
 
 const quran = loadQuran();
 
@@ -64,4 +66,24 @@ test('store: settings defaults, daily count, monthly usage', async () => {
   assert.equal(await store.usedToday('a@x.com'), 2);
   const u = await store.usage();
   assert.deepEqual(u.total, { questions: 2, input: 15, output: 3 });
+});
+
+test('my records: owner-only tool, khitmas and reading summarized', () => {
+  assert.ok(!toolsFor({ library: true, mine: false }).some((t) => t.name === 'get_my_records'));
+  assert.ok(toolsFor({ library: false, mine: true }).some((t) => t.name === 'get_my_records'));
+  const now = Date.parse('2026-12-10T12:00:00Z');
+  const r = summarizeRecords({
+    khitma: { list: [{ id: '2', intention: 'لوالدي', timestamp: Date.parse('2026-11-01') }, { id: '1', intention: '', timestamp: Date.parse('2026-06-01') }] },
+    state: { state: { localStores: {
+      'quran-fives-verses-read-v1': { '2026-12-09': 20, '2026-12-10': 5, '2026-01-01': 7 },
+      'quran-fives-khatma-pages-v1': { 1: Date.parse('2026-10-01'), 2: Date.parse('2026-11-05'), 3: Date.parse('2026-12-01') },
+    } } },
+  }, now);
+  assert.equal(r.khitmas.total, 2);
+  assert.equal(r.khitmas.first, '2026-06-01');
+  assert.equal(r.khitmas.last, '2026-11-01');
+  assert.equal(r.versesRead.totalVerses, 32);
+  assert.deepEqual(r.versesRead.last14Days, { '2026-12-09': 20, '2026-12-10': 5 });
+  assert.equal(r.currentKhatma.pagesReadSinceLastKhitma, 2);
+  assert.equal(summarizeRecords({ khitma: null, state: null }, now).khitmas.total, 0);
 });

@@ -11,7 +11,7 @@ const MAX_QUESTION = 500;
 const MAX_HISTORY = 8;
 const MODEL_ID = /^gemini-[\w.-]{1,60}$/;
 
-export function registerAgentRoutes(app, { requireAccount, accounts, dataDir, apiKey, openLibrary, fetchImpl, perMinute = { windowMs: 60 * 1000, max: 6 } }) {
+export function registerAgentRoutes(app, { requireAccount, accounts, store: userStore, dataDir, apiKey, openLibrary, fetchImpl, perMinute = { windowMs: 60 * 1000, max: 6 } }) {
   const store = createAgentStore(dataDir);
   let quran = null;
   const burst = createLimiter(perMinute);
@@ -45,7 +45,11 @@ export function registerAgentRoutes(app, { requireAccount, accounts, dataDir, ap
     try {
       const out = await runAgent({
         apiKey, model: settings.model, question, history, fetchImpl,
-        ctx: { quran, library: allowed.library, openLibrary },
+        // سجلّات الحساب نفسه: للمالك وحده الآن (agent/myRecords.js)
+        ctx: {
+          quran, library: allowed.library, openLibrary, mine: req.isAdmin,
+          readMine: async () => ({ khitma: await userStore.read(req.userKey, 'khitma.json', { list: [] }), state: await userStore.read(req.userKey, 'state.json', { state: null }) }),
+        },
       });
       await store.record(req.email, out.usage);
       const left = req.isAdmin || !settings.dailyLimit ? null : Math.max(0, settings.dailyLimit - used - 1);
