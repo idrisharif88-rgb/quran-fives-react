@@ -9,6 +9,7 @@ const SYSTEM = `You are the assistant inside a Qur'an app. Answer in the user's 
 - Use the tools for any Qur'anic text or library content. Never quote a verse or a book from memory: fetch it first.
 - search_quran matches words without diacritics; try the root form or a shorter word if nothing is found, and report counts from the tool's "total".
 - Do not paste long verse texts into the answer: the app shows the cited verses and passages as cards under it.
+- For questions about the user's own khitmas, reading or progress, call list_my_data then get_my_data if those tools are available; a closed section means the owner has not opened it. Otherwise say you cannot see their records yet.
 - Never invent references, numbers or quotes. If the tools return nothing, say so.
 - End every answer with one last line exactly in this form, listing what you cited (empty lists allowed):
 [[SOURCES {"verses":["2:45","2:153"],"passages":[123]}]]`;
@@ -31,24 +32,38 @@ export function splitSources(text, seen) {
 }
 
 // history: [{ role: 'user'|'model', text }] — نصّ الأدوار السابقة وحده
-export async function runAgent({ apiKey, model, question, history = [], ctx, fetchImpl }) {
+// signal: يوقف الحلقة بين الجولات وأثناء الطلب. usage يُجمع في ctx.usage أيضاً، فما صُرف قبل الإيقاف يُحتسب.
+export async function runAgent({ apiKey, model, question, history = [], ctx, thinkingLevel = '', fetchImpl, signal }) {
   const tools = toolsFor(ctx);
   const contents = [
     ...history.map((h) => ({ role: h.role === 'model' ? 'model' : 'user', parts: [{ text: h.text }] })),
     { role: 'user', parts: [{ text: question }] },
   ];
   const usage = { input: 0, output: 0 };
+  ctx.usage ??= { input: 0, output: 0 };
   ctx.seen = { verses: new Map(), passages: new Map() };
 
   for (let round = 0; round < MAX_ROUNDS; round += 1) {
-    const r = await generate({ apiKey, model, system: SYSTEM, contents, tools, fetchImpl });
-    usage.input += r.usage.promptTokenCount || 0;
-    usage.output += (r.usage.candidatesTokenCount || 0) + (r.usage.thoughtsTokenCount || 0);
+    signal?.throwIfAborted();
+    let r;
+    try {
+      r = await generate({ apiKey, model, system: SYSTEM, contents, tools, thinkingLevel, fetchImpl, signal });
+    } catch (e) {
+      // نموذج لا يقبل مستوى التفكير المختار: يُعاد الطلب بافتراضيّه
+      if (e.status !== 400 || !thinkingLevel) throw e;
+      thinkingLevel = '';
+      r = await generate({ apiKey, model, system: SYSTEM, contents, tools, fetchImpl, signal });
+    }
+    const spent = { input: r.usage.promptTokenCount || 0, output: (r.usage.candidatesTokenCount || 0) + (r.usage.thoughtsTokenCount || 0) };
+    usage.input += spent.input;
+    usage.output += spent.output;
+    ctx.usage.input += spent.input;
+    ctx.usage.output += spent.output;
     contents.push(r.content);
     const calls = (r.content.parts || []).filter((p) => p.functionCall);
     if (!calls.length) {
       const text = (r.content.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join('').trim();
-      return { ...splitSources(text, ctx.seen), usage, rounds: round + 1 };
+      return { ...splitSources(text, ctx.seen), usage, rounds: round + 1, complete: true };
     }
     const parts = [];
     for (const { functionCall: fc } of calls) {
@@ -59,5 +74,23 @@ export async function runAgent({ apiKey, model, question, history = [], ctx, fet
     contents.push({ role: 'user', parts });
   }
   // ما زال يطلب أدوات بعد آخر جولة: يُعرض ما وُجد بلا جواب مكتوب
-  return { answer: 'لم أصل إلى جواب كامل — جرّب سؤالاً أقصر أو أدقّ.', verses: [], passages: [], usage, rounds: MAX_ROUNDS };
+  return { answer: 'لم أصل إلى جواب كامل — جرّب سؤالاً أقصر أو أدقّ.', verses: [], passages: [], usage, rounds: MAX_ROUNDS, complete: false };
+}
+
+// «تلقائي»: الأرخص يجيب أولاً، وإن تعثّر (خطأ، أو بلا جواب) أعاد الأقوى السؤال نفسه. الاستهلاك يُجمع من الاثنين.
+export const AUTO = { id: 'auto', first: 'gemini-3.5-flash-lite', then: 'gemini-4-hydrogen' };
+
+export async function runWithModel(opts) {
+  if (opts.model !== AUTO.id) return { ...(await runAgent(opts)), model: opts.model };
+  let first;
+  try {
+    first = await runAgent({ ...opts, model: AUTO.first });
+    if (first.complete && first.answer) return { ...first, model: AUTO.first };
+  } catch (e) {
+    if (opts.signal?.aborted) throw e;
+    console.warn('agent auto:', AUTO.first, e.message);
+  }
+  const second = await runAgent({ ...opts, model: AUTO.then });
+  const usage = first ? { input: first.usage.input + second.usage.input, output: first.usage.output + second.usage.output } : second.usage;
+  return { ...second, usage, model: AUTO.then };
 }

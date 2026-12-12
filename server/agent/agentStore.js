@@ -3,7 +3,7 @@ import path from 'node:path';
 
 // إعدادات المساعد (النموذج والحدّ اليومي) واستهلاكه لكل حساب: data/agent/.
 // الاستهلاك ملفّ لكل شهر، فالفوترة لاحقاً تقرأ الشهر كما هو.
-export const DEFAULT_SETTINGS = { model: 'gemini-4-hydrogen', dailyLimit: 20 };
+export const DEFAULT_SETTINGS = { model: 'auto', dailyLimit: 20, thinkingLevel: 'low' };
 
 const today = (now = new Date()) => now.toISOString().slice(0, 10);
 

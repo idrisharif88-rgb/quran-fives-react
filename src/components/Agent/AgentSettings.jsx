@@ -4,6 +4,8 @@ import { fetchAgentSettings, saveAgentSettings, AGENT_ERROR_TEXT } from '../../u
 // إعدادات المالك: النموذج (من قائمة Google الحيّة)، الحدّ اليومي لكل مستخدم، واستهلاك الشهر.
 // التكلفة الدقيقة في Google AI Studio ← Spend؛ هنا الأسئلة والرموز.
 const fmt = (n) => Number(n || 0).toLocaleString('en');
+// التفكير يُحسب رموز إخراج: أدنى = أرخص وأسرع، عالٍ = أدقّ في الأسئلة الصعبة
+const THINKING = [['', 'افتراضي'], ['minimal', 'أدنى'], ['low', 'منخفض'], ['medium', 'متوسط'], ['high', 'عالٍ']];
 
 export default function AgentSettings() {
   const [data, setData] = useState(null);
@@ -20,8 +22,8 @@ export default function AgentSettings() {
     setSaving(true);
     setError('');
     try {
-      const { settings } = await saveAgentSettings(patch);
-      setData((d) => ({ ...d, settings }));
+      const { settings, sections } = await saveAgentSettings(patch);
+      setData((d) => ({ ...d, settings, sections }));
     } catch (e) { setError(AGENT_ERROR_TEXT[e.kind] || AGENT_ERROR_TEXT.error); }
     setSaving(false);
   };
@@ -29,7 +31,9 @@ export default function AgentSettings() {
   if (!data) return <div className="agent-settings"><p className="agent-muted">{error || 'يُحمَّل…'}</p></div>;
   const { settings, usage } = data;
   // النموذج المحفوظ يبقى ظاهراً ولو لم يعد في قائمة Google
-  const models = data.models.some((m) => m.id === settings.model) ? data.models : [{ id: settings.model, name: settings.model }, ...data.models];
+  const listed = data.models.some((m) => m.id === settings.model) || settings.model === 'auto' ? data.models : [{ id: settings.model, name: settings.model }, ...data.models];
+  const auto = data.auto ? [{ id: 'auto', name: `تلقائي — ${data.auto.first} ثم ${data.auto.then}` }] : [];
+  const models = [...auto, ...listed];
   const limit = settings.dailyLimit;
 
   return (
@@ -50,6 +54,16 @@ export default function AgentSettings() {
       </section>
 
       <section className="agent-panel">
+        <h3>مستوى التفكير</h3>
+        <div className="agent-chips">
+          {THINKING.map(([id, label]) => (
+            <button type="button" key={id || 'default'} className={`agent-level${(settings.thinkingLevel || '') === id ? ' is-on' : ''}`} aria-pressed={(settings.thinkingLevel || '') === id} disabled={saving} onClick={() => save({ thinkingLevel: id })}>{label}</button>
+          ))}
+        </div>
+        <p className="agent-muted">التفكير يُحسب رموز إخراج: الأدنى أرخص وأسرع، والعالي للأسئلة الصعبة.</p>
+      </section>
+
+      <section className="agent-panel">
         <h3>الحدّ اليومي لكل مستخدم</h3>
         <div className="agent-stepper">
           <button type="button" aria-label="أقل" disabled={saving || limit <= 0} onClick={() => save({ dailyLimit: Math.max(0, limit - 5) })}>−</button>
@@ -57,6 +71,17 @@ export default function AgentSettings() {
           <button type="button" aria-label="أكثر" disabled={saving || limit >= 500} onClick={() => save({ dailyLimit: Math.min(500, limit + 5) })}>+</button>
         </div>
         <p className="agent-muted">أنت بلا حدّ.</p>
+      </section>
+
+      <section className="agent-panel">
+        <h3>ما يراه المساعد من بياناتي</h3>
+        <p className="agent-muted">المفتوح وحده يُقرأ ويُرسل إلى Gemini مع السؤال.</p>
+        {data.sections.map((x) => (
+          <label key={x.id} className="agent-switch">
+            <span>{x.label}</span>
+            <input type="checkbox" role="switch" checked={x.on} disabled={saving} onChange={() => save({ dataSections: { [x.id]: !x.on } })} />
+          </label>
+        ))}
       </section>
 
       <section className="agent-panel">

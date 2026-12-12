@@ -55,14 +55,15 @@ export default function useSpeechInput() {
     return true;
   }, []);
 
-  const stop = useCallback(async () => {
-    if (native) await SpeechRecognition.stop().catch(() => {});
-    else webRef.current?.stop();
+  // الإيقاف لا يُنتظر: خدمة أندرويد قد لا تردّ إن كانت توقّفت وحدها بعد الصمت
+  const stop = useCallback(() => {
     setListening(false);
+    if (native) SpeechRecognition.stop().catch(() => {});
+    else webRef.current?.stop();
   }, []);
 
-  const cancel = useCallback(async () => {
-    await stop();
+  const cancel = useCallback(() => {
+    stop();
     setText('');
     setError('');
   }, [stop]);

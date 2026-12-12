@@ -1,5 +1,6 @@
 import { searchQuran, getVerses } from './quranIndex.js';
 import { searchLibrary, getPassage } from '../library/search.js';
+import { listMyData, getMyData } from './myData.js';
 
 // أدوات المساعد: ما يستطيع Gemini طلبه من الخادم. كل نتيجة صغيرة عمداً (كلفة الرموز).
 // المكتبة لا تُعرض إلا لمن فُتحت له (ctx.library)، كما في مسارات /api/library.
@@ -63,9 +64,26 @@ const LIBRARY_TOOLS = [
   },
 ];
 
-export const toolsFor = ({ library }) => (library ? [...QURAN_TOOLS, ...LIBRARY_TOOLS] : QURAN_TOOLS);
+const MY_TOOLS = [
+  {
+    name: 'list_my_data',
+    description: 'أقسام بيانات المستخدم نفسه المفتوحة للمساعد (الختمات، الآيات المقروءة، العدّادات، الحفظ…) وحجم كل قسم.',
+    parameters: { type: 'object', properties: {} },
+  },
+  {
+    name: 'get_my_data',
+    description: 'يعيد بيانات قسم واحد من حساب المستخدم كما هي (JSON). استعمل list_my_data أولاً لمعرفة الأقسام.',
+    parameters: {
+      type: 'object',
+      properties: { section: { type: 'string', description: 'اسم القسم كما في list_my_data، مثل khitmas أو versesRead' } },
+      required: ['section'],
+    },
+  },
+];
 
-// ctx: { quran, library, openLibrary(), seen: { verses: Map, passages: Map } }
+export const toolsFor = ({ library, mine }) => [...QURAN_TOOLS, ...(library ? LIBRARY_TOOLS : []), ...(mine ? MY_TOOLS : [])];
+
+// ctx: { quran, library, openLibrary(), mine, sections: { id: bool }, readMine(), seen: { verses: Map, passages: Map } }
 // seen يجمع ما أعادته الأدوات، فلا يُعرض للمستخدم مصدر لم يأتِ من البيانات فعلاً.
 export async function runTool(name, args = {}, ctx) {
   if (name === 'search_quran') {
@@ -79,6 +97,8 @@ export async function runTool(name, args = {}, ctx) {
     verses.forEach((v) => ctx.seen.verses.set(`${v.s}:${v.a}`, v));
     return { verses };
   }
+  if (name === 'list_my_data' && ctx.mine) return { sections: listMyData(await ctx.readMine(), ctx.sections) };
+  if (name === 'get_my_data' && ctx.mine) return getMyData(await ctx.readMine(), ctx.sections, str(args.section, 40));
   if ((name === 'search_library' || name === 'get_passage') && ctx.library) {
     const db = await ctx.openLibrary();
     if (!db) return { error: 'المكتبة غير متوفرة الآن' };

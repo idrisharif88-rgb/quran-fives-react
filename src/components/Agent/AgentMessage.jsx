@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { fetchLibraryPassage } from '../../utils/libraryApi';
-import { MicIcon, BookIcon } from './AgentIcons';
+import { copyText } from '../../utils/verseNoteShare';
+import { MicIcon, BookIcon, CopyIcon, RetryIcon } from './AgentIcons';
 
 // مقطع المكتبة: يظهر مقتطفه، والضغط يفتح نصّه كاملاً في مكانه
 function PassageCard({ p }) {
@@ -24,26 +25,49 @@ function PassageCard({ p }) {
   );
 }
 
-export default function AgentMessage({ m, onJump }) {
+// نسخ الجواب مع مراجع آياته
+function CopyButton({ m }) {
+  const [done, setDone] = useState(false);
+  const copy = async () => {
+    const refs = (m.verses || []).map((v) => `${v.surah} ${v.a}: ${v.text}`);
+    if (await copyText([m.text, ...refs].filter(Boolean).join('\n\n'))) { setDone(true); setTimeout(() => setDone(false), 1500); }
+  };
+  return (
+    <button type="button" className="agent-mini" onClick={copy} aria-label="انسخ الجواب">
+      <CopyIcon /> <span aria-live="polite">{done ? 'نُسخ' : 'انسخ'}</span>
+    </button>
+  );
+}
+
+export default function AgentMessage({ m, onJump, onRetry }) {
   if (m.role === 'user') {
     return (
       <div className="agent-msg agent-msg-user">
         {m.voice && <span className="agent-voice-tag"><MicIcon size={14} /> صوتي</span>}
         <p>{m.text}</p>
+        {m.stopped && <span className="agent-voice-tag">أُوقف</span>}
       </div>
     );
   }
-  if (m.role === 'error') return <p className="agent-msg agent-msg-error" role="alert">{m.text}</p>;
+  if (m.role === 'error') {
+    return (
+      <div className="agent-msg agent-msg-error" role="alert">
+        <p>{m.text}</p>
+        {m.retry && <button type="button" className="agent-mini" onClick={() => onRetry(m.id)}><RetryIcon /> أعد المحاولة</button>}
+      </div>
+    );
+  }
   return (
     <div className="agent-msg agent-msg-model">
       {m.text && <p className="agent-answer">{m.text}</p>}
-      {m.verses.map((v) => (
+      {(m.verses || []).map((v) => (
         <button type="button" key={`${v.s}:${v.a}`} className="agent-card" onClick={() => onJump(v.s, v.a)}>
           <span className="agent-card-title">{v.surah} · {v.a}</span>
           <span className="agent-verse">{v.text}</span>
         </button>
       ))}
-      {m.passages.map((p) => <PassageCard key={p.id} p={p} />)}
+      {(m.passages || []).map((p) => <PassageCard key={p.id} p={p} />)}
+      {m.text && <CopyButton m={m} />}
     </div>
   );
 }

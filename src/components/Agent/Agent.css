@@ -103,3 +103,40 @@
 .agent-stepper button:disabled { opacity: 0.4; }
 .agent-row { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; }
 .agent-row-user span { font-size: 13px; color: var(--app-muted); overflow: hidden; text-overflow: ellipsis; }
+.agent-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; font-size: 16px; cursor: pointer; }
+.agent-switch input {
+  appearance: none; flex-shrink: 0; width: 46px; height: 26px; border-radius: 999px; position: relative; cursor: pointer;
+  background: var(--app-border-strong); transition: background 0.2s;
+}
+.agent-switch input::after {
+  content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 999px;
+  background: #fff; transition: inset-inline-start 0.2s;
+}
+.agent-switch input:checked { background: var(--app-accent-deep); }
+.agent-switch input:checked::after { inset-inline-start: 23px; }
+.agent-switch input:disabled { opacity: 0.6; }
+.agent-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.agent-level {
+  min-height: 44px; padding: 0 14px; border-radius: 999px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+  background: var(--app-surface); color: var(--app-accent-ink); border: 1.5px solid var(--app-accent-border);
+}
+.agent-level.is-on { background: var(--app-accent-deep); color: var(--app-accent-deep-contrast); border-color: transparent; }
+.agent-level:disabled { opacity: 0.6; }
+.agent-mini {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; margin-top: 6px; align-self: flex-start;
+  border: none; border-radius: 999px; background: transparent; color: var(--app-accent-ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.agent-msg-error { display: flex; flex-direction: column; }
+.agent-msg-error p { margin: 0; }
+.agent-chats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.agent-chats li { display: flex; align-items: center; gap: 4px; border: 1px solid var(--app-border); border-radius: 14px; background: var(--app-surface); }
+.agent-chats li.is-on { border-color: var(--app-accent-ink); }
+.agent-chat-open {
+  flex: 1; min-width: 0; min-height: 56px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 14px;
+  border: none; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer;
+}
+.agent-chat-title { font-size: 16px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agent-confirm { border: 1px solid var(--app-danger); border-radius: 14px; padding: 10px 14px; }
+.agent-confirm p { margin: 0 0 8px; }
+.agent-confirm-actions { display: flex; gap: 10px; }
+.agent-btn-danger { color: var(--app-danger); border-color: var(--app-danger); }
