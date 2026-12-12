@@ -3,6 +3,7 @@ import cors from 'cors';
 import { createStore, normalizeUser, userKey } from './store.js';
 import { createAccounts, validateEmail } from './accounts.js';
 import { createLimiter } from './rateLimit.js';
+import { clientIp } from './clientIp.js';
 import { createDataCrypto } from './dataCrypto.js';
 import { applyPatch, hashState, validOps } from './statePatch.js';
 import { createOtps } from './otp.js';
@@ -27,10 +28,6 @@ const DEFAULT_LIMITS = {
   librarySearch: { windowMs: 60 * 1000, max: 30 },  // بحث المكتبة لكل حساب في الدقيقة
 };
 
-// الخادم خلف nginx و Cloudflare: عنوان الزائر الحقيقي في ترويسة Cloudflare
-function clientIp(req) {
-  return req.get('CF-Connecting-IP') || req.ip || 'unknown';
-}
 
 // بيانات الدخول من الطلب. التطبيق الجديد يرسل Authorization: Basic (يحتمل الأسماء
 // العربية)، والإصدارات القديمة ترسل ترويستَي X-Khitma-* — نقبل الاثنتين.
