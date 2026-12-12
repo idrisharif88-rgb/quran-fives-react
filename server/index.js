@@ -9,6 +9,9 @@ import { loadDataKey, createDataCrypto, verifyDataKey } from './dataCrypto.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const PORT = process.env.PORT || 3001;
+// داخل الخادم فقط: الزوار يصلون عبر nginx (HTTPS). على 0.0.0.0 كان المنفذ مفتوحاً للإنترنت بلا تشفير
+// ويتخطّى nginx و Cloudflare. HOST=0.0.0.0 لمن يحتاجه عمداً.
+const HOST = process.env.HOST || '127.0.0.1';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 // سقف عدد الحسابات — يُرفع بتغيير المتغيّر وإعادة التشغيل، بلا إصدار جديد للتطبيق
 const MAX_USERS = Number(process.env.MAX_USERS) || 100;
@@ -79,6 +82,6 @@ const migrated = await migrateLegacyOwner({
 });
 if (migrated) console.log(`نُقلت بيانات المالك إلى حسابه: ${owner}`);
 
-app.listen(PORT, () => {
+app.listen(PORT, HOST, () => {
   console.log(`خادم المزامنة يعمل على المنفذ ${PORT} — الحدّ الأقصى ${MAX_USERS} مستخدم`);
 });
