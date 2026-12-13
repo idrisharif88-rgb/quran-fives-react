@@ -1,7 +1,8 @@
 export const SCHEMA = `
 CREATE TABLE IF NOT EXISTS book (
   id INTEGER PRIMARY KEY, uri TEXT UNIQUE NOT NULL, title TEXT NOT NULL, author TEXT,
-  death_ah INTEGER, editor TEXT, source TEXT NOT NULL, source_url TEXT
+  death_ah INTEGER, editor TEXT, source TEXT NOT NULL, source_url TEXT,
+  private INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS chapter (
   id INTEGER PRIMARY KEY, book_id INTEGER NOT NULL, parent_id INTEGER, level INTEGER NOT NULL,

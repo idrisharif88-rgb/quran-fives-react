@@ -22,6 +22,7 @@ export const SYNCED_LOCAL_KEYS = [
   'quran-fives-khatma-pages-v1',       // الصفحات المنقورة لتقدّم الختمة (khatmaPages.js)
   'quran-fives-library-recent-v1',     // عمليات البحث السابقة في المكتبة (libraryRecent.js)
   'quran-fives-verses-read-v1',        // الآيات المقروءة كل يوم في العدّاد (versesRead.js)
+  'quran-fives-read-ranges-v1',        // الآيات المقروءة بأعيانها منذ الختمة (readRanges.js)
   'quran-fives-keep-lap-v1',           // «أبقِ الجولة» في ساعة الحفظ (useStopwatch) — تركب مع الرفعة التالية
 ];
 export const LOCAL_SYNC_EVENT = 'quran-fives-local-sync';

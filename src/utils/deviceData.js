@@ -25,6 +25,7 @@ export const SESSION_STORAGE_KEYS = [
   'quran-fives-khatma-pages-v1',       // الصفحات المنقورة لتقدّم الختمة
   'quran-fives-library-recent-v1',     // عمليات البحث السابقة في المكتبة
   'quran-fives-verses-read-v1',        // الآيات المقروءة كل يوم في العدّاد
+  'quran-fives-read-ranges-v1',        // الآيات المقروءة بأعيانها منذ الختمة (readRanges.js)
   'quran-fives-agent-chats-v1',        // محادثات «المساعد» (agentChats.js) — على الجهاز وحده
 ];
 const KHITMA_CACHE_KEY = 'quran-fives-khitma-cache-v1';
@@ -69,5 +70,6 @@ export function isPristineState(state) {
     && !state.activePageStartsTest
     && isEmpty(state.localStores?.['quran-fives-updates-notebook-v1'])
     && isEmpty(state.localStores?.['quran-fives-khatma-pages-v1'])
-    && isEmpty(state.localStores?.['quran-fives-verses-read-v1']);
+    && isEmpty(state.localStores?.['quran-fives-verses-read-v1'])
+    && isEmpty(state.localStores?.['quran-fives-read-ranges-v1']);
 }

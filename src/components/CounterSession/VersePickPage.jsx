@@ -18,7 +18,7 @@ export default function VersePickPage({ title, page, verses, onPick, onBack }) {
           <section key={g.surah}>
             <h3 className="cs-group-name">سورة {g.name}</h3>
             {g.verses.map((v) => (
-              <button key={v.i} type="button" className="cs-verse" onClick={() => onPick(v)}>
+              <button key={v.i} type="button" className={`cs-verse${v.read ? ' is-read' : ''}`} disabled={v.read} onClick={() => onPick(v)}>
                 <span className="cs-verse-num">{v.a}</span>
                 <span className="cs-verse-text">{v.t}</span>
               </button>

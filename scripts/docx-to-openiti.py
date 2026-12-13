@@ -8,6 +8,10 @@ Chapters: a paragraph starting with المقدمة / الفصل … / الخات
 «الفصل الأول» takes the next short paragraph as its title, after any opening verse ﴿…﴾. Text before the first chapter goes
 under «عن الكتاب». No page markers: Word's rendered pages are not a printed edition.
 Images and empty paragraphs are dropped. Standard library only.
+
+--private      adds «#META# 900.Private :: yes»: only the owner sees the book (server/library/privacy.js).
+--short-heads N  a paragraph of at most N words that does not end in . : ؟ ! becomes a chapter
+               (for a Word file whose headings are plain short lines, with no الفصل).
 """
 import argparse, re, zipfile, html
 
@@ -23,11 +27,12 @@ def paragraphs(path):
             yield text
 
 
-def convert(paras, uri, title, author):
+def convert(paras, uri, title, author, private=False, short_heads=0):
     out = ['######OpenITI#', '',
            f'#META# 000.BookURI\t:: #{uri}',
            f'#META# 020.BookTITLE\t:: {title}',
            f'#META# 010.AuthorNAME\t:: {author}',
+           *([f'#META# 900.Private\t:: yes'] if private else []),
            '', '#META#Header#End#', '', '### | عن الكتاب']
     i = 0
     while i < len(paras):
@@ -49,6 +54,8 @@ def convert(paras, uri, title, author):
                     epigraph = []
             out.append(f'### | {name}: {rest}' if rest else f'### | {name}')
             out.extend('# ' + e for e in epigraph)
+        elif short_heads and len(text.split()) <= short_heads and not text.endswith(('.', ':', '؟', '!', '؛')):
+            out.append(f'### | {text}')
         else:
             out.append('# ' + text)
         i += 1
@@ -59,8 +66,9 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('docx'); ap.add_argument('out')
     ap.add_argument('--uri', required=True); ap.add_argument('--title', required=True); ap.add_argument('--author', required=True)
+    ap.add_argument('--private', action='store_true'); ap.add_argument('--short-heads', type=int, default=0)
     a = ap.parse_args()
     paras = list(paragraphs(a.docx))
-    md = convert(paras, a.uri, a.title, a.author)
+    md = convert(paras, a.uri, a.title, a.author, a.private, a.short_heads)
     open(a.out, 'w', encoding='utf-8').write(md)
     print(f'{len(paras)} paragraphs, {md.count(chr(10) + "### |")} chapters → {a.out}')

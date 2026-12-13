@@ -6,7 +6,7 @@ const L = (name) => `quran-fives-${name}`;
 
 export const DATA_SECTIONS = [
   { id: 'khitmas', label: 'الختمات', on: true, khitma: true },
-  { id: 'versesRead', label: 'الآيات المقروءة', on: true, local: [L('verses-read-v1')] },
+  { id: 'versesRead', label: 'الآيات المقروءة', on: true, local: [L('verses-read-v1'), L('read-ranges-v1')] },
   { id: 'khatmaPages', label: 'تقدّم الختمة (الصفحات)', on: true, local: [L('khatma-pages-v1')] },
   { id: 'counters', label: 'العدّادات', on: true, state: ['nightCounters', 'activeNightCounterId'] },
   { id: 'sessions', label: 'جلسات القراءة', on: true, state: ['sessions'] },

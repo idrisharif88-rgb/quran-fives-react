@@ -20,7 +20,14 @@
   border: 1px solid var(--app-border-strong); background: var(--app-surface-2); color: var(--app-text-strong);
   font: inherit; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums;
 }
-.cs-chip:active { background: var(--app-accent-deep); color: var(--app-accent-deep-contrast); }
+.cs-chip.is-read, .cs-verse.is-read { opacity: 0.35; border-style: dashed; cursor: default; }
+.cs-chip.is-read { text-decoration: line-through; }
+.cs-legend { margin: 0; font-size: 13px; color: var(--app-muted); text-align: center; }
+.cs-notice {
+  margin: 0; padding: 8px 12px; border-radius: 12px; font-size: 14px; font-weight: 700;
+  background: var(--app-surface-2); color: var(--app-accent-ink); border: 1px solid var(--app-accent-ink);
+}
+.cs-chip:not(:disabled):active { background: var(--app-accent-deep); color: var(--app-accent-deep-contrast); }
 .cs-outline, .cs-primary {
   height: 48px; border-radius: 24px; cursor: pointer; font: inherit; font-size: 16px; font-weight: 700;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;

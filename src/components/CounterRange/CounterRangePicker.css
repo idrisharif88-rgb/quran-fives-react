@@ -1,0 +1,23 @@
+.counter-range {
+  display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; padding-bottom: 14px;
+  border-bottom: 1px solid var(--app-border);
+}
+.counter-range-label { display: block; font-size: 13px; color: var(--app-muted); margin-bottom: 4px; }
+.counter-range-seg { display: flex; border: 1px solid var(--app-border-strong); border-radius: 22px; overflow: hidden; }
+.counter-range-seg button {
+  flex: 1; height: 40px; border: 0; background: none; color: var(--app-text); font: inherit; font-weight: 700; cursor: pointer;
+}
+.counter-range-seg button.is-on { background: var(--app-accent-deep); color: var(--app-accent-deep-contrast); }
+.counter-range-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.counter-range-two select {
+  width: 100%; height: 44px; padding: 0 10px; border-radius: 10px; font: inherit; font-size: 15px;
+  border: 1px solid var(--app-border-strong); background: var(--app-surface); color: var(--app-text);
+}
+.counter-range-result {
+  padding: 8px 10px; border-radius: 10px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums;
+  background: var(--app-surface-2); color: var(--app-text-strong);
+}
+.counter-range-fill {
+  height: 44px; border-radius: 22px; border: 1px solid var(--app-accent-ink); background: none;
+  color: var(--app-accent-ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+}
