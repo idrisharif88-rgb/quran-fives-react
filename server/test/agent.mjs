@@ -129,5 +129,5 @@ test('stop: an aborted question makes no further Gemini call and keeps what was 
   const ctx = { quran };
   await assert.rejects(runWithModel({ apiKey: 'k', model: 'auto', question: 'س', ctx, fetchImpl, signal: stop.signal }), { name: 'AbortError' });
   assert.equal(calls, 1);   // لا جولة ثانية ولا انتقال إلى النموذج الأقوى
-  assert.deepEqual(ctx.usage, { input: 7, output: 1 });
+  assert.deepEqual(ctx.usage, { input: 7, output: 1, models: { 'gemini-3.5-flash-lite': { input: 7, output: 1 } } });
 });

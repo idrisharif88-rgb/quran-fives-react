@@ -7,30 +7,48 @@ import LibraryReader from './LibraryReader';
 import LibraryHome from './LibraryHome';
 import LibraryResults from './LibraryResults';
 import LibraryBookSheet from './LibraryBookSheet';
+import AddBookSheet from './AddBook/AddBookSheet';
+import BookActionsSheet from './AddBook/BookActionsSheet';
+import useBookImport from '../../hooks/useBookImport';
 import './Library.css';
 import './LibraryBrowse.css';
 
 // «المكتبة»: بحث في كتب OpenITI على السيرفر. يحتاج إنترنت وحساباً موافَقاً عليه.
 // قبل البحث: الكتب بأقسامها. بعده: النتائج مجمّعة حسب الكتاب، ولوحة لاختيار الكتب.
-export default function Library({ onClose, backRef }) {
+// isOwner: «أضف كتاباً» وتعديل الكتب المضافة وحذفها (المالك وحده؛ الخادم يرفض غيره)
+export default function Library({ onClose, backRef, isOwner = false }) {
   const s = useLibrarySearch();
   const [openId, setOpenId] = useState(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [menuBook, setMenuBook] = useState(null);
+  const [notice, setNotice] = useState('');
+  const imp = useBookImport({
+    onDone: (job) => { setAddOpen(false); imp.dismiss(); s.retry(); setNotice(`✓ أُضيف «${job.meta?.title || 'الكتاب'}»`); },
+  });
   const inputRef = useRef(null);
   const hasQuery = Boolean(s.query.trim());
 
-  // الرجوع: اللوحة ← النص ← البحث ← إغلاق المكتبة
+  useEffect(() => {
+    if (!notice) return undefined;
+    const t = setTimeout(() => setNotice(''), 4000);
+    return () => clearTimeout(t);
+  }, [notice]);
+
+  // الرجوع: الأوراق ← اللوحة ← النص ← البحث ← إغلاق المكتبة
   useEffect(() => {
     if (!backRef) return undefined;
     const back = () => {
-      if (sheetOpen) setSheetOpen(false);
+      if (menuBook) setMenuBook(null);
+      else if (addOpen) setAddOpen(false);
+      else if (sheetOpen) setSheetOpen(false);
       else if (openId) setOpenId(null);
       else if (hasQuery || s.selected.length) { s.setQuery(''); s.setSelected([]); }
       else onClose();
     };
     backRef.current = back;
     return () => { if (backRef.current === back) backRef.current = null; };
-  }, [backRef, sheetOpen, openId, hasQuery, s, onClose]);
+  }, [backRef, sheetOpen, openId, hasQuery, s, onClose, addOpen, menuBook]);
 
   const open = (id) => { s.remember(); setOpenId(id); };
   const single = s.single ? s.books.find((b) => b.id === s.selected[0]) : null;
@@ -85,6 +103,10 @@ export default function Library({ onClose, backRef }) {
             onForget={s.forget}
             onClear={s.clearRecent}
             onPickBook={(id) => { s.setSelected([id]); inputRef.current?.focus(); }}
+            isOwner={isOwner}
+            importJob={imp.job}
+            onAddBook={() => setAddOpen(true)}
+            onBookMenu={setMenuBook}
           />
         )}
       </div>
@@ -100,6 +122,16 @@ export default function Library({ onClose, backRef }) {
           onClose={() => setSheetOpen(false)}
         />
       )}
+      {addOpen && <AddBookSheet s={imp} sections={s.sections} onClose={() => setAddOpen(false)} />}
+      {menuBook && (
+        <BookActionsSheet
+          book={menuBook}
+          sections={s.sections}
+          onClose={() => setMenuBook(null)}
+          onChanged={() => { setMenuBook(null); s.retry(); }}
+        />
+      )}
+      {notice && <div className="library-notice" role="status">{notice}</div>}
     </div>
   );
 }

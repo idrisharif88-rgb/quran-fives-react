@@ -88,6 +88,9 @@ export default function AgentSettings() {
         <h3>الاستهلاك — {usage.month}</h3>
         <div className="agent-row"><span>الأسئلة</span><b>{fmt(usage.total.questions)}</b></div>
         <div className="agent-row"><span>رموز الإدخال / الإخراج</span><b>{fmt(usage.total.input)} / {fmt(usage.total.output)}</b></div>
+        {Object.entries(usage.models || {}).map(([id, t]) => (
+          <div key={id} className="agent-row agent-row-user"><span dir="ltr">{id}</span><b>{fmt(t.input)} / {fmt(t.output)}</b></div>
+        ))}
         {usage.users.map((u) => (
           <div key={u.user} className="agent-row agent-row-user"><span dir="ltr">{u.user}</span><b>{fmt(u.questions)}</b></div>
         ))}

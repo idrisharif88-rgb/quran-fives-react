@@ -100,13 +100,29 @@ export function groupedResults(db, q, { bookIds = [], exact = false, perBook = 2
 }
 
 // الكتب مع قسمها واسمها المختصر وعدد مجلداتها، بترتيب الأقسام ثم الترتيب داخل القسم
+/** كتاب رُفع من الهاتف: معرّفه Local.U… (libraryImport) */
+export const isUploadedUri = (uri) => /^Local\.U[0-9a-z]+$/.test(String(uri || ''));
+
 export function listBooks(db) {
   const order = Object.fromEntries(SECTIONS.map((s, i) => [s.id, i]));
-  return db.prepare(`SELECT b.id, b.uri, b.title,
+  const cols = new Set(db.prepare('PRAGMA table_info(book)').all().map((c) => c.name));
+  const extra = `${cols.has('section') ? 'b.section' : 'NULL'} AS dbSection, ${cols.has('private') ? 'b.private' : '0'} AS priv`;
+  return db.prepare(`SELECT b.id, b.uri, b.title, b.author, ${extra},
       (SELECT COUNT(DISTINCT vol) FROM page WHERE book_id = b.id) AS vols,
       (SELECT COUNT(*) FROM passage WHERE book_id = b.id) AS passages
     FROM book b`).all()
-    .map(({ uri, title, ...b }) => ({ ...b, ...bookInfo(uri, title) }))
+    // كتاب أُضيف من الهاتف (Local.U…): قسمه واسمه ومؤلّفه من القاعدة، ويُعدَّل ويُحذف من التطبيق
+    .map(({ uri, title, author, dbSection, priv, ...b }) => {
+      const info = bookInfo(uri, title);
+      const uploaded = isUploadedUri(uri);
+      return {
+        ...b,
+        ...info,
+        ...(dbSection ? { section: dbSection } : {}),
+        ...(uploaded ? { name: title, by: author || null, uploaded: true } : {}),
+        ...(priv ? { private: true } : {}),
+      };
+    })
     .sort((a, b) => (order[a.section] ?? 9) - (order[b.section] ?? 9) || a.order - b.order);
 }
 

@@ -15,6 +15,7 @@ export function createLru(max = 300) {
       map.set(key, v);
       if (map.size > max) map.delete(map.keys().next().value);
     },
+    clear() { map.clear(); },
     get size() { return map.size; },
   };
 }

@@ -124,6 +124,14 @@ export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFil
     revalidate(res).json(passage);
   }));
 
+  // بعد كتابة من الهاتف (library/writer.js): القاعدة استُبدلت، فيُغلق الاتصال القديم وتُفرغ الذاكرة
+  function reload() {
+    try { db?.close(); } catch { /* مغلق */ }
+    db = null;
+    for (const k of Object.keys(books)) delete books[k];
+    lru.clear();
+  }
+
   // المساعد (agentRoutes.js) يبحث في القاعدة نفسها
-  return { open };
+  return { open, reload, file };
 }

@@ -22,7 +22,7 @@ out="$BACKUP_DIR/$name"
 
 # الملفّات تُكتب بإعادة تسمية ذرّية، فالنسخة لا تلتقط ملفاً نصف مكتوب؛ .tmp تُستثنى
 tar -czf "$out.part" -C "$(dirname "$DATA_DIR")" \
-  --exclude="$(basename "$DATA_DIR")/library/*.db" --exclude="$(basename "$DATA_DIR")/library/src" \
+  --exclude="$(basename "$DATA_DIR")/library/*.db" --exclude="$(basename "$DATA_DIR")/library/src" --exclude="$(basename "$DATA_DIR")/library/imports" \
   --exclude='*.tmp' --exclude='*.part' \
   "$(basename "$DATA_DIR")"
 mv "$out.part" "$out"

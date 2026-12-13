@@ -1,4 +1,4 @@
-import { generate } from './gemini.js';
+import { generate, billedTokens } from './gemini.js';
 import { toolsFor, runTool } from './tools.js';
 
 // حلقة المساعد: Gemini يطلب أدوات، الخادم ينفّذها ويعيد النتائج، حتى يكتب الجواب.
@@ -41,6 +41,7 @@ export async function runAgent({ apiKey, model, question, history = [], ctx, thi
   ];
   const usage = { input: 0, output: 0 };
   ctx.usage ??= { input: 0, output: 0 };
+  ctx.usage.models ??= {};
   ctx.seen = { verses: new Map(), passages: new Map() };
 
   for (let round = 0; round < MAX_ROUNDS; round += 1) {
@@ -54,11 +55,15 @@ export async function runAgent({ apiKey, model, question, history = [], ctx, thi
       thinkingLevel = '';
       r = await generate({ apiKey, model, system: SYSTEM, contents, tools, fetchImpl, signal });
     }
-    const spent = { input: r.usage.promptTokenCount || 0, output: (r.usage.candidatesTokenCount || 0) + (r.usage.thoughtsTokenCount || 0) };
+    // كما يحسبها Google: رموز الأدوات إدخال، والتفكير إخراج — ولكل نموذج سعره (ctx.usage.models)
+    const spent = billedTokens(r.usage);
     usage.input += spent.input;
     usage.output += spent.output;
     ctx.usage.input += spent.input;
     ctx.usage.output += spent.output;
+    const m = (ctx.usage.models[model] ??= { input: 0, output: 0 });
+    m.input += spent.input;
+    m.output += spent.output;
     contents.push(r.content);
     const calls = (r.content.parts || []).filter((p) => p.functionCall);
     if (!calls.length) {

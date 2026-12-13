@@ -65,7 +65,8 @@ export function registerAgentRoutes(app, { requireAccount, accounts, store: user
           })),
         }),
       });
-      await store.record(req.email, out.usage);
+      // ctx.usage لا out.usage: يشمل محاولة «تلقائي» الأولى إن فشلت
+      await store.record(req.email, ctx.usage);
       const left = req.isAdmin || !settings.dailyLimit ? null : Math.max(0, settings.dailyLimit - used - 1);
       res.json({ answer: out.answer, verses: out.verses, passages: out.passages, model: out.model, left });
     } catch (e) {
@@ -75,6 +76,8 @@ export function registerAgentRoutes(app, { requireAccount, accounts, store: user
         return;
       }
       console.error('agent:', e.message);
+      // Google يحسب ما صُرف قبل الخطأ أيضاً
+      if (ctx.usage.input || ctx.usage.output) await store.record(req.email, ctx.usage);
       const busy = e.status === 429 || e.status === 503;
       res.status(busy ? 503 : 502).json({ error: busy ? 'الخدمة مشغولة، حاول بعد قليل' : 'تعذّر الجواب', code: busy ? 'agent-busy' : 'agent-error' });
     }
