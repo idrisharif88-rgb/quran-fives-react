@@ -5,6 +5,7 @@ import useSurahVirtues from '../hooks/useSurahVirtues';
 import { virtuesForVerses } from '../utils/surahVirtues';
 import HifzMushafVerses from './hifz/HifzMushafVerses';
 import VerseStyleGrip from './VerseStyleGrip';
+import AgentCardButton from './AgentCardButton/AgentCardButton';
 import VerseGlobe from './VerseGlobe/VerseGlobe';
 import { noteKey } from '../utils/verseNotesFile';
 import './TextDisplay.css';
@@ -52,8 +53,10 @@ function Verse({ verse }) {
  *                                   { flipped, onFlip, notes, onSave, onImport }.
  * @param {object} [verseStyle]    – Text or Madani mushaf face, switched by the arrow on the
  *                                   card's bottom line: { style: 'text' | 'mushaf', onChange }.
+ * @param {Function} [onAsk]       – «المساعد» for permitted accounts: a star under the card's
+ *                                   bottom-right corner opens it (AgentCardButton).
  */
-export default function TextDisplay({ verses, cornerNumber, cornerAction, cardClassName = '', notesFlip, verseStyle, shine = false }) {
+export default function TextDisplay({ verses, cornerNumber, cornerAction, cardClassName = '', notesFlip, verseStyle, shine = false, onAsk }) {
   // shine (الخماسيات، اختيار المالك 2026-12-06): إطار يتوهّج، رقم الآية على الأرض الدوّارة،
   // وانزلاق ناعم عند التنقّل — من اليسار للتالي ومن اليمين للسابق (قراءة من اليمين).
   const firstId = verses[0] ? verses[0].s * 1000 + verses[0].a : 0;
@@ -145,6 +148,7 @@ export default function TextDisplay({ verses, cornerNumber, cornerAction, cardCl
     <div className="verse-card-wrap">
       {card}
       {!isBack && <VerseStyleGrip style={verseStyle.style} onChange={verseStyle.onChange} />}
+      {!isBack && onAsk && <AgentCardButton onClick={onAsk} />}
     </div>
   );
 }
