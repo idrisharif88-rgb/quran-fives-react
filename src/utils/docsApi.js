@@ -3,6 +3,7 @@ import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { SYNC_URL } from './syncConfig';
 import { readAccount, authHeaders } from './syncAccount';
+import { uploadXhr, UPLOAD_ERRORS } from './uploadXhr';
 
 // «وثائقي» (server/docsRoutes.js، المالك وحده). الملفات على الخادم مشفّرة؛ الهاتف لا يحفظ نسخة دائمة —
 // الفتح والمشاركة يمرّان بنسخة مؤقّتة في ذاكرة التطبيق المؤقّتة (Cache).
@@ -29,22 +30,9 @@ export function mimeOf(file) {
   return { pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', doc: 'application/msword', txt: 'text/plain', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic' }[ext] || '';
 }
 
-export function uploadDoc(file, meta, onProgress) {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', url('docs'));
-    const headers = { ...authHeaders(readAccount()), 'Content-Type': mimeOf(file), 'X-File-Name': encodeURIComponent(file.name), 'X-File-Meta': encodeURIComponent(JSON.stringify(meta)) };
-    Object.entries(headers).forEach(([k, v]) => xhr.setRequestHeader(k, v));
-    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress?.(e.loaded / e.total); };
-    xhr.onload = () => {
-      let data = {};
-      try { data = JSON.parse(xhr.responseText); } catch { /* فارغ */ }
-      if (xhr.status >= 200 && xhr.status < 300) resolve(data);
-      else reject(Object.assign(new Error('http ' + xhr.status), { code: xhr.status === 413 ? 'too-big' : data.code || 'error' }));
-    };
-    xhr.onerror = () => reject(Object.assign(new Error('offline'), { code: 'offline' }));
-    xhr.send(file);
-  });
+export function uploadDoc(file, meta, onProgress, signal) {
+  const headers = { ...authHeaders(readAccount()), 'Content-Type': mimeOf(file), 'X-File-Name': encodeURIComponent(file.name), 'X-File-Meta': encodeURIComponent(JSON.stringify(meta)) };
+  return uploadXhr({ url: url('docs'), headers, file, onProgress, signal });
 }
 
 export const listDocs = () => call('docs');
@@ -53,6 +41,8 @@ export const deleteDoc = (id) => call(`docs/${id}`, { method: 'DELETE' });
 export const docText = (id) => call(`docs/${id}/text`);
 export const estimateDocText = (id) => call(`docs/${id}/text/estimate`, { method: 'POST' });
 export const runDocText = (id) => call(`docs/${id}/text/run`, { method: 'POST' });
+export const saveDocText = (id, text) => call(`docs/${id}/text`, { method: 'PUT', body: { text } });
+export const deleteDocText = (id) => call(`docs/${id}/text`, { method: 'DELETE' });
 export const saveFolders = (folders) => call('docs-folders', { method: 'PUT', body: { folders } });
 
 export async function fetchDocBlob(id) {
@@ -88,6 +78,8 @@ export async function shareDoc(doc, id, blob) {
 }
 
 export const DOC_ERRORS = {
+  ...UPLOAD_ERRORS,
+  busy: 'الاستخراج جارٍ — انتظر حتى ينتهي',
   offline: 'لا اتصال بالإنترنت',
   'too-big': 'الملف أكبر من 50 م.ب',
   'bad-kind': 'نوع غير مقبول — PDF أو صورة أو Word أو نصّ',

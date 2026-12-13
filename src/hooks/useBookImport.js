@@ -14,6 +14,7 @@ export default function useBookImport({ onDone } = {}) {
   const [progress, setProgress] = useState(null);   // 0..1 أثناء الرفع
   const [error, setError] = useState(null);
   const doneRef = useRef(onDone);
+  const abortRef = useRef(null);   // الرفع الجاري: «إلغاء» يوقفه
   useEffect(() => { doneRef.current = onDone; }, [onDone]);
 
   const track = useCallback((j) => {
@@ -41,11 +42,14 @@ export default function useBookImport({ onDone } = {}) {
   const start = async (file, meta) => {
     setError(null);
     setProgress(0);
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
     try {
-      track(await uploadBook(file, meta, setProgress));
+      track(await uploadBook(file, meta, setProgress, ctrl.signal));
     } catch (e) {
-      setError(e.code);
+      if (e.code !== 'cancelled') setError(e.code);
     } finally {
+      abortRef.current = null;
       setProgress(null);
     }
   };
@@ -54,6 +58,7 @@ export default function useBookImport({ onDone } = {}) {
     try { track(await jobAction(job.id, action)); } catch (e) { setError(e.code); }
   };
   const cancel = async () => {
+    abortRef.current?.abort();
     if (job) await cancelJob(job.id).catch(() => {});
     removeStoredState(IMPORT_JOB_KEY);
     setJob(null);

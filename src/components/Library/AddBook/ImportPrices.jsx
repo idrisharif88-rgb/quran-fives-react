@@ -2,31 +2,42 @@ import { useEffect, useState } from 'react';
 import { getImportSettings, saveImportSettings } from '../../../utils/libraryImportApi';
 
 /**
- * سعر مليون رمز (إدخال / إخراج) بالدولار للنموذج، من صفحة أسعار Google. يُحفظ على الخادم.
- * onPrices يعطي الأسعار الحالية لحساب التقدير.
+ * نموذج قراءة النصّ وسعر مليون رمز (إدخال / إخراج) بالدولار، من صفحة أسعار Google. يُحفظان على الخادم.
+ * النموذج هنا لقراءة الكتب والوثائق المصوّرة وحدها، مستقلّ عن نموذج المساعد (ملاحظة التجربة 7)؛
+ * القائمة من Google بمفتاح الكتب، ولكل نموذج سعره المحفوظ. onPrices يعطي الإعداد الحالي لحساب التقدير.
  */
 export default function ImportPrices({ onPrices }) {
   const [cfg, setCfg] = useState(null);
+  const [models, setModels] = useState([]);
   const [draft, setDraft] = useState({ priceIn: '', priceOut: '' });
   const [open, setOpen] = useState(false);
 
+  const apply = (settings) => {
+    setCfg(settings);
+    setDraft({ priceIn: settings.priceIn ?? '', priceOut: settings.priceOut ?? '' });
+    onPrices(settings);
+  };
+
   useEffect(() => {
-    getImportSettings().then(({ settings }) => {
-      setCfg(settings);
-      setDraft({ priceIn: settings.priceIn ?? '', priceOut: settings.priceOut ?? '' });
-      onPrices(settings);
+    getImportSettings().then(({ settings, models: list }) => {
+      apply(settings);
+      setModels(list || []);
       if (settings.priceIn == null || settings.priceOut == null) setOpen(true);
     }, () => {});
-  }, [onPrices]);
+  }, [onPrices]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const num = (v) => (v === '' ? null : Number(v));
   const save = async () => {
     const next = { priceIn: num(draft.priceIn), priceOut: num(draft.priceOut) };
     if ([next.priceIn, next.priceOut].some((v) => v !== null && !(Number.isFinite(v) && v >= 0))) return;
-    const { settings } = await saveImportSettings(next);
-    setCfg(settings);
-    onPrices(settings);
+    apply((await saveImportSettings(next)).settings);
     setOpen(false);
+  };
+  // تبديل النموذج يحفظ فوراً، ويستعيد سعره إن كُتب من قبل
+  const pickModel = async (model) => {
+    const { settings } = await saveImportSettings({ model });
+    apply(settings);
+    if (settings.priceIn == null || settings.priceOut == null) setOpen(true);
   };
 
   if (!cfg) return null;
@@ -37,8 +48,14 @@ export default function ImportPrices({ onPrices }) {
       </button>
     );
   }
+  const list = models.some((m) => m.id === cfg.model) ? models : [{ id: cfg.model, name: cfg.model }, ...models];
   return (
     <div className="addbook-prices">
+      <label className="addbook-label">نموذج قراءة النصّ
+        <select className="addbook-input" dir="ltr" value={cfg.model} onChange={(e) => pickModel(e.target.value)}>
+          {list.map((m) => <option key={m.id} value={m.id}>{m.name === m.id ? m.id : `${m.name} — ${m.id}`}</option>)}
+        </select>
+      </label>
       <p className="addbook-hint">السعر من صفحة أسعار Google للنموذج <bdi dir="ltr">{cfg.model}</bdi> ($ لكل مليون رمز):</p>
       <div className="addbook-two">
         <label className="addbook-label">الإدخال

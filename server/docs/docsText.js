@@ -41,8 +41,9 @@ export async function freeText(buf, mime) {
 }
 
 const imagePart = (buf, mime) => ({ inlineData: { mimeType: mime, data: buf.toString('base64') } });
-const PART_BYTES = 15 * 1024 * 1024;
-const partSize = (bytes, pages) => Math.max(1, Math.min(10, Math.floor(PART_BYTES / Math.max(1, bytes / pages))));
+// الوثيقة تُقرأ صفحةً صفحة (قرار المالك، 2026-12-13): عدد صفحات الملف يُعرف أوّلاً، ثم كل صفحة طلبٌ وحدها،
+// فلا تتخطّى القراءة صفحات ولا تُقطع في آخر جزء طويل. الإدخال لا يتكرّر (كل صفحة تُرسل مرّة).
+const partSize = () => 1;
 
 /** تقدير قبل الموافقة: { pages, input, output: [min, max] } */
 export async function estimateText({ buf, mime, pages, apiKey, model, fetchImpl }) {

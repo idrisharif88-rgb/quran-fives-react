@@ -8,6 +8,7 @@ import { rewriteMeta } from './library/convert.js';
 import { createLibraryWriter } from './library/writer.js';
 import { createImportJobs, KINDS } from './library/importJobs.js';
 import { createImportSettings, MODEL_ID } from './library/importSettings.js';
+import { listModels } from './agent/gemini.js';
 
 // «أضف كتاباً» من الهاتف (المالك وحده، 2026-12-13): Word أو نصّ أو PDF. الـ PDF المصوّر يُقرأ بـ Gemini بمفتاح
 // الكتب (GEMINI_BOOKS_KEY_FILE، مشروع منفصل في AI Studio) بعد تقدير التكلفة وموافقة المالك.
@@ -66,7 +67,12 @@ export function registerLibraryImportRoutes(app, { requireAccount, dataDir, libr
   app.post('/api/library/import/:id/accept', auth, withJob((job, req, res) => (jobs.accept(job) ? res.json(view(job)) : res.status(409).json(view(job)))));
   app.delete('/api/library/import/:id', auth, withJob(async (job, req, res) => { await jobs.cancel(job); res.json({ ok: true }); }));
 
-  app.get('/api/library/import-settings', auth, async (req, res) => res.json({ settings: await settings.read(), keySet: Boolean(booksKey) }));
+  // نماذج Gemini المتاحة بمفتاح الكتب (للقائمة في «السعر والنموذج»؛ قراءة النصّ لا تتبع نموذج المساعد)
+  app.get('/api/library/import-settings', auth, async (req, res) => {
+    let models = [];
+    if (booksKey) { try { models = await listModels({ apiKey: booksKey, fetchImpl }); } catch (e) { console.error('import models:', e.message); } }
+    res.json({ settings: await settings.read(), keySet: Boolean(booksKey), models });
+  });
   app.put('/api/library/import-settings', auth, async (req, res) => {
     const { model, priceIn, priceOut } = req.body || {};
     const next = {};

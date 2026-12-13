@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { fetchDocBlob, shareDoc, DOC_ERRORS } from '../../utils/docsApi';
 import { kindOf } from '../../hooks/useDocs';
 import DocTextPanel from './DocTextPanel';
+import DocPdfView from './DocPdfView';
 import { BackIcon, MoreIcon, ShareIcon, TextIcon, DownloadIcon, StarIcon } from './DocsIcons';
 
 const DATE = new Intl.DateTimeFormat('ar', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -14,6 +15,7 @@ const TYPE = { pdf: 'PDF', img: 'صورة', word: 'Word', text: 'نصّ' };
 export default function DocView({ id, doc, onBack, onMenu, onAsk }) {
   const kind = kindOf(doc.mime);
   const [img, setImg] = useState(null);
+  const [pdfBlob, setPdfBlob] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [menu, setMenu] = useState(false);
@@ -21,13 +23,15 @@ export default function DocView({ id, doc, onBack, onMenu, onAsk }) {
   const startText = useRef(null);
   const blobRef = useRef(null);
 
+  // الصورة والـ PDF يُعرضان داخل التطبيق (الـ PDF بـ pdf.js)؛ Word والنصّ يُفتحان بـ «شارك»
   useEffect(() => {
-    if (kind !== 'img') return undefined;
+    if (kind !== 'img' && kind !== 'pdf') return undefined;
     let href = null;
     let alive = true;
     fetchDocBlob(id).then((b) => {
       if (!alive) return;
       blobRef.current = b;
+      if (kind === 'pdf') { setPdfBlob(b); return; }
       href = URL.createObjectURL(b);
       setImg(href);
     }, (e) => setError(e.code));
@@ -57,9 +61,9 @@ export default function DocView({ id, doc, onBack, onMenu, onAsk }) {
         )}
       </div>
       <div className="docs-body">
-        {kind === 'img'
-          ? <div className="docs-preview">{img ? <img src={img} alt={doc.title} /> : <span className="addbook-hint">يُحمَّل…</span>}</div>
-          : <button type="button" className={`docs-preview is-file is-${kind}`} onClick={share} disabled={busy}><span>{TYPE[kind]}</span><small>اضغط للفتح</small></button>}
+        {kind === 'pdf' && (pdfBlob ? <DocPdfView blob={pdfBlob} /> : <div className="docs-preview"><span className="addbook-hint">يُحمَّل…</span></div>)}
+        {kind === 'img' && <div className="docs-preview">{img ? <img src={img} alt={doc.title} /> : <span className="addbook-hint">يُحمَّل…</span>}</div>}
+        {kind !== 'img' && kind !== 'pdf' && <button type="button" className={`docs-preview is-file is-${kind}`} onClick={share} disabled={busy}><span>{TYPE[kind]}</span><small>اضغط للفتح</small></button>}
         <p className="docs-meta">{TYPE[kind]}{doc.text?.pages > 1 ? ` · ${doc.text.pages} صفحة` : ''} · أُضيفت {DATE.format(new Date(doc.addedAt))}{doc.folder ? ` · 📁 ${doc.folder}` : ''}</p>
         <div className="docs-actions">
           <button type="button" onClick={share} disabled={busy}><span><ShareIcon /></span>شارك</button>
@@ -69,7 +73,7 @@ export default function DocView({ id, doc, onBack, onMenu, onAsk }) {
         </div>
         {error && <p className="addbook-warn">{DOC_ERRORS[error] || DOC_ERRORS.error}</p>}
         {doc.note && <div className="docs-panel"><h3>ملاحظة</h3><p className="docs-note">{doc.note}</p></div>}
-        <DocTextPanel id={id} startRef={startText} onStatus={setTextStatus} />
+        <DocTextPanel id={id} startRef={startText} onStatus={setTextStatus} canOcr={kind === 'pdf' || kind === 'img'} />
       </div>
     </div>
   );
