@@ -83,3 +83,10 @@ test('المساعد: الكتاب الخاصّ للمالك وحده', async ()
   assert.equal((await runTool('get_passage', { id: forOwner.results[0].id }, ctx(false))).error, 'لا مقطع بهذا الرقم');
   db.close();
 });
+
+test('a local book whose URI is exactly its sources key gets its section', async () => {
+  const { bookInfo } = await import('../library/sources.js');
+  assert.equal(bookInfo('Local.TarikhBaytSharifSalih', 'x').section, 'mine');
+  assert.equal(bookInfo('Local.MasharicMawt.Word', 'x').section, 'mine');
+  assert.equal(bookInfo('Local.Unknown', 'x').section, 'other');
+});
