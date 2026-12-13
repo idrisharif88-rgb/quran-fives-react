@@ -170,7 +170,7 @@ export const SECTIONS = [
 ];
 
 const entryOf = (uri) => {
-  const key = Object.keys(SOURCES).find((k) => uri?.startsWith(k + '.'));
+  const key = Object.keys(SOURCES).find((k) => uri === k || uri?.startsWith(k + '.'));
   return key ? SOURCES[key] : null;
 };
 
