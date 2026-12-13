@@ -16,6 +16,7 @@ import { registerFileRoutes } from './fileRoutes.js';
 import { registerAccountDeleteRoutes } from './accountDeleteRoutes.js';
 import { registerLibraryRoutes } from './libraryRoutes.js';
 import { registerLibraryImportRoutes } from './libraryImportRoutes.js';
+import { registerDocsRoutes } from './docsRoutes.js';
 import { registerTafsirRoutes } from './tafsirRoutes.js';
 import { registerAgentRoutes } from './agentRoutes.js';
 import { registerErrorLogRoutes } from './errorLogRoutes.js';
@@ -237,8 +238,10 @@ export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpO
   const library = registerLibraryRoutes(app, { requireAccount: [...requireAccount, checkLibrary], dataDir, libraryFile, searchLimit: cfg.librarySearch });
   // «أضف كتاباً» من الهاتف — المالك وحده (libraryImportRoutes.js)
   registerLibraryImportRoutes(app, { requireAccount, dataDir, library, booksKey, maxFileBytes, fetchImpl: agentFetch });
+  // «وثائقي» — المالك وحده (docsRoutes.js)
+  const docs = registerDocsRoutes(app, { requireAccount, store, dataDir, crypto: dataCrypto, booksKey, maxFileBytes, fetchImpl: agentFetch });
   // «المساعد»: لمن فتحه له المشرف، والمكتبة فيه لمن فُتحت له (agentRoutes.js)
-  registerAgentRoutes(app, { requireAccount, accounts, store, dataDir, apiKey: geminiKey, openLibrary: library.open, fetchImpl: agentFetch });
+  registerAgentRoutes(app, { requireAccount, accounts, store, dataDir, apiKey: geminiKey, openLibrary: library.open, docs, fetchImpl: agentFetch });
   // تفسير القمي لصفحة التفسير: لمن فتحه له المشرف (والمشرف دائماً)
   async function checkQummi(req, res, next) {
     if (req.isAdmin || (await accounts.permissionsOf(req.email)).qummi) return next();

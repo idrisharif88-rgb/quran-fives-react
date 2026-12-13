@@ -3,6 +3,7 @@ import { loadQuran } from './agent/quranIndex.js';
 import { runWithModel, AUTO } from './agent/agentLoop.js';
 import { listModels } from './agent/gemini.js';
 import { DATA_SECTIONS, sectionsWith } from './agent/myData.js';
+import { CONTENT_SECTIONS, contentWith } from './agent/content.js';
 import { createLimiter } from './rateLimit.js';
 
 // «المساعد»: سؤال بالصوت أو الكتابة → Gemini مع أدوات القرآن والمكتبة على هذا الخادم.
@@ -15,15 +16,15 @@ const THINKING = ['', 'minimal', 'low', 'medium', 'high'];
 // يُقرأ مرة واحدة لكل سؤال مهما طلبته الأدوات
 const memo = (fn) => { let p; return () => (p ??= fn()); };
 
-export function registerAgentRoutes(app, { requireAccount, accounts, store: userStore, dataDir, apiKey, openLibrary, fetchImpl, perMinute = { windowMs: 60 * 1000, max: 6 } }) {
+export function registerAgentRoutes(app, { requireAccount, accounts, store: userStore, dataDir, apiKey, openLibrary, docs, fetchImpl, tafsirFetch, perMinute = { windowMs: 60 * 1000, max: 6 } }) {
   const store = createAgentStore(dataDir);
   let quran = null;
   const burst = createLimiter(perMinute);
 
   const allowedFor = async (req) => {
-    if (req.isAdmin) return { agent: true, library: true };
+    if (req.isAdmin) return { agent: true, library: true, virtues: true, qummi: true };
     const p = await accounts.permissionsOf(req.email);
-    return { agent: p.agent, library: p.library };
+    return { agent: p.agent, library: p.library, virtues: p.virtues, qummi: p.qummi };
   };
   const requireAdmin = (req, res, next) => (req.isAdmin ? next() : res.status(403).json({ error: 'للمشرف فقط' }));
 
@@ -50,13 +51,20 @@ export function registerAgentRoutes(app, { requireAccount, accounts, store: user
     const stop = new AbortController();
     res.on('close', () => { if (!res.writableEnded) stop.abort(); });
     const ctx = { usage: { input: 0, output: 0 } };
+    const content = Object.fromEntries(contentWith(settings.contentSections).map((x) => [x.id, x.on]));
     try {
       const out = await runWithModel({
         signal: stop.signal,
         apiKey, model: settings.model, thinkingLevel: settings.thinkingLevel, question, history, fetchImpl,
         // بيانات الحساب نفسه بالأقسام التي فتحها المالك: للمالك وحده الآن (agent/myData.js)
         ctx: Object.assign(ctx, {
-          quran, library: allowed.library, openLibrary, mine: req.isAdmin,
+          // كل محتوى: مفتاح ⚙ (content) وإذن الحساب معاً. فقهيات ووثائقي للمالك وحده
+          quran: content.quran ? quran : null,
+          library: content.library && allowed.library, openLibrary, mine: req.isAdmin,
+          tafsir: content.tafsir, canQummi: allowed.qummi, tafsirFetch,
+          virtues: content.virtues && allowed.virtues, amulets: content.amulets && allowed.virtues,
+          fiqh: content.fiqh && req.isAdmin,
+          docs: content.docs && req.isAdmin && docs ? { list: () => docs.list(req.userKey), text: (id) => docs.text(req.userKey, id) } : null,
           sections: Object.fromEntries(sectionsWith(settings.dataSections).map((x) => [x.id, x.on])),
           readMine: memo(async () => ({
             khitma: await userStore.read(req.userKey, 'khitma.json', { list: [] }),
@@ -90,11 +98,11 @@ export function registerAgentRoutes(app, { requireAccount, accounts, store: user
       try { models = await listModels({ apiKey, fetchImpl }); } catch (e) { console.error('agent models:', e.message); }
     }
     const settings = await store.settings();
-    res.json({ settings, sections: sectionsWith(settings.dataSections), models, auto: AUTO, usage: await store.usage(), keySet: Boolean(apiKey) });
+    res.json({ settings, sections: sectionsWith(settings.dataSections), content: contentWith(settings.contentSections), models, auto: AUTO, usage: await store.usage(), keySet: Boolean(apiKey) });
   });
 
   app.put('/api/agent/settings', requireAccount, requireAdmin, async (req, res) => {
-    const { model, dailyLimit, dataSections, thinkingLevel } = req.body || {};
+    const { model, dailyLimit, dataSections, contentSections, thinkingLevel } = req.body || {};
     const next = {};
     if (model !== undefined) {
       if (typeof model !== 'string' || (model !== AUTO.id && !MODEL_ID.test(model))) return res.status(400).json({ error: 'نموذج غير صالح' });
@@ -114,7 +122,13 @@ export function registerAgentRoutes(app, { requireAccount, accounts, store: user
       if (!entries || entries.some(([k, v]) => !ids.has(k) || typeof v !== 'boolean')) return res.status(400).json({ error: 'أقسام غير صالحة' });
       next.dataSections = { ...(await store.settings()).dataSections, ...dataSections };
     }
+    if (contentSections !== undefined) {
+      const ids = new Set(CONTENT_SECTIONS.map((x) => x.id));
+      const entries = contentSections && typeof contentSections === 'object' ? Object.entries(contentSections) : null;
+      if (!entries || entries.some(([k, v]) => !ids.has(k) || typeof v !== 'boolean')) return res.status(400).json({ error: 'أقسام غير صالحة' });
+      next.contentSections = { ...(await store.settings()).contentSections, ...contentSections };
+    }
     const settings = await store.saveSettings(next);
-    res.json({ settings, sections: sectionsWith(settings.dataSections) });
+    res.json({ settings, sections: sectionsWith(settings.dataSections), content: contentWith(settings.contentSections) });
   });
 }

@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { MicIcon, SendIcon, StopIcon } from './AgentIcons';
 
 // شريط الكتابة: نصّ → «أرسل»، فارغ → 🎙️، وأثناء البحث يصير الزرّ ⏹️ لإيقاف السؤال
-export default function AgentComposer({ busy, onSend, onListen, onStop }) {
-  const [draft, setDraft] = useState('');
+// initial: سؤال جاهز يكمله المستخدم (من «وثائقي»)
+export default function AgentComposer({ busy, onSend, onListen, onStop, initial = '' }) {
+  const [draft, setDraft] = useState(initial);
   const submit = (e) => {
     e.preventDefault();
     if (busy || !draft.trim()) return;

@@ -7,6 +7,7 @@ import path from 'node:path';
 // احتياطية أو قرص مسروق لا يُقرأ بلا المفتاح. بلا مفتاح تُكتب الملفّات نصّاً كما كانت.
 // الملفّ القديم غير المشفّر يُقرأ دائماً، ويُشفَّر عند أوّل كتابة له.
 const ALG = 'aes-256-gcm';
+const MAGIC = Buffer.from('QFENC1');
 
 export class DataKeyError extends Error {
   constructor(message) {
@@ -53,7 +54,30 @@ export function createDataCrypto(key) {
     }
   }
 
-  return { seal, open, enabled: Boolean(key) };
+  // ملفّ ثنائي (وثائقي): «QFENC1» + iv(12) + tag(16) + البيانات. بلا مفتاح يُكتب كما هو،
+  // وملفّ قديم بلا البادئة يُقرأ كما هو.
+  function sealBuffer(buf) {
+    if (!key) return buf;
+    const iv = randomBytes(12);
+    const cipher = createCipheriv(ALG, key, iv);
+    const data = Buffer.concat([cipher.update(buf), cipher.final()]);
+    return Buffer.concat([MAGIC, iv, cipher.getAuthTag(), data]);
+  }
+  function openBuffer(buf) {
+    if (buf.length < MAGIC.length || !buf.subarray(0, MAGIC.length).equals(MAGIC)) return buf;
+    if (!key) throw new DataKeyError('ملفّ مشفّر ولا مفتاح — اضبط DATA_KEY أو DATA_KEY_FILE');
+    try {
+      const iv = buf.subarray(MAGIC.length, MAGIC.length + 12);
+      const tag = buf.subarray(MAGIC.length + 12, MAGIC.length + 28);
+      const decipher = createDecipheriv(ALG, key, iv);
+      decipher.setAuthTag(tag);
+      return Buffer.concat([decipher.update(buf.subarray(MAGIC.length + 28)), decipher.final()]);
+    } catch {
+      throw new DataKeyError('تعذّر فكّ ملفّ مشفّر — المفتاح خطأ أو الملفّ تالف');
+    }
+  }
+
+  return { seal, open, sealBuffer, openBuffer, enabled: Boolean(key) };
 }
 
 // عند التشغيل: أوّل ملفّ مشفّر يجب أن يُفكّ بالمفتاح الحالي، وإلا لا يعمل الخادم.
