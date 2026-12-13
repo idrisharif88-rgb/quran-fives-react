@@ -35,7 +35,8 @@ export function createAgentStore(dataDir) {
     const day = today(now);
     return (await readJson(monthFile(day), { users: {} })).users[user]?.days?.[day] || 0;
   };
-  const record = (user, { input = 0, output = 0 }, now = new Date()) => serial(async () => {
+  // models: { [نموذج]: { input, output } } — لكل نموذج سعره، فالمجموع وحده لا يعطي التكلفة
+  const record = (user, { input = 0, output = 0, models = {} }, now = new Date()) => serial(async () => {
     const day = today(now);
     const file = monthFile(day);
     const month = await readJson(file, { users: {} });
@@ -44,14 +45,20 @@ export function createAgentStore(dataDir) {
     u.input += input;
     u.output += output;
     u.days[day] = (u.days[day] || 0) + 1;
+    month.models ??= {};
+    for (const [id, t] of Object.entries(models)) {
+      const m = (month.models[id] ??= { input: 0, output: 0 });
+      m.input += t.input || 0;
+      m.output += t.output || 0;
+    }
     await writeJson(file, month);
   });
   // الشهر الحالي: مجموع الحسابات وكل حساب
   const usage = async (now = new Date()) => {
-    const { users } = await readJson(monthFile(today(now)), { users: {} });
+    const { users, models = {} } = await readJson(monthFile(today(now)), { users: {} });
     const list = Object.entries(users).map(([user, u]) => ({ user, questions: u.questions, input: u.input, output: u.output }));
     const total = list.reduce((t, u) => ({ questions: t.questions + u.questions, input: t.input + u.input, output: t.output + u.output }), { questions: 0, input: 0, output: 0 });
-    return { month: today(now).slice(0, 7), total, users: list.sort((a, b) => b.questions - a.questions) };
+    return { month: today(now).slice(0, 7), total, models, users: list.sort((a, b) => b.questions - a.questions) };
   };
 
   return { settings, saveSettings, usedToday, record, usage };

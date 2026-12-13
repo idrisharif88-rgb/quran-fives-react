@@ -4329,7 +4329,7 @@ function App() {
       {isNotebookOpen && isOwner && <UpdatesNotebook onClose={() => setIsNotebookOpen(false)} backRef={notebookBackRef} />}
       {isErrorLogOpen && isOwner && <ErrorLogScreen onClose={closeErrorLog} backRef={errorLogBackRef} />}
       {isSecurityLogOpen && isOwner && <SecurityLogScreen onClose={closeSecurityLog} backRef={securityLogBackRef} />}
-      {isLibraryOpen && canLibrary && <Library onClose={closeLibrary} backRef={libraryBackRef} />}
+      {isLibraryOpen && canLibrary && <Library onClose={closeLibrary} backRef={libraryBackRef} isOwner={isOwner} />}
       {isAgentOpen && canAgent && <AgentScreen onClose={() => setIsAgentOpen(false)} backRef={agentBackRef} isOwner={isOwner} onJump={(surah, ayah) => { setCurrentIndex(indexForSurahAyah(surah, ayah, stepSize)); setViewMode('khmasiyat'); setIsAgentOpen(false); }} />}
       {isVersesReadOpen && <VersesReadPage onClose={closeVersesRead} backRef={versesReadBackRef} />}
       {isVirtuesOpen && canVirtues && <VirtuesPage onClose={closeVirtues} backRef={virtuesBackRef} />}

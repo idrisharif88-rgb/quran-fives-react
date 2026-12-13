@@ -27,6 +27,7 @@ export const SESSION_STORAGE_KEYS = [
   'quran-fives-verses-read-v1',        // الآيات المقروءة كل يوم في العدّاد
   'quran-fives-read-ranges-v1',        // الآيات المقروءة بأعيانها منذ الختمة (readRanges.js)
   'quran-fives-agent-chats-v1',        // محادثات «المساعد» (agentChats.js) — على الجهاز وحده
+  'quran-fives-library-import-v1',     // «أضف كتاباً»: رقم المهمّة الجارية (useBookImport) — للمالك
 ];
 const KHITMA_CACHE_KEY = 'quran-fives-khitma-cache-v1';
 

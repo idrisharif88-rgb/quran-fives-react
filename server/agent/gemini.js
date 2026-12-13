@@ -3,8 +3,8 @@ const BASE = 'https://generativelanguage.googleapis.com/v1beta';
 const TIMEOUT_MS = 60_000;
 
 // signal: إيقاف من المستخدم (الطلب أُغلق) — يُضمّ إلى مهلة الطلب
-async function call(url, apiKey, init = {}, fetchImpl = fetch, signal) {
-  const timeout = AbortSignal.timeout(TIMEOUT_MS);
+async function call(url, apiKey, init = {}, fetchImpl = fetch, signal, timeoutMs = TIMEOUT_MS) {
+  const timeout = AbortSignal.timeout(timeoutMs);
   const res = await fetchImpl(url, {
     ...init,
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
@@ -41,4 +41,40 @@ export async function listModels({ apiKey, fetchImpl }) {
   return (body.models || [])
     .filter((m) => m.supportedGenerationMethods?.includes('generateContent') && /^models\/gemini-/.test(m.name))
     .map((m) => ({ id: m.name.replace(/^models\//, ''), name: m.displayName || m.name }));
+}
+
+// طلب بأجزاء حرّة (ملف PDF + نصّ) بلا أدوات — لتحويل الكتب المصوّرة (library/ocr.js). مهلة أطول.
+export async function generateParts({ apiKey, model, system, parts, thinkingLevel, maxOutputTokens, fetchImpl, signal, timeoutMs = 5 * 60_000 }) {
+  const generationConfig = {
+    ...(thinkingLevel ? { thinkingConfig: { thinkingLevel } } : {}),
+    ...(maxOutputTokens ? { maxOutputTokens } : {}),
+  };
+  const body = await call(`${BASE}/models/${encodeURIComponent(model)}:generateContent`, apiKey, {
+    method: 'POST',
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] },
+      contents: [{ role: 'user', parts }],
+      generationConfig: Object.keys(generationConfig).length ? generationConfig : undefined,
+    }),
+  }, fetchImpl, signal, timeoutMs);
+  const cand = body.candidates?.[0];
+  const text = (cand?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('');
+  return { text, usage: body.usageMetadata || {}, finish: cand?.finishReason };
+}
+
+// عدد رموز الإدخال قبل الطلب — مجّاني ودقيق (لتقدير التكلفة قبل موافقة المالك)
+export async function countTokens({ apiKey, model, parts, fetchImpl }) {
+  const body = await call(`${BASE}/models/${encodeURIComponent(model)}:countTokens`, apiKey, {
+    method: 'POST',
+    body: JSON.stringify({ contents: [{ role: 'user', parts }] }),
+  }, fetchImpl, undefined, 2 * 60_000);
+  return body.totalTokens || 0;
+}
+
+/** رموز الردّ كما يحسبها Google: الإدخال (ومعه رموز الأدوات)، والإخراج (ومعه التفكير — يُحسب إخراجاً) */
+export function billedTokens(u = {}) {
+  return {
+    input: (u.promptTokenCount || 0) + (u.toolUsePromptTokenCount || 0),
+    output: (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0),
+  };
 }

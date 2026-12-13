@@ -70,7 +70,13 @@ if (!GEMINI_KEY && process.env.GEMINI_API_KEY_FILE) {
 }
 if (!GEMINI_KEY) console.warn('تنبيه: لا GEMINI_API_KEY — «المساعد» متوقّف.');
 
-const { app, store, accounts } = createApp({ dataDir: DATA_DIR, maxUsers: MAX_USERS, sendMail, adminUser: owner, maxFileBytes: MAX_FILE_MB * 1024 * 1024, maxUserBytes: MAX_USER_MB * 1024 * 1024, libraryFile: process.env.LIBRARY_DB || undefined, dataKey: DATA_KEY, geminiKey: GEMINI_KEY });
+// مفتاح Gemini للكتب المصوّرة (مشروع «Library books» في AI Studio، تكلفته وحدها): GEMINI_BOOKS_KEY_FILE
+// أو /etc/quran-sync/gemini-books.key. بدونه يُضاف Word والنصّ وPDF بنصّ، ويُرفض المصوّر.
+let BOOKS_KEY = '';
+try { BOOKS_KEY = fs.readFileSync(process.env.GEMINI_BOOKS_KEY_FILE || '/etc/quran-sync/gemini-books.key', 'utf8').trim(); } catch { /* لا مفتاح */ }
+if (!BOOKS_KEY) console.warn('تنبيه: لا مفتاح Gemini للكتب — PDF المصوّر لا يُحوَّل.');
+
+const { app, store, accounts } = createApp({ dataDir: DATA_DIR, maxUsers: MAX_USERS, sendMail, adminUser: owner, maxFileBytes: MAX_FILE_MB * 1024 * 1024, maxUserBytes: MAX_USER_MB * 1024 * 1024, libraryFile: process.env.LIBRARY_DB || undefined, dataKey: DATA_KEY, geminiKey: GEMINI_KEY, booksKey: BOOKS_KEY });
 
 const migrated = await migrateLegacyOwner({
   store,

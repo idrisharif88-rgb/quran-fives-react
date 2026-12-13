@@ -5,17 +5,20 @@ import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import { parseOpenITI } from './parse.js';
 import { indexText } from './normalize.js';
-import { SCHEMA } from './schema.js';
+import { SCHEMA, ensureColumns } from './schema.js';
 
 export const DEFAULT_SOURCE = 'OpenITI';
 
 export function openLibrary(file) {
   const db = new DatabaseSync(file);
   db.exec(SCHEMA);
+  ensureColumns(db);
   return db;
 }
 
-export function addBook(db, raw, { source = DEFAULT_SOURCE, uri: givenUri } = {}) {
+// fts: 'rebuild' يعيد فهرس البحث كلّه (البناء الكامل)، و'incremental' يضيف مقاطع هذا الكتاب وحده
+// (إضافة كتاب من الهاتف إلى قاعدة حيّة: إعادة الفهرس كلّه بطيئة). 901.Section يضع الكتاب في قسم.
+export function addBook(db, raw, { source = DEFAULT_SOURCE, uri: givenUri, fts = 'rebuild' } = {}) {
   const { meta, chapters, pages, passages } = parseOpenITI(raw);
   const headerUri = (meta['000.BookURI'] || '').replace(/^#/, '');
   const uri = givenUri || (headerUri && headerUri !== 'NOCODE' ? headerUri : '') || meta['030.LibURI'];
@@ -23,17 +26,15 @@ export function addBook(db, raw, { source = DEFAULT_SOURCE, uri: givenUri } = {}
   const old = db.prepare('SELECT id FROM book WHERE uri=?').get(uri);
   db.exec('BEGIN');
   try {
-    if (old) {
-      for (const t of ['passage', 'page', 'chapter']) db.prepare(`DELETE FROM ${t} WHERE book_id=?`).run(old.id);
-      db.prepare('DELETE FROM book WHERE id=?').run(old.id);
-    }
+    if (old) deleteBookRows(db, old.id, fts === 'incremental');
     const died = parseInt(meta['011.AuthorDIED'] || meta['006.AuthorDIED'] || meta['019.AuthorDIED'], 10);
     const { lastInsertRowid: bookId } = db.prepare(
-      'INSERT INTO book(uri,title,author,death_ah,editor,source,source_url,private) VALUES(?,?,?,?,?,?,?,?)',
+      'INSERT INTO book(uri,title,author,death_ah,editor,source,source_url,private,section) VALUES(?,?,?,?,?,?,?,?,?)',
     ).run(uri, meta['020.BookTITLE'] || meta['010.BookTITLE'] || uri, meta['010.AuthorNAME'] || meta['001.AuthorNAME'] || null, Number.isNaN(died) ? null : died,
       meta['040.EdEDITOR'] || meta['013.EdPUBLISHER'] || null, source, meta['031.LibREADONLINE'] || null,
       // كتاب خاصّ بالمالك (library/privacy.js)
-      /^(yes|true|1|نعم)$/i.test(String(meta['900.Private'] || '').trim()) ? 1 : 0);
+      /^(yes|true|1|نعم)$/i.test(String(meta['900.Private'] || '').trim()) ? 1 : 0,
+      meta['901.Section'] || null);
     const chIds = new Map();
     const pgIds = new Map();
     const insCh = db.prepare('INSERT INTO chapter(book_id,parent_id,level,title,seq) VALUES(?,?,?,?,?)');
@@ -46,13 +47,25 @@ export function addBook(db, raw, { source = DEFAULT_SOURCE, uri: givenUri } = {}
     const insPs = db.prepare('INSERT INTO passage(book_id,chapter_id,page_id,seq,text,text_norm) VALUES(?,?,?,?,?,?)');
     passages.forEach((p, i) => insPs.run(bookId, p.chapter ? chIds.get(p.chapter) : null,
       p.page ? pgIds.get(p.page) : null, i + 1, p.text, indexText(p.text)));
+    if (fts === 'incremental') {
+      db.prepare('INSERT INTO passage_fts(rowid, text_norm) SELECT id, text_norm FROM passage WHERE book_id=?').run(bookId);
+    }
     db.exec('COMMIT');
-    db.exec("INSERT INTO passage_fts(passage_fts) VALUES('rebuild')");
+    if (fts !== 'incremental') db.exec("INSERT INTO passage_fts(passage_fts) VALUES('rebuild')");
     return { bookId: Number(bookId), uri, chapters: chapters.length, pages: pages.length, passages: passages.length };
   } catch (e) {
     db.exec('ROLLBACK');
     throw e;
   }
+}
+
+/** يحذف كتاباً وكل ما له. ftsToo: يحذف مقاطعه من فهرس البحث أوّلاً (فهرس خارجي المحتوى لا يتبع الجدول) */
+export function deleteBookRows(db, bookId, ftsToo = false) {
+  if (ftsToo) {
+    db.prepare("INSERT INTO passage_fts(passage_fts, rowid, text_norm) SELECT 'delete', id, text_norm FROM passage WHERE book_id=?").run(bookId);
+  }
+  for (const t of ['passage', 'page', 'chapter']) db.prepare(`DELETE FROM ${t} WHERE book_id=?`).run(bookId);
+  db.prepare('DELETE FROM book WHERE id=?').run(bookId);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
