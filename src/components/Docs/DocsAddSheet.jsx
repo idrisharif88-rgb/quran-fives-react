@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { uploadDoc, DOC_ACCEPT, MAX_DOC_BYTES, DOC_ERRORS } from '../../utils/docsApi';
 import { FileIcon, PhotoIcon, CameraIcon } from './DocsIcons';
+import UploadBar from '../UploadBar/UploadBar';
 
 /**
  * «أضف وثيقة»: ملف (PDF / Word / نصّ)، أو صور من المعرض (عدّة)، أو الكاميرا. العنوان والمجلّد والملاحظة.
@@ -14,6 +15,7 @@ export default function DocsAddSheet({ folders, defaultFolder, onClose, onAdded 
   const [meta, setMeta] = useState({ title: '', folder: defaultFolder || '', note: '' });
   const [progress, setProgress] = useState(null);
   const [error, setError] = useState(null);
+  const abortRef = useRef(null);
 
   const pick = (e) => {
     const list = [...(e.target.files || [])];
@@ -25,18 +27,26 @@ export default function DocsAddSheet({ folders, defaultFolder, onClose, onAdded 
     if (!meta.title) setMeta((m) => ({ ...m, title: list[0].name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() }));
   };
 
+  // ✕ يوقف الملف الجاري وما بعده؛ ما رُفع قبله من صور كثيرة يبقى
   const save = async () => {
     setError(null);
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    let saved = 0;
     try {
       for (let i = 0; i < files.length; i++) {
         const title = files.length > 1 ? `${meta.title.trim()} (${i + 1})` : meta.title.trim();
         setProgress({ n: i + 1, of: files.length, p: 0 });
-        await uploadDoc(files[i], { ...meta, title }, (p) => setProgress({ n: i + 1, of: files.length, p }));
+        await uploadDoc(files[i], { ...meta, title }, (p) => setProgress({ n: i + 1, of: files.length, p }), ctrl.signal);
+        saved++;
       }
       onAdded();
     } catch (e) {
-      setError(e.code);
       setProgress(null);
+      if (e.code === 'cancelled' && saved) onAdded();
+      else setError(e.code);
+    } finally {
+      abortRef.current = null;
     }
   };
 
@@ -65,12 +75,7 @@ export default function DocsAddSheet({ folders, defaultFolder, onClose, onAdded 
             </select>
           </label>
           <label className="addbook-label">ملاحظة (اختياري)<textarea className="addbook-input docs-note-input" value={meta.note} onChange={set('note')} maxLength={2000} dir="rtl" /></label>
-          {progress && (
-            <div className="addbook-step">
-              <p>يُرفع {progress.of > 1 ? `${progress.n} من ${progress.of}` : 'الملف'}…</p>
-              <div className="addbook-bar"><i style={{ width: `${Math.round(progress.p * 100)}%` }} /></div>
-            </div>
-          )}
+          {progress && <UploadBar title={`يُرفع ${progress.of > 1 ? `${progress.n} من ${progress.of}` : 'الملف'}…`} value={progress.p} onCancel={() => abortRef.current?.abort()} />}
           {error && <p className="addbook-warn">{DOC_ERRORS[error] || DOC_ERRORS.error}</p>}
         </div>
         <div className="library-sheet-foot addbook-actions">

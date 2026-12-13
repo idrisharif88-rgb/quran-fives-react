@@ -102,6 +102,35 @@ test('image: no Gemini call before estimate + run; then text', async () => {
   assert.deepEqual(t.usage, { input: 310, output: 12 });
 });
 
+test('extracted text: edit by hand, delete back to «استخرج», redo through a new estimate', async () => {
+  const up = await upload(Buffer.from([0xff, 0xd8, 0xff, 0xe0, 9, 9]), 'image/jpeg', { title: 'صورة ثانية' });
+  const id = up.json.id;
+  await waitText(id, ['ocr-ready']);
+  await send('POST', `/api/docs/${id}/text/estimate`);
+  await send('POST', `/api/docs/${id}/text/run`);
+  await waitText(id, ['done']);
+  const edited = await send('PUT', `/api/docs/${id}/text`, { text: 'نصّ مصحّح' });
+  assert.equal(edited.status, 200);
+  assert.equal(edited.json.edited, true);
+  assert.equal((await get(`/api/docs/${id}/text`)).json.text, 'نصّ مصحّح');
+  assert.equal((await send('PUT', `/api/docs/${id}/text`, { text: 5 })).status, 400);
+  // أعد الاستخراج: تقدير جديد مسموح والنصّ موجود
+  assert.equal((await send('POST', `/api/docs/${id}/text/estimate`)).json.status, 'confirm');
+  const del = await send('DELETE', `/api/docs/${id}/text`);
+  assert.equal(del.json.status, 'ocr-ready');
+  assert.equal(del.json.text, '');
+  assert.equal(del.json.estimate, undefined);
+  assert.equal((await get(`/api/docs/${id}/text`)).json.text, '');
+  assert.equal((await send('DELETE', `/api/docs/${id}/text`, undefined, reader)).status, 403);
+});
+
+test('text file: deleting its text leaves no «استخرج»; it cannot go to Gemini', async () => {
+  const up = await upload(Buffer.from('سطر'), 'text/plain', { title: 'نصّ' });
+  await waitText(up.json.id, ['done']);
+  assert.equal((await send('DELETE', `/api/docs/${up.json.id}/text`)).json.status, 'none');
+  assert.equal((await send('POST', `/api/docs/${up.json.id}/text/estimate`)).status, 409);
+});
+
 test('rejects unknown types', async () => {
   assert.equal((await upload(Buffer.from('x'), 'application/zip', { title: 'ت' })).status, 415);
   assert.equal((await upload(Buffer.from('x'), 'text/plain', { title: '' })).status, 400);

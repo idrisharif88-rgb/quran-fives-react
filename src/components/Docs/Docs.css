@@ -55,3 +55,20 @@
 .docs-folder-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--app-accent-border); font-size: 15px; }
 .docs-folder-add { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin-top: 10px; }
 .docs-folder-add .addbook-secondary { width: auto; padding: 0 16px; margin: 0; }
+
+/* أدوات النصّ المستخرج (DocTextTools) */
+.docs-text-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.docs-text-edit { min-height: calc(40 * var(--vh)); line-height: 1.8; resize: vertical; }
+.library-apply.is-danger { background: #b91c1c; color: #fff; }
+
+/* عارض PDF داخل التطبيق (DocPdfView) */
+.docs-pdf { display: flex; flex-direction: column; gap: 10px; }
+.docs-pdf-page {
+  position: relative; width: 100%; max-width: 100%;
+  background: #fff; border: 1px solid var(--app-border); border-radius: 8px; overflow: hidden;
+}
+.docs-pdf-page canvas { display: block; width: 100%; height: 100%; }
+.docs-pdf-num {
+  position: absolute; bottom: 6px; left: 8px; padding: 1px 8px; border-radius: 999px;
+  font-size: 12px; background: rgba(0, 0, 0, 0.55); color: #fff;
+}

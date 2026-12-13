@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { docText, estimateDocText, runDocText, DOC_ERRORS } from '../../utils/docsApi';
+import { docText, estimateDocText, runDocText, saveDocText, deleteDocText, DOC_ERRORS } from '../../utils/docsApi';
+import DocTextTools from './DocTextTools';
 import ImportPrices from '../Library/AddBook/ImportPrices';
 import { dollars, money, tokens } from '../Library/AddBook/importCost';
 
@@ -9,8 +10,9 @@ const SHORT = 600;
 /**
  * نصّ الوثيقة: Word وPDF بنصّ يُستخرجان وحدهما بعد الرفع؛ الصورة والمصوّر بـ «استخرج النصّ» ←
  * التقدير (Gemini، مفتاح الكتب) ← «وافق». startRef يعطي الصفحة زرّ «استخرج النصّ» في صفّ الأزرار.
+ * النصّ الجاهز يُعدَّل أو يُحذف أو يُعاد استخراجه (DocTextTools، ملاحظة التجربة 8). canOcr: PDF أو صورة.
  */
-export default function DocTextPanel({ id, startRef, onStatus }) {
+export default function DocTextPanel({ id, startRef, onStatus, canOcr }) {
   const [t, setT] = useState(null);
   const [error, setError] = useState(null);
   const [prices, setPrices] = useState(null);
@@ -40,6 +42,15 @@ export default function DocTextPanel({ id, startRef, onStatus }) {
     try { setT({ ...(await runDocText(id)), text: '' }); } catch (e) { setError(e.code); }
   };
 
+  const save = async (text) => {
+    setError(null);
+    try { setT(await saveDocText(id, text)); return true; } catch (e) { setError(e.code); return false; }
+  };
+  const remove = async () => {
+    setError(null);
+    try { const r = await deleteDocText(id); setT(r); onStatus?.(r.status); } catch (e) { setError(e.code); }
+  };
+
   if (!t) return error ? <p className="addbook-warn">{DOC_ERRORS[error] || DOC_ERRORS.error}</p> : null;
   const est = t.estimate;
   let body = null;
@@ -58,7 +69,9 @@ export default function DocTextPanel({ id, startRef, onStatus }) {
           <div className="addbook-row is-strong"><span>التكلفة المتوقّعة</span><b>{low == null ? 'اكتب السعر' : `${money(low)} – ${money(high)}`}</b></div>
         </div>
         <ImportPrices onPrices={onPrices} />
-        <button type="button" className="library-apply" onClick={run}>وافق واستخرج</button>
+        {prices?.model && est.model && prices.model !== est.model
+          ? <button type="button" className="library-apply" onClick={estimate}>غيّرت النموذج — أعد التقدير</button>
+          : <button type="button" className="library-apply" onClick={run}>وافق واستخرج</button>}
       </div>
     );
   } else if (t.status === 'ocr') body = <div className="addbook-step"><p>يقرأ Gemini{t.pages > 1 ? `: ${t.done || 0} من ${t.pages}` : '…'}</p><div className="addbook-bar"><i className="is-busy" style={{ width: '35%' }} /></div></div>;
@@ -67,9 +80,11 @@ export default function DocTextPanel({ id, startRef, onStatus }) {
     const long = t.text.length > SHORT;
     body = (
       <>
-        {t.method === 'ocr' && t.usage && <p className="addbook-hint">قرأه Gemini: {tokens(t.usage.input)} / {tokens(t.usage.output)} رمز{t.cost != null ? ` · ${money(t.cost)}` : ''}</p>}
+        {t.method === 'ocr' && t.usage && <p className="addbook-hint">قرأه Gemini{t.model ? <> (<bdi dir="ltr">{t.model}</bdi>)</> : ''}: {tokens(t.usage.input)} / {tokens(t.usage.output)} رمز{t.cost != null ? ` · ${money(t.cost)}` : ''}{t.edited ? ' · عُدِّل يدوياً' : ''}</p>}
+        {t.failed?.length > 0 && <p className="addbook-warn">لم تُقرأ الصفحات: {t.failed.join('، ')} — «أعد الاستخراج» أو عدّل النصّ.</p>}
         <div className="docs-text" dir="auto">{open || !long ? t.text : `${t.text.slice(0, SHORT)}…`}</div>
         {long && <button type="button" className="addbook-text" onClick={() => setOpen(!open)}>{open ? 'أقلّ' : 'اقرأ الكل'}</button>}
+        <DocTextTools text={t.text} canRedo={canOcr} onSave={save} onDelete={remove} onRedo={estimate} />
       </>
     );
   }

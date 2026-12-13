@@ -1,5 +1,6 @@
 import { SYNC_URL } from './syncConfig';
 import { readAccount, authHeaders } from './syncAccount';
+import { uploadXhr, UPLOAD_ERRORS } from './uploadXhr';
 
 // «أضف كتاباً» (server/libraryImportRoutes.js، المالك وحده). الخطأ يحمل code للرسالة المناسبة.
 const url = (p) => `${SYNC_URL}/api/library/${p}`;
@@ -22,28 +23,15 @@ async function call(path, { method = 'GET', body } = {}) {
   return data;
 }
 
-/** يرفع الملف بتقدّم (fetch لا يعطي تقدّم الرفع) ويعيد المهمّة */
-export function uploadBook(file, meta, onProgress) {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', url('import'));
-    const headers = {
-      ...authHeaders(readAccount()),
-      'Content-Type': 'application/octet-stream',
-      'X-File-Name': encodeURIComponent(file.name),
-      'X-File-Meta': encodeURIComponent(JSON.stringify(meta)),
-    };
-    Object.entries(headers).forEach(([k, v]) => xhr.setRequestHeader(k, v));
-    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress?.(e.loaded / e.total); };
-    xhr.onload = () => {
-      let data = {};
-      try { data = JSON.parse(xhr.responseText); } catch { /* فارغ */ }
-      if (xhr.status >= 200 && xhr.status < 300) resolve(data);
-      else reject(Object.assign(new Error('http ' + xhr.status), { status: xhr.status, code: xhr.status === 413 ? 'too-big' : data.code || 'error' }));
-    };
-    xhr.onerror = () => reject(Object.assign(new Error('offline'), { code: 'offline' }));
-    xhr.send(file);
-  });
+/** يرفع الملف بتقدّم وإلغاء (signal) ويعيد المهمّة */
+export function uploadBook(file, meta, onProgress, signal) {
+  const headers = {
+    ...authHeaders(readAccount()),
+    'Content-Type': 'application/octet-stream',
+    'X-File-Name': encodeURIComponent(file.name),
+    'X-File-Meta': encodeURIComponent(JSON.stringify(meta)),
+  };
+  return uploadXhr({ url: url('import'), headers, file, onProgress, signal });
 }
 
 export const getJob = (id) => call(`import/${id}`);
@@ -56,6 +44,7 @@ export const deleteBook = (id) => call(`books/${id}`, { method: 'DELETE' });
 
 // رسائل الأخطاء بالعربية
 export const IMPORT_ERRORS = {
+  ...UPLOAD_ERRORS,
   offline: 'لا اتصال بالإنترنت',
   'too-big': 'الملف أكبر من المسموح',
   'bad-kind': 'نوع الملف غير مدعوم — Word أو نصّ أو PDF',

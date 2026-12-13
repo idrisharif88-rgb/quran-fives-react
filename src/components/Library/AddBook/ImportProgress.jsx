@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { IMPORT_ERRORS } from '../../../utils/libraryImportApi';
 import ImportPrices from './ImportPrices';
+import UploadBar from '../../UploadBar/UploadBar';
 import { dollars, money, tokens } from './importCost';
 
 // خطوات المهمّة بعد الرفع: تحليل ← (مصوّر: التقدير والموافقة ← القراءة) ← مراجعة أول النصّ ← إضافة
@@ -9,7 +10,7 @@ export default function ImportProgress({ s }) {
   const [prices, setPrices] = useState(null);
   const onPrices = useCallback((p) => setPrices(p), []);
 
-  if (progress !== null) return <Step title="يُرفع الملف…" bar={progress} />;
+  if (progress !== null) return <UploadBar title="يُرفع الملف…" value={progress} onCancel={s.cancel} />;
   if (!job) return null;
   const est = job.estimate;
 

@@ -1,0 +1,9 @@
+.upload-bar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.upload-bar-head p { margin: 0; }
+.upload-bar-cancel {
+  flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--app-border); background: var(--app-surface); color: var(--app-text);
+  cursor: pointer;
+}
+.upload-bar-cancel:focus-visible { outline: 2px solid var(--app-accent-ink); outline-offset: 2px; }

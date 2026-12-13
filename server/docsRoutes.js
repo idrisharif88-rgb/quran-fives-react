@@ -39,7 +39,12 @@ export function registerDocsRoutes(app, { requireAccount, store, dataDir, crypto
     await store.write(key, 'docs.json', index);
     return result;
   }));
-  const setText = (key, id, text) => update(key, (index) => { if (index.docs[id]) index.docs[id].text = { ...index.docs[id].text, ...text }; });
+  const setText = (key, id, text) => update(key, (index) => {
+    if (!index.docs[id]) return null;
+    index.docs[id].text = { ...index.docs[id].text, ...text };
+    return JSON.parse(JSON.stringify(index.docs[id].text));   // بلا الحقول الممسوحة (undefined)
+  });
+  const canOcr = (mime) => mime === 'application/pdf' || IMAGE_TYPES.includes(mime);
   const readFile = async (key, id) => crypto.openBuffer(await fs.readFile(fileOf(key, id)));
 
   // النصّ المجّاني بعد الرفع (Word، PDF بنصّ، ملف نصّي)؛ الصورة والمصوّر ينتظران «استخرج النصّ»
@@ -114,11 +119,30 @@ export function registerDocsRoutes(app, { requireAccount, store, dataDir, crypto
     res.json({ ...doc.text, text });
   }));
 
-  // صورة أو PDF مصوّر: التقدير أوّلاً (countTokens مجّاني)، ثم «وافق» يشغّل القراءة في الخلفية
+  // تعديل النصّ يدوياً، وحذفه (ملاحظة التجربة 8). بعد الحذف: PDF أو صورة تعود إلى «استخرج النصّ»، وغيرهما بلا نصّ
+  const MAX_TEXT = 2_000_000;
+  app.put('/api/docs/:id/text', auth, express.json({ limit: '4mb' }), withDoc(async (doc, req, res) => {
+    const text = typeof req.body?.text === 'string' ? req.body.text.slice(0, MAX_TEXT) : null;
+    if (text === null) return res.status(400).json({ error: 'نصّ غير صالح' });
+    if (['working', 'ocr'].includes(doc.text?.status)) return res.status(409).json({ error: 'الاستخراج جارٍ', code: 'busy' });
+    await store.write(req.userKey, textName(req.params.id), { text });
+    const next = await setText(req.userKey, req.params.id, { status: 'done', method: doc.text?.method === 'ocr' ? 'ocr' : 'free', edited: true, chars: text.length });
+    res.json({ ...next, text });
+  }));
+
+  app.delete('/api/docs/:id/text', auth, withDoc(async (doc, req, res) => {
+    if (['working', 'ocr'].includes(doc.text?.status)) return res.status(409).json({ error: 'الاستخراج جارٍ', code: 'busy' });
+    await store.remove(req.userKey, textName(req.params.id));
+    const status = canOcr(doc.mime) ? 'ocr-ready' : 'none';
+    const next = await setText(req.userKey, req.params.id, { status, method: undefined, edited: undefined, chars: 0, usage: undefined, cost: undefined, failed: undefined, estimate: undefined, error: undefined });
+    res.json({ ...next, text: '' });
+  }));
+
+  // صورة أو PDF مصوّر: التقدير أوّلاً (countTokens مجّاني)، ثم «وافق» يشغّل القراءة في الخلفية.
+  // «أعد الاستخراج» يمرّ من هنا أيضاً: PDF أو صورة يُقرأ من جديد ولو كان له نصّ (ملاحظة التجربة 8)
   app.post('/api/docs/:id/text/estimate', auth, withDoc(async (doc, req, res) => {
     if (!booksKey) return res.status(503).json({ error: 'لا مفتاح Gemini للكتب', code: 'ocr-off' });
-    if (!['ocr-ready', 'confirm', 'error', 'done'].includes(doc.text?.status)) return res.status(409).json({ error: 'لا يلزم', code: 'no-ocr' });
-    if (doc.text.status === 'done' && doc.text.method === 'free') return res.status(409).json({ error: 'النصّ موجود', code: 'no-ocr' });
+    if (!canOcr(doc.mime) || !['ocr-ready', 'confirm', 'error', 'done'].includes(doc.text?.status)) return res.status(409).json({ error: 'لا يلزم', code: 'no-ocr' });
     try {
       const cfg = await settings.read();
       const buf = await readFile(req.userKey, req.params.id);
@@ -145,7 +169,7 @@ export function registerDocsRoutes(app, { requireAccount, store, dataDir, crypto
         const buf = await readFile(key, id);
         const r = await ocrText({ buf, mime: doc.mime, pages: doc.text.pages || 1, apiKey: booksKey, model: cfg.model, fetchImpl, onProgress: (done) => setText(key, id, { done }) });
         await store.write(key, textName(id), { text: r.text });
-        await setText(key, id, { status: 'done', method: 'ocr', chars: r.text.length, usage: r.usage, cost: costOf(r.usage, cfg), failed: r.failed });
+        await setText(key, id, { status: 'done', method: 'ocr', edited: undefined, chars: r.text.length, usage: r.usage, cost: costOf(r.usage, cfg), failed: r.failed, model: cfg.model });
       } catch (e) {
         console.error('docs ocr:', e.message);
         await setText(key, id, { status: 'error', error: e.status === 429 ? 'ocr-busy' : 'ocr' });

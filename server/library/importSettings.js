@@ -12,8 +12,15 @@ export function createImportSettings(dataDir) {
     async read() {
       try { return { ...DEFAULT_IMPORT, ...JSON.parse(await fs.readFile(file, 'utf8')) }; } catch { return { ...DEFAULT_IMPORT }; }
     },
+    // السعر لكل نموذج: تبديل النموذج يحفظ سعر السابق ويستعيد سعر الجديد إن كُتب من قبل
     async write(next) {
-      const merged = { ...(await this.read()), ...next };
+      const cur = await this.read();
+      const prices = { ...(cur.prices || {}), [cur.model]: { priceIn: cur.priceIn, priceOut: cur.priceOut } };
+      const merged = { ...cur, ...next, prices };
+      if (next.model && next.model !== cur.model && next.priceIn === undefined && next.priceOut === undefined) {
+        Object.assign(merged, prices[next.model] || { priceIn: null, priceOut: null });
+      }
+      merged.prices[merged.model] = { priceIn: merged.priceIn, priceOut: merged.priceOut };
       await fs.mkdir(path.dirname(file), { recursive: true });
       await fs.writeFile(file + '.tmp', JSON.stringify(merged));
       await fs.rename(file + '.tmp', file);

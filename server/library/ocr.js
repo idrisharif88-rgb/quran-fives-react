@@ -65,17 +65,17 @@ export async function ocrPart({ apiKey, model, part, splitOne, fetchImpl, signal
   const r = await transcribe({ apiKey, model, ...part, fetchImpl, signal });
   add(r.usage);
   const ok = r.text.trim() && (r.finish === 'STOP' || r.finish === 'MAX_TOKENS' || !r.finish);
-  if (ok || count === 1) {
-    const pages = ok ? splitPages(r.text, count) : [FAILED];
-    return { pages, usage, failed: pages.map((p, i) => (p === FAILED ? part.from + i : null)).filter(Boolean) };
-  }
-  // صفحة صفحة
-  const pages = [];
-  for (let n = part.from; n <= part.to; n++) {
-    const one = await splitOne(n);
-    const s = await transcribe({ apiKey, model, file: one, from: n, to: n, fetchImpl, signal });
-    add(s.usage);
-    pages.push(s.text.trim() ? splitPages(s.text, 1)[0] : FAILED);
+  // عدد الصفحات المطلوب معروف (part.from..part.to): ما نقص من الردّ أو قُطع يُعاد صفحةً صفحة مرّة واحدة،
+  // فلا يُقبل ردّ فيه صفحتان من خمس (ملاحظة التجربة 6، 2026-12-13)
+  const pages = ok ? splitPages(r.text, count) : Array(count).fill(FAILED);
+  if (count > 1) {
+    for (let i = 0; i < count; i++) {
+      if (pages[i] !== FAILED) continue;
+      const n = part.from + i;
+      const s = await transcribe({ apiKey, model, file: await splitOne(n), from: n, to: n, fetchImpl, signal });
+      add(s.usage);
+      if (s.text.trim()) pages[i] = splitPages(s.text, 1)[0];
+    }
   }
   return { pages, usage, failed: pages.map((p, i) => (p === FAILED ? part.from + i : null)).filter(Boolean) };
 }

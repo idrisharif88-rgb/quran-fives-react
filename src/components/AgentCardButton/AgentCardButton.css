@@ -1,10 +1,11 @@
-/* في شريط السهم تحت البطاقة (.verse-card-wrap، 20px)، في الركن الأيمن. مساحة اللمس أوسع من النجمة. */
+/* في شريط السهم تحت البطاقة (.verse-card-wrap، 20px)، في الركن الأيمن. النجمة 36px (ضِعف الأولى،
+   ملاحظة التجربة 9، 2026-12-13): تبدأ من أعلى الشريط وتتدلّى تحته، ومساحة اللمس بحجمها. */
 .agent-card-btn {
   position: absolute;
-  right: 4px;
-  bottom: 0;
-  width: 44px;
-  height: 20px;
+  right: 2px;
+  bottom: -18px;
+  width: 48px;
+  height: 38px;
   padding: 1px 0 0;
   border: none;
   background: transparent;

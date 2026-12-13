@@ -460,7 +460,9 @@ function App() {
   const closeKhatmaCongrats = useCallback(() => setIsKhatmaCongratsOpen(false), []);
   const [isKhatmaProgressOpen, setIsKhatmaProgressOpen] = useState(false); // تقدّم الختمة ومعدّل الختمات (من دائرة «ختماتي»)
   const closeKhatmaProgress = useCallback(() => setIsKhatmaProgressOpen(false), []);
-  const closeLibrary = useCallback(() => setIsLibraryOpen(false), []);
+  // المكتبة و«وثائقي» تُفتحان من «المزيد»: الإغلاق يعود إليها لا إلى الخماسيات (ملاحظتا التجربة 2 و3)
+  const closeLibrary = useCallback(() => { setIsLibraryOpen(false); setIsMoreMenuOpen(true); }, []);
+  const closeDocs = useCallback(() => { setIsDocsOpen(false); setIsMoreMenuOpen(true); }, []);
   // جلسات الجزء (المصدر: محلي، append-only، تُرفع مع المزامنة)
   const [sessions, setSessions] = useState(() => (
     Array.isArray(persistedAppState.sessions) ? persistedAppState.sessions : []
@@ -4339,7 +4341,7 @@ function App() {
       {isErrorLogOpen && isOwner && <ErrorLogScreen onClose={closeErrorLog} backRef={errorLogBackRef} />}
       {isSecurityLogOpen && isOwner && <SecurityLogScreen onClose={closeSecurityLog} backRef={securityLogBackRef} />}
       {isLibraryOpen && canLibrary && <Library onClose={closeLibrary} backRef={libraryBackRef} isOwner={isOwner} />}
-      {isDocsOpen && isOwner && <DocsScreen onClose={() => setIsDocsOpen(false)} backRef={docsBackRef} onAsk={canAgent ? (text) => { setAgentDraft(text); setIsAgentOpen(true); } : undefined} />}
+      {isDocsOpen && isOwner && <DocsScreen onClose={closeDocs} backRef={docsBackRef} onAsk={canAgent ? (text) => { setAgentDraft(text); setIsAgentOpen(true); } : undefined} />}
       {isAgentOpen && canAgent && <AgentScreen initialQuestion={agentDraft} onClose={() => { setIsAgentOpen(false); setAgentDraft(''); }} backRef={agentBackRef} isOwner={isOwner} onJump={(surah, ayah) => { setCurrentIndex(indexForSurahAyah(surah, ayah, stepSize)); setViewMode('khmasiyat'); setIsAgentOpen(false); }} />}
       {isVersesReadOpen && <VersesReadPage onClose={closeVersesRead} backRef={versesReadBackRef} />}
       {isVirtuesOpen && canVirtues && <VirtuesPage onClose={closeVirtues} backRef={virtuesBackRef} />}
