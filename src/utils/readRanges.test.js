@@ -16,8 +16,8 @@ describe('readRanges', () => {
     expect(normalizeRanges([1])).toEqual({});
   });
   it('keeps the newest when over the cap', () => {
-    let s = {};
-    for (let i = 0; i < 3005; i++) s = addRange(s, i, i, i + 1, `k${i}`);
+    let s = Object.fromEntries(Array.from({ length: 3000 }, (_, i) => [`k${i}`, { f: i, t: i, at: i + 1 }]));
+    for (let i = 3000; i < 3005; i++) s = addRange(s, i, i, i + 1, `k${i}`);
     expect(Object.keys(s)).toHaveLength(3000);
     expect(s.k0).toBeUndefined();
     expect(s.k3004).toBeDefined();
