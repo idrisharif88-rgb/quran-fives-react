@@ -29,9 +29,11 @@ export function addBook(db, raw, { source = DEFAULT_SOURCE, uri: givenUri } = {}
     }
     const died = parseInt(meta['011.AuthorDIED'] || meta['006.AuthorDIED'] || meta['019.AuthorDIED'], 10);
     const { lastInsertRowid: bookId } = db.prepare(
-      'INSERT INTO book(uri,title,author,death_ah,editor,source,source_url) VALUES(?,?,?,?,?,?,?)',
+      'INSERT INTO book(uri,title,author,death_ah,editor,source,source_url,private) VALUES(?,?,?,?,?,?,?,?)',
     ).run(uri, meta['020.BookTITLE'] || meta['010.BookTITLE'] || uri, meta['010.AuthorNAME'] || meta['001.AuthorNAME'] || null, Number.isNaN(died) ? null : died,
-      meta['040.EdEDITOR'] || meta['013.EdPUBLISHER'] || null, source, meta['031.LibREADONLINE'] || null);
+      meta['040.EdEDITOR'] || meta['013.EdPUBLISHER'] || null, source, meta['031.LibREADONLINE'] || null,
+      // كتاب خاصّ بالمالك (library/privacy.js)
+      /^(yes|true|1|نعم)$/i.test(String(meta['900.Private'] || '').trim()) ? 1 : 0);
     const chIds = new Map();
     const pgIds = new Map();
     const insCh = db.prepare('INSERT INTO chapter(book_id,parent_id,level,title,seq) VALUES(?,?,?,?,?)');

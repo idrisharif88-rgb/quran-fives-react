@@ -4,6 +4,7 @@ import { searchLibrary, groupedResults, listBooks, getPassage } from './library/
 import { SECTIONS } from './library/sources.js';
 import { createLru } from './library/cache.js';
 import { createLimiter } from './rateLimit.js';
+import { visibleBookIds, isPrivatePassage, privateBookIds } from './library/privacy.js';
 
 // مكتبة الكتب الشيعية (OpenITI): قاعدة SQLite للقراءة فقط على الخادم.
 // تُبنى بـ `node library/build.js` وتُرفع بجانب البيانات؛ إن غابت أجابت المسارات 503
@@ -45,11 +46,22 @@ export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFil
   const revalidate = (res) => res.set('Cache-Control', 'private, no-cache');
 
   // قائمة الكتب وأعدادها لا تتغيّر إلا بإعادة بناء القاعدة (ثم إعادة تشغيل الخادم): تُحسب مرة واحدة
-  let books = null;
+  // نسختان: المالك يرى الكتب الخاصّة (library/privacy.js)، والبقيّة لا
+  const books = {};
   app.get('/api/library/books', requireAccount, withDb((conn, req, res) => {
-    books ??= { books: listBooks(conn), sections: SECTIONS };
-    revalidate(res).json(books);
+    const who = req.isAdmin ? 'owner' : 'user';
+    if (!books[who]) {
+      const hidden = req.isAdmin ? new Set() : privateBookIds(conn).ids;
+      books[who] = { books: listBooks(conn).filter((b) => !hidden.has(Number(b.id))), sections: SECTIONS };
+    }
+    revalidate(res).json(books[who]);
   }));
+
+  // كتب البحث بعد إخفاء الخاصّة عن غير المالك؛ null = لا كتاب يُبحث فيه
+  const scoped = (conn, req, p) => {
+    const bookIds = visibleBookIds(conn, p.bookIds, req.isAdmin);
+    return bookIds ? { ...p, bookIds } : null;
+  };
 
   const lru = createLru();
   const cached = (kind, p, run) => {
@@ -86,18 +98,28 @@ export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFil
   };
 
   app.get('/api/library/search', requireAccount, throttle, withDb((conn, req, res) => {
-    const p = { ...params(req), limit: toInt(req.query.limit, 20, 1, 50), offset: toInt(req.query.offset, 0, 0, 10000), after: toInt(req.query.after, 0, 0, 1e9) };
+    const asked = { ...params(req), limit: toInt(req.query.limit, 20, 1, 50), offset: toInt(req.query.offset, 0, 0, 10000), after: toInt(req.query.after, 0, 0, 1e9) };
+    const p = scoped(conn, req, asked);
+    if (!p) return res.json({ results: [], limit: asked.limit, offset: asked.offset });
     res.json(cached('search', p, () => ({ results: searchLibrary(conn, p.q, p), limit: p.limit, offset: p.offset })));
   }));
 
   // النتائج مجمّعة حسب الكتاب، مع عدد النتائج في كل كتاب (للوحة الكتب)
   app.get('/api/library/grouped', requireAccount, throttle, withDb((conn, req, res) => {
-    const p = params(req);
-    res.json(cached('grouped', p, () => groupedResults(conn, p.q, p)));
+    const p = scoped(conn, req, params(req));
+    if (!p) return res.json({ groups: [], counts: {} });
+    const hidden = req.isAdmin ? null : privateBookIds(conn).ids;
+    // counts تُحسب لكل الكتب: يُحذف منها الخاصّ كي لا يظهر رقمه لغير المالك
+    res.json(cached(hidden?.size ? 'grouped-user' : 'grouped', p, () => {
+      const r = groupedResults(conn, p.q, p);
+      if (!hidden?.size) return r;
+      return { ...r, counts: Object.fromEntries(Object.entries(r.counts).filter(([id]) => !hidden.has(Number(id)))) };
+    }));
   }));
 
   app.get('/api/library/passage/:id', requireAccount, withDb((conn, req, res) => {
-    const passage = getPassage(conn, toInt(req.params.id, 0, 0, 1e9));
+    const id = toInt(req.params.id, 0, 0, 1e9);
+    const passage = !req.isAdmin && isPrivatePassage(conn, id) ? null : getPassage(conn, id);
     if (!passage) return res.status(404).json({ error: 'غير موجود' });
     revalidate(res).json(passage);
   }));

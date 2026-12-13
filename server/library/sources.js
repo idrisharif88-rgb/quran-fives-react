@@ -151,6 +151,13 @@ const SOURCES = {
     publisher: 'نسخة المؤلف',
     ablibrary: [],
   },
+  // خاصّ بالمالك (#META# 900.Private :: yes — library/privacy.js)
+  'Local.TarikhBaytSharifSalih': {
+    section: 'mine', order: 2, by: 'أسرة الشريف صالح إدريس',
+    title: 'تأريخ بيت الشريف صالح إدريس',
+    publisher: 'نسخة الأسرة',
+    ablibrary: [],
+  },
 };
 
 // أقسام المكتبة بترتيب العرض

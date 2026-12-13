@@ -1,5 +1,6 @@
 import { searchQuran, getVerses } from './quranIndex.js';
 import { searchLibrary, getPassage } from '../library/search.js';
+import { visibleBookIds, isPrivatePassage } from '../library/privacy.js';
 import { listMyData, getMyData } from './myData.js';
 
 // أدوات المساعد: ما يستطيع Gemini طلبه من الخادم. كل نتيجة صغيرة عمداً (كلفة الرموز).
@@ -103,11 +104,14 @@ export async function runTool(name, args = {}, ctx) {
     const db = await ctx.openLibrary();
     if (!db) return { error: 'المكتبة غير متوفرة الآن' };
     if (name === 'search_library') {
-      const results = searchLibrary(db, str(args.query, 200), { limit: int(args.limit, 6, 1, 10), exact: args.exact === true });
+      // الكتب الخاصّة للمالك وحده (ctx.mine = المالك)
+      const bookIds = visibleBookIds(db, [], Boolean(ctx.mine));
+      const results = bookIds ? searchLibrary(db, str(args.query, 200), { bookIds, limit: int(args.limit, 6, 1, 10), exact: args.exact === true }) : [];
       results.forEach((p) => ctx.seen.passages.set(p.id, p));
       return { results: results.map(({ id, book, chapter, snippet }) => ({ id, book, chapter, snippet })) };
     }
-    const p = getPassage(db, int(args.id, 0, 0, 1e9));
+    const pid = int(args.id, 0, 0, 1e9);
+    const p = !ctx.mine && isPrivatePassage(db, pid) ? null : getPassage(db, pid);
     if (!p) return { error: 'لا مقطع بهذا الرقم' };
     const passage = { id: p.id, book: p.book, chapter: p.chapterPath.at(-1) || null, snippet: p.text.slice(0, 300) };
     ctx.seen.passages.set(p.id, passage);
