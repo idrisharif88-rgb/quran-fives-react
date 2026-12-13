@@ -89,6 +89,7 @@ import CelebrationDialog from './components/CelebrationDialog';
 import KhatmaProgressDialog from './components/KhatmaProgressDialog';
 import useKhatmaPages from './hooks/useKhatmaPages';
 import { completesKhatma, lastKhatmaTime } from './utils/khatmaPages';
+import { clearReadRanges } from './utils/readRanges';
 import { khatmaDoneMessage, KHATMA_DONE_TITLE, KHATMA_DONE_BUTTON } from './utils/khatmaMessage';
 import usePageNavSettings from './hooks/usePageNavSettings';
 import useLongPressNav from './hooks/useLongPressNav';
@@ -113,6 +114,7 @@ import AccountDelete from './components/AccountDelete/AccountDelete';
 import AccountPending from './components/AccountPending';
 import AdminUsersPage from './components/AdminUsers/AdminUsersPage';
 import CounterVerseSession from './components/CounterSession/CounterVerseSession';
+import CounterRangePicker from './components/CounterRange/CounterRangePicker';
 import VersesReadPage from './components/VersesRead/VersesReadPage';
 import VirtuesPage from './components/Virtues/VirtuesPage';
 import AmuletsPage from './components/Virtues/AmuletsPage';
@@ -484,6 +486,7 @@ function App() {
   const hifzBackRef = useRef(null);      // يضعه HifzScreen حين يكون فوقه شيء مفتوح
   const cornerNavBackRef = useRef(null); // يضعه CornerNav حين تكون قائمة السور أو الخطوة مفتوحة
   const counterSessionBackRef = useRef(null); // CounterVerseSession: آية البدء والتوقّف
+  const counterSwitchRef = useRef(null); // CounterVerseSession: «أين توقّفت؟» قبل تبديل القسم
   const counterMarksBackRef = useRef(null); // يضعه CounterFivesMarks حين تكون قائمة «…» مفتوحة
   const reviewRecordingsBackRef = useRef(null); // يضعه ReviewRecorder حين تكون «تسجيلات المراجعة» مفتوحة
   const returnToCounterRef = useRef(false); // خماسية فُتحت من أيقونات العدّاد: الرجوع يعيد إليه
@@ -2837,7 +2840,7 @@ function App() {
         <KhatmaProgressDialog
           khatmas={khatmaList}
           pages={khatmaPages.pages}
-          onReset={khatmaPages.reset}
+          onReset={() => { khatmaPages.reset(); clearReadRanges(); }}
           today={dayKey()}
           onClose={closeKhatmaProgress}
           backRef={celebrationBackRef}
@@ -3426,6 +3429,8 @@ function App() {
               <CounterVerseSession
                 page={activeNightCounter?.value ?? 0}
                 backRef={counterSessionBackRef}
+                switchRef={counterSwitchRef}
+                readSinceAt={lastKhatmaTime(khatmaList)}
                 onLeave={() => { stopwatch.leaveScreen(); setViewMode('khmasiyat'); }}
               />
               <CounterPageHead page={activeNightCounter?.value ?? 0} onOpen={openVerseFromCounter} />
@@ -3446,7 +3451,13 @@ function App() {
                 </button>
                 <CounterSectionName counters={nightCounters} activeId={activeNightCounterId} />
                 </CounterFivesMarks>
-                <CounterSectionArrows counters={nightCounters} activeId={activeNightCounterId} onSelect={setActiveNightCounterId} />
+                <CounterSectionArrows
+                  counters={nightCounters}
+                  activeId={activeNightCounterId}
+                  onSelect={(id) => (counterSwitchRef.current
+                    ? counterSwitchRef.current(() => setActiveNightCounterId(id), nightCounters.find((c) => c.id === id)?.name)
+                    : setActiveNightCounterId(id))}
+                />
               </div>
 
               {Number.isInteger(activeNightCounter?.limit) && (
@@ -3966,6 +3977,7 @@ function App() {
               <div className="night-counter-editor-label" style={{ marginBottom: '10px' }}>
                 تعديل: <strong style={{ color: 'var(--app-text)' }}>{activeNightCounter?.name || 'عداد'}</strong>
               </div>
+              <CounterRangePicker onFill={(r) => { setNightCounterValueInput(String(r.start)); setNightCounterLimitInput(String(r.end)); setNightCounterNameInput(r.name); }} />
               
               <div className="settings-row" style={{ marginBottom: '10px' }}>
                 <div style={{ width: '100%' }}>

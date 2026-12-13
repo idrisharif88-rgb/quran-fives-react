@@ -9,9 +9,11 @@ import './CounterSession.css';
  * آية البدء والتوقّف في العدّاد (اختيار المالك 2026-12-06): يسأل عند كل فتح «من أي آية تبدأ؟»،
  * والرجوع لمغادرة العدّاد يسأل «أين توقّفت؟» ثم يعرض «قرأتَ اليوم N آية» ويحفظه.
  * backRef: رجوع الهاتف وزرّ «العودة للقراءة» يمرّان من هنا أوّلاً. onLeave يغادر العدّاد فعلاً.
+ * switchRef: أسهم الأقسام تمرّ منه (go, اسم القسم) فيُسأل «أين توقّفت؟» قبل التبديل.
+ * readSinceAt: وقت آخر ختمة؛ الآيات المقروءة بعده باهتة معطَّلة في سؤال البدء.
  */
-export default function CounterVerseSession({ page, backRef, onLeave }) {
-  const s = useCounterVerseSession(page);
+export default function CounterVerseSession({ page, backRef, switchRef, readSinceAt, onLeave }) {
+  const s = useCounterVerseSession(page, readSinceAt);
   const valid = s.verses.length > 0;
   const leave = () => { s.forget(); onLeave(); };
 
@@ -19,7 +21,7 @@ export default function CounterVerseSession({ page, backRef, onLeave }) {
     askStart: s.skipStart,
     pickStart: s.closePick,
     reading: s.askStop,
-    askStop: leave,
+    askStop: s.switching ? s.cancelSwitch : leave,
     pickStop: s.closePick,
     done: leave,
     off: leave,
@@ -31,12 +33,23 @@ export default function CounterVerseSession({ page, backRef, onLeave }) {
     return () => { if (backRef.current === back) backRef.current = null; };
   });
 
+  useEffect(() => {
+    if (!switchRef) return undefined;
+    const fn = valid ? s.requestSwitch : null;
+    switchRef.current = fn;
+    return () => { if (switchRef.current === fn) switchRef.current = null; };
+  });
+
   if (!valid) return null;
   const asking = s.step === 'askStart' || s.step === 'askStop';
   const picking = s.step === 'pickStart' || s.step === 'pickStop';
   const isStart = s.step === 'askStart' || s.step === 'pickStart';
   const title = isStart ? 'من أي آية تبدأ؟' : 'أين توقّفت؟';
   const onPick = isStart ? s.chooseStart : s.chooseStop;
+  const sub = !isStart && s.switching && s.target ? `قبل الانتقال إلى «${s.target}»` : '';
+  const notice = isStart && s.saved ? `حُفظت ${s.saved} آية من القسم السابق` : '';
+  const skip = isStart ? s.skipStart : (s.switching ? s.skipSwitchStop : leave);
+  const skipText = isStart ? 'تخطَّ — لا تعدّ هذه المرّة' : (s.switching ? 'تخطَّ — انتقل بلا عدّ' : 'تخطَّ — اخرج بلا عدّ');
 
   if (asking) {
     return (
@@ -46,8 +59,10 @@ export default function CounterVerseSession({ page, backRef, onLeave }) {
         verses={s.choices}
         onPick={onPick}
         onOpenPage={s.openPick}
-        onSkip={isStart ? s.skipStart : leave}
-        skipText={isStart ? 'تخطَّ — لا تعدّ هذه المرّة' : 'تخطَّ — اخرج بلا عدّ'}
+        onSkip={skip}
+        skipText={skipText}
+        sub={sub}
+        notice={notice}
       />
     );
   }
