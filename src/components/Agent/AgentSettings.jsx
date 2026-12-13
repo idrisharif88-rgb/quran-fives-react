@@ -22,8 +22,8 @@ export default function AgentSettings() {
     setSaving(true);
     setError('');
     try {
-      const { settings, sections } = await saveAgentSettings(patch);
-      setData((d) => ({ ...d, settings, sections }));
+      const { settings, sections, content } = await saveAgentSettings(patch);
+      setData((d) => ({ ...d, settings, sections, ...(content ? { content } : {}) }));
     } catch (e) { setError(AGENT_ERROR_TEXT[e.kind] || AGENT_ERROR_TEXT.error); }
     setSaving(false);
   };
@@ -72,6 +72,19 @@ export default function AgentSettings() {
         </div>
         <p className="agent-muted">أنت بلا حدّ.</p>
       </section>
+
+      {data.content && (
+        <section className="agent-panel">
+          <h3>ما يراه المساعد من محتوى التطبيق</h3>
+          <p className="agent-muted">المطفأ لا يُعطى للمساعد أصلاً. والمفتوح لا يتخطّى إذن كل مستخدم.</p>
+          {data.content.map((x) => (
+            <label key={x.id} className="agent-switch">
+              <span>{x.label}</span>
+              <input type="checkbox" role="switch" checked={x.on} disabled={saving} onChange={() => save({ contentSections: { [x.id]: !x.on } })} />
+            </label>
+          ))}
+        </section>
+      )}
 
       <section className="agent-panel">
         <h3>ما يراه المساعد من بياناتي</h3>

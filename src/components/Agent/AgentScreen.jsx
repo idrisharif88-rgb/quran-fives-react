@@ -13,7 +13,7 @@ import './Agent.css';
 // الضغط على آية يفتحها في الخماسيات (onJump). المحادثات محفوظة على الجهاز (useAgentChat).
 const SUGGESTIONS = ['كم مرة وردت كلمة «الصبر» في القرآن؟', 'آيات فيها «الرحمة» في سورة الأعراف', 'اعرض الآيات 1 إلى 5 من سورة الملك'];
 
-export default function AgentScreen({ onClose, backRef, onJump, isOwner }) {
+export default function AgentScreen({ onClose, backRef, onJump, isOwner, initialQuestion = '' }) {
   const chat = useAgentChat();
   const speech = useSpeechInput();
   const [view, setView] = useState('chat');   // chat | listening | settings | chats
@@ -70,7 +70,7 @@ export default function AgentScreen({ onClose, backRef, onJump, isOwner }) {
               {chat.busy && <p className="agent-thinking" aria-live="polite">يبحث…</p>}
               <div ref={endRef} />
             </div>
-            <AgentComposer busy={chat.busy} onSend={chat.send} onListen={listen} onStop={chat.stop} />
+            <AgentComposer busy={chat.busy} onSend={chat.send} onListen={listen} onStop={chat.stop} initial={initialQuestion} />
           </>
         )}
       </div>
