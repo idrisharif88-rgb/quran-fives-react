@@ -105,6 +105,7 @@ export function createAccounts(store, { maxUsers }) {
       qummi: account?.permissions?.qummi === true,
       virtues: account?.permissions?.virtues === true,
       agent: account?.permissions?.agent === true,
+      libraryVoice: account?.permissions?.libraryVoice === true,
     };
   }
 
@@ -126,6 +127,7 @@ export function createAccounts(store, { maxUsers }) {
         qummi: a.permissions?.qummi === true,
         virtues: a.permissions?.virtues === true,
         agent: a.permissions?.agent === true,
+        libraryVoice: a.permissions?.libraryVoice === true,
       }))
       .sort((a, b) => b.createdAt - a.createdAt);
   }

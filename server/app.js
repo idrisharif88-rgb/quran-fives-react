@@ -16,6 +16,7 @@ import { registerFileRoutes } from './fileRoutes.js';
 import { registerAccountDeleteRoutes } from './accountDeleteRoutes.js';
 import { registerLibraryRoutes } from './libraryRoutes.js';
 import { registerLibraryImportRoutes } from './libraryImportRoutes.js';
+import { registerLibraryVoiceRoutes } from './libraryVoiceRoutes.js';
 import { registerDocsRoutes } from './docsRoutes.js';
 import { registerTafsirRoutes } from './tafsirRoutes.js';
 import { registerAgentRoutes } from './agentRoutes.js';
@@ -148,6 +149,7 @@ export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpO
       qummi: req.isAdmin || permissions.qummi,
       virtues: req.isAdmin || permissions.virtues,
       agent: req.isAdmin || permissions.agent,
+      libraryVoice: req.isAdmin || permissions.libraryVoice,
     });
   });
 
@@ -236,6 +238,8 @@ export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpO
     res.status(403).json({ error: 'المكتبة غير مفعّلة لهذا الحساب', code: 'library-off' });
   }
   const library = registerLibraryRoutes(app, { requireAccount: [...requireAccount, checkLibrary], dataDir, libraryFile, searchLimit: cfg.librarySearch });
+  // «استمع» في المكتبة: صوت Gemini بمفتاح الكتب (libraryVoiceRoutes.js)
+  registerLibraryVoiceRoutes(app, { requireAccount: [...requireAccount, checkLibrary], accounts, dataDir, library, booksKey, fetchImpl: agentFetch });
   // «أضف كتاباً» من الهاتف — المالك وحده (libraryImportRoutes.js)
   registerLibraryImportRoutes(app, { requireAccount, dataDir, library, booksKey, maxFileBytes, fetchImpl: agentFetch });
   // «وثائقي» — المالك وحده (docsRoutes.js)

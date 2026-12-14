@@ -78,3 +78,24 @@ export function billedTokens(u = {}) {
     output: (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0),
   };
 }
+
+// صوت من نصّ (نماذج TTS): الردّ PCM خام 16 بت أحادي، ومعدّله في mimeType (rate=24000)
+export async function generateSpeech({ apiKey, model, text, voice, fetchImpl, signal }) {
+  const body = await call(`${BASE}/models/${encodeURIComponent(model)}:generateContent`, apiKey, {
+    method: 'POST',
+    body: JSON.stringify({
+      contents: [{ role: 'user', parts: [{ text }] }],
+      generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } },
+    }),
+  }, fetchImpl, signal, 3 * 60_000);
+  const part = body.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+  if (!part) throw Object.assign(new Error('gemini: no audio'), { status: 502 });
+  const rate = Number(/rate=(\d+)/.exec(part.inlineData.mimeType || '')?.[1]) || 24000;
+  return { pcm: Buffer.from(part.inlineData.data, 'base64'), rate, usage: body.usageMetadata || {} };
+}
+
+// نماذج الصوت المتاحة للمفتاح (أسماؤها تحوي tts)
+export async function listSpeechModels({ apiKey, fetchImpl }) {
+  const body = await call(`${BASE}/models?pageSize=200`, apiKey, {}, fetchImpl);
+  return (body.models || []).map((m) => m.name.replace(/^models\//, '')).filter((n) => /tts/i.test(n));
+}

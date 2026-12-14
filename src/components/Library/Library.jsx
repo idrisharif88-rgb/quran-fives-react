@@ -16,7 +16,7 @@ import './LibraryBrowse.css';
 // «المكتبة»: بحث في كتب OpenITI على السيرفر. يحتاج إنترنت وحساباً موافَقاً عليه.
 // قبل البحث: الكتب بأقسامها. بعده: النتائج مجمّعة حسب الكتاب، ولوحة لاختيار الكتب.
 // isOwner: «أضف كتاباً» وتعديل الكتب المضافة وحذفها (المالك وحده؛ الخادم يرفض غيره)
-export default function Library({ onClose, backRef, isOwner = false }) {
+export default function Library({ onClose, backRef, isOwner = false, canVoice = false }) {
   const s = useLibrarySearch();
   const [openId, setOpenId] = useState(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -56,7 +56,7 @@ export default function Library({ onClose, backRef, isOwner = false }) {
   if (openId) {
     return (
       <div className="library-overlay" dir="rtl">
-        <LibraryReader key={openId} id={openId} query={s.query} onBack={() => setOpenId(null)} />
+        <LibraryReader key={openId} id={openId} query={s.query} onBack={() => setOpenId(null)} canVoice={canVoice} />
       </div>
     );
   }
