@@ -76,7 +76,7 @@ let BOOKS_KEY = '';
 try { BOOKS_KEY = fs.readFileSync(process.env.GEMINI_BOOKS_KEY_FILE || '/etc/quran-sync/gemini-books.key', 'utf8').trim(); } catch { /* لا مفتاح */ }
 if (!BOOKS_KEY) console.warn('تنبيه: لا مفتاح Gemini للكتب — PDF المصوّر لا يُحوَّل.');
 
-const { app, store, accounts } = createApp({ dataDir: DATA_DIR, maxUsers: MAX_USERS, sendMail, adminUser: owner, maxFileBytes: MAX_FILE_MB * 1024 * 1024, maxUserBytes: MAX_USER_MB * 1024 * 1024, libraryFile: process.env.LIBRARY_DB || undefined, dataKey: DATA_KEY, geminiKey: GEMINI_KEY, booksKey: BOOKS_KEY });
+const { app, store, accounts } = createApp({ dataDir: DATA_DIR, maxUsers: MAX_USERS, sendMail, adminUser: owner, maxFileBytes: MAX_FILE_MB * 1024 * 1024, maxUserBytes: MAX_USER_MB * 1024 * 1024, libraryFile: process.env.LIBRARY_DB || undefined, dataKey: DATA_KEY, geminiKey: GEMINI_KEY, booksKey: BOOKS_KEY, reviewUsers: (process.env.REVIEW_EMAILS || '').split(',').map((s) => s.trim()).filter(Boolean) });
 
 const migrated = await migrateLegacyOwner({
   store,
