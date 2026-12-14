@@ -291,7 +291,6 @@ function App() {
     return migrated;
   });
   const [activeTooltip, setActiveTooltip] = useState(null);
-  const [blinkIndex, setBlinkIndex] = useState(0);
   const [jumpInput, setJumpInput] = useState(() => (
     typeof persistedAppState.jumpInput === 'string' ? persistedAppState.jumpInput : ''
   ));
@@ -509,7 +508,6 @@ function App() {
   const [reviewAnchor, setReviewAnchor] = useState(null);
   // مؤشّر تحميل أثناء توليد صورة الختمة (PNG) قبل المشاركة
   const [isPreparingShare, setIsPreparingShare] = useState(false);
-  const [showExitToast, setShowExitToast] = useState(false);
   const [isQRSyncOpen, setIsQRSyncOpen] = useState(false);
   const [isFalOpen, setIsFalOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -579,7 +577,6 @@ function App() {
   const backHandlerRef = useRef();
   const prevSurahRef = useRef(null);
   const skipSurahToastRef = useRef(true);
-  const lastBackPressTimeRef = useRef(0);
   const cloudSyncReadyRef = useRef(false);
   const cloudPushSeqRef = useRef(0);
   const cloudPushBusyRef = useRef(false);   // رفعة جارية — لا نطلق ثانية بالتوازي
@@ -1301,8 +1298,6 @@ function App() {
     };
   }, []);
 
-  // Data: Cycle through 11, 29, 52 for the verse count button
-  const blinkValues = ['11', '29', '52'];
   const ayahTestOptions = [
     { id: 'khmasiyat', label: 'اختبار خماسيات' },
     { id: 'random-ayat', label: 'اختبار آيات عشوائي' },
@@ -1364,7 +1359,7 @@ function App() {
       } catch {
         // ignore
       }
-    } catch (e) {
+    } catch {
       setPageStartsError('تعذر تحميل بدايات الصفحات حالياً. حاول مرة أخرى.');
     } finally {
       setIsPageStartsLoading(false);
@@ -1381,7 +1376,7 @@ function App() {
       } else {
         setPageEndsError('تعذر تحميل نهايات الصفحات.');
       }
-    } catch (e) {
+    } catch {
       setPageEndsError('تعذر تحميل نهايات الصفحات حالياً.');
     } finally {
       setIsPageEndsLoading(false);
@@ -1426,13 +1421,6 @@ function App() {
       loadPageEndsData();
     }
   }, [viewMode]);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setBlinkIndex(prev => (prev + 1) % blinkValues.length);
-    }, 800); // Changes the number every 800 milliseconds
-    return () => clearInterval(interval);
-  }, []);
 
 
   // إيقاف الصوت تلقائياً عند الانتقال لخماسية أخرى أو تغيير وضع العرض
@@ -2526,7 +2514,7 @@ function App() {
         document.fonts.load('bold 54px Tajawal'),
         document.fonts.load('28px Amiri'),
       ]);
-    } catch (_) { /* continue with system fonts if needed */ }
+    } catch { /* continue with system fonts if needed */ }
 
     const khatmaIndex = khatmaList.findIndex(item => item.id === k.id);
     const num = khatmaIndex >= 0 ? khatmaIndex + 1 : 1;
@@ -4689,12 +4677,6 @@ function App() {
               ))
             )}
           </div>
-        </div>
-      )}
-
-      {showExitToast && (
-        <div className="exit-toast">
-          هل تريد الخروج من التطبيق؟ اضغط مرة أخرى للتأكيد
         </div>
       )}
 
