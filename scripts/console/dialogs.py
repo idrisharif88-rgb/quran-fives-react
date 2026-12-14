@@ -51,19 +51,26 @@ def ask_version(parent, root, on_ok):
     dialog.present(parent)
 
 
-def ask_merge(parent, root, on_ok, on_empty):
-    """Lists open pull requests (read with gh, without blocking the window) and merges the chosen one."""
-    proc = Gio.Subprocess.new(["gh", "pr", "list", "--json", "number,title,headRefName", "--limit", "30"],
-                              Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE)
+def ask_merge(parent, root, on_ok, on_message):
+    """Lists open pull requests (read with gh, without blocking the window) and merges the chosen one.
+    gh runs inside the project: started from the desktop icon the console's folder is $HOME,
+    where gh finds no repository (that read as "no open pull requests")."""
+    launcher = Gio.SubprocessLauncher.new(Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE)
+    launcher.set_cwd(str(root))
+    proc = launcher.spawnv(["gh", "pr", "list", "--json", "number,title,headRefName", "--limit", "30"])
 
     def got(p, result):
         try:
-            _ok, out, _err = p.communicate_utf8_finish(result)
+            _ok, out, err = p.communicate_utf8_finish(result)
+            if p.get_exit_status() != 0:
+                on_message("GitHub: " + ((err or "").strip().splitlines() or ["could not list pull requests"])[-1])
+                return
             prs = json.loads(out or "[]")
-        except Exception:  # noqa: BLE001 — gh missing or offline: same as no list
-            prs = []
+        except Exception as e:  # noqa: BLE001
+            on_message(f"Could not list pull requests: {e}")
+            return
         if not prs:
-            on_empty()
+            on_message("No open pull requests")
             return
         dialog = _dialog("Merge pull request", "Choose one. Local main is updated after the merge.", "Merge")
         group, first, chosen = Adw.PreferencesGroup(), None, {"n": prs[0]["number"]}

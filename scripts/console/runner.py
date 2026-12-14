@@ -22,6 +22,7 @@ class Runner:
         """on_line(str) per output line; on_exit(exit_code, cancelled) once at the end."""
         launcher = Gio.SubprocessLauncher.new(Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE)
         launcher.setenv("TERM", "dumb", True)
+        launcher.set_cwd(os.path.dirname(os.path.dirname(self.script)))
         self.cancelled = False
         # setsid: own process group, so Cancel also stops scp, npm and gradle started by the script
         self.proc = launcher.spawnv(["setsid", self.script, *args])

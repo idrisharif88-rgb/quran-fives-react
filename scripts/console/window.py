@@ -66,7 +66,7 @@ class ConsoleWindow(Adw.ApplicationWindow):
             return
         if cmd.ask == "merge":
             ask_merge(self, self.root, lambda args: self.start(cmd, args),
-                      lambda: self.toasts.add_toast(Adw.Toast(title="No open pull requests", timeout=3)))
+                      lambda text: self.toasts.add_toast(Adw.Toast(title=text, timeout=5)))
             return
         if not cmd.production:
             self.start(cmd)
