@@ -4,6 +4,7 @@ import path from 'node:path';
 import { freeText, estimateText, ocrText, costOf, IMAGE_TYPES, DOCX } from './docs/docsText.js';
 import { createImportSettings } from './library/importSettings.js';
 import { createDocThumbs } from './docs/docThumbs.js';
+import { ocrErrorCode } from './library/ocrError.js';
 
 // «وثائقي» (2026-12-13؛ لغير المالك بإذن docs منذ 2026-12-14، وقراءة Gemini بإذن docsOcr): أرشيف خاصّ لكلّ حساب — PDF وصور وWord بعنوان ومجلّد وملاحظة.
 // الملفات مشفّرة على القرص (sealBuffer، بمفتاح DATA_KEY) في users/<key>/files/docs/<id>.bin، والفهرس
@@ -175,7 +176,8 @@ export function registerDocsRoutes(app, { requireAccount, accounts, store, dataD
       res.json({ ...doc.text, status: 'confirm', estimate });
     } catch (e) {
       console.error('docs estimate:', e.message);
-      res.status(502).json({ error: 'تعذّر التقدير', code: e.status === 429 ? 'ocr-busy' : 'ocr' });
+      // ليس 502: Cloudflare يستبدل صفحة 502 بصفحته بلا CORS، فيظنّ التطبيق أن لا إنترنت
+      res.status(e.status === 429 ? 429 : 500).json({ error: 'تعذّر التقدير', code: ocrErrorCode(e) });
     }
   }));
 
@@ -195,7 +197,7 @@ export function registerDocsRoutes(app, { requireAccount, accounts, store, dataD
         await setText(key, id, { status: 'done', method: 'ocr', edited: undefined, chars: r.text.length, usage: r.usage, cost: costOf(r.usage, cfg), failed: r.failed, model: cfg.model });
       } catch (e) {
         console.error('docs ocr:', e.message);
-        await setText(key, id, { status: 'error', error: e.status === 429 ? 'ocr-busy' : 'ocr' });
+        await setText(key, id, { status: 'error', error: ocrErrorCode(e) });
       }
     })();
   }));

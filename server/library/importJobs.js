@@ -5,6 +5,7 @@ import { parseOpenITI } from './parse.js';
 import { pdfAvailable, pdfPageCount, pdfTextPages, textQuality, splitPdf } from './pdfTools.js';
 import { estimateOcr, ocrPart, costOf } from './ocr.js';
 import { addBook } from './build.js';
+import { ocrErrorCode } from './ocrError.js';
 
 // كتاب من الهاتف (المالك): رفع ← تحليل ← (PDF مصوّر: تقدير التكلفة ← موافقة ← Gemini) ← مراجعة أول صفحة
 // ← إضافة. كل مهمّة في data/library/imports/<id>/ (job.json، الملف، ocr.json يحفظ ما قرأه Gemini كي لا يُدفع مرّتين).
@@ -113,7 +114,7 @@ export function createImportJobs({ dataDir, writer, settings, booksKey, fetchImp
       if (ctrl.signal.aborted) return;
       console.error('library ocr:', job.id, e.message);
       // ما قُرئ محفوظ: «وافق» مرّة أخرى يكمل من حيث توقّف
-      await set(job, { step: 'error', error: e.status === 429 ? 'ocr-busy' : 'ocr' });
+      await set(job, { step: 'error', error: ocrErrorCode(e) });
     } finally {
       running.delete(job.id);
     }
@@ -157,7 +158,7 @@ export function createImportJobs({ dataDir, writer, settings, booksKey, fetchImp
     // PDF بنصّ لكنّ نصّه غير سليم: يُقرأ بـ Gemini بدلاً منه
     useOcr(job) {
       if (job.step !== 'review' || job.kind !== 'pdf' || !booksKey) return false;
-      bg(prepareOcr(job).catch((e) => fail(job, e.status === 429 ? 'ocr-busy' : 'ocr')));
+      bg(prepareOcr(job).catch((e) => fail(job, ocrErrorCode(e))));
       return true;
     },
     accept(job) {

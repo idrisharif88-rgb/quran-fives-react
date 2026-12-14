@@ -16,7 +16,9 @@ async function call(path, { method = 'GET', body } = {}) {
   try {
     res = await fetch(url(path), { method, headers: { ...authHeaders(readAccount()), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
   } catch {
-    throw Object.assign(new Error('offline'), { code: 'offline' });
+    // بلا ردّ: «لا إنترنت» فقط إن كان الهاتف بلا اتصال، وإلا فشيء قبل الخادم قطعه
+    const code = navigator.onLine === false ? 'offline' : 'unreachable';
+    throw Object.assign(new Error(code), { code });
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error('http ' + res.status), { status: res.status, code: data.code || 'error' });
@@ -88,6 +90,8 @@ export const DOC_ERRORS = {
   'ocr-off': 'مفتاح Gemini للكتب غير موجود على الخادم',
   ocr: 'تعذّرت القراءة — جرّب مرة أخرى',
   'ocr-busy': 'Gemini مشغول — جرّب بعد قليل',
+  'model-gone': 'نموذج القراءة أوقفته Google — اختر نموذجاً آخر من القائمة',
+  unreachable: 'تعذّر الوصول إلى الخادم — جرّب بعد قليل',
   'ocr-locked': 'القراءة بـ Gemini غير مفعّلة لحسابك',
   'docs-off': 'وثائقي غير مفعّل لحسابك',
   full: 'امتلأت مساحة حسابك',
