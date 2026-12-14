@@ -8,7 +8,7 @@ import { rewriteMeta } from './library/convert.js';
 import { createLibraryWriter } from './library/writer.js';
 import { createImportJobs, KINDS } from './library/importJobs.js';
 import { createImportSettings, MODEL_ID } from './library/importSettings.js';
-import { listModels } from './agent/gemini.js';
+import { workingModels } from './agent/workingModels.js';
 
 // «أضف كتاباً» من الهاتف (المالك وحده، 2026-12-13): Word أو نصّ أو PDF. الـ PDF المصوّر يُقرأ بـ Gemini بمفتاح
 // الكتب (GEMINI_BOOKS_KEY_FILE، مشروع منفصل في AI Studio) بعد تقدير التكلفة وموافقة المالك.
@@ -36,7 +36,7 @@ const view = (job) => job && {
 export function registerLibraryImportRoutes(app, { requireAccount, dataDir, library, booksKey, maxFileBytes, fetchImpl }) {
   const requireAdmin = (req, res, next) => (req.isAdmin ? next() : res.status(403).json({ error: 'للمشرف فقط' }));
   const auth = [...requireAccount, requireAdmin];
-  const settings = createImportSettings(dataDir);
+  const settings = createImportSettings(dataDir, { apiKey: booksKey, fetchImpl });
   const writer = createLibraryWriter({ file: library.file, onSwap: library.reload });
   const jobs = createImportJobs({ dataDir, writer, settings, booksKey, fetchImpl });
   const localDir = path.join(dataDir, 'library', 'local');
@@ -70,7 +70,7 @@ export function registerLibraryImportRoutes(app, { requireAccount, dataDir, libr
   // نماذج Gemini المتاحة بمفتاح الكتب (للقائمة في «السعر والنموذج»؛ قراءة النصّ لا تتبع نموذج المساعد)
   app.get('/api/library/import-settings', auth, async (req, res) => {
     let models = [];
-    if (booksKey) { try { models = await listModels({ apiKey: booksKey, fetchImpl }); } catch (e) { console.error('import models:', e.message); } }
+    if (booksKey) { try { models = await workingModels({ apiKey: booksKey, fetchImpl }); } catch (e) { console.error('import models:', e.message); } }
     res.json({ settings: await settings.read(), keySet: Boolean(booksKey), models });
   });
   app.put('/api/library/import-settings', auth, async (req, res) => {

@@ -35,7 +35,7 @@ export function registerDocsRoutes(app, { requireAccount, accounts, store, dataD
   }
   const auth = [...requireAccount, checkDocs];
   const ocrAllowed = (req, res, next) => (req.canOcr ? next() : res.status(403).json({ error: 'القراءة بـ Gemini غير مفعّلة لهذا الحساب', code: 'ocr-locked' }));
-  const settings = createImportSettings(dataDir);
+  const settings = createImportSettings(dataDir, { apiKey: booksKey, fetchImpl });
   const fileOf = (key, id) => path.join(dataDir, 'users', key, 'files', 'docs', `${id}.bin`);
   const textName = (id) => `docs-text/${id}.json`;
 

@@ -29,6 +29,8 @@ const waitText = async (id, statuses) => {
   throw new Error('timeout');
 };
 const fakeGemini = async (url) => {
+  // قائمة النماذج (مجانية، لفحص النموذج المحفوظ) لا تُعدّ قراءةً
+  if (String(url).includes('/models?')) return { ok: true, status: 200, json: async () => ({ models: [] }) };
   calls.push(String(url).split(':').pop());
   const body = String(url).includes(':countTokens') ? { totalTokens: 300 }
     : { candidates: [{ finishReason: 'STOP', content: { parts: [{ text: 'عقد بيع أرض في رداع' }] } }], usageMetadata: { promptTokenCount: 310, candidatesTokenCount: 12 } };

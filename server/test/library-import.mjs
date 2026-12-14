@@ -48,6 +48,8 @@ const para = (text, style) => `<w:p>${style ? `<w:pPr><w:pStyle w:val="${style}"
 
 // Gemini مزيّف: عدّ الرموز ونصّ الصفحات
 const fakeGemini = async (url) => {
+  // قائمة النماذج (مجانية، لفحص النموذج المحفوظ) لا تُعدّ قراءةً
+  if (String(url).includes('/models?')) return { ok: true, status: 200, json: async () => ({ models: [] }) };
   geminiCalls.push(String(url).split(':').pop());
   const body = String(url).includes(':countTokens')
     ? { totalTokens: 258 }
