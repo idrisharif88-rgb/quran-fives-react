@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { IMPORT_ERRORS } from '../../../utils/libraryImportApi';
-import ImportPrices from './ImportPrices';
+import ImportModel from './ImportModel';
 import UploadBar from '../../UploadBar/UploadBar';
 import { dollars, money, tokens } from './importCost';
 import CostEstimate from './CostEstimate';
@@ -25,8 +25,8 @@ export default function ImportProgress({ s }) {
         <div className="addbook-step">
           <h3>ملف مصوّر (OCR)</h3>
           <p>سيُرسل إلى Gemini ليقرأ نصّه — بمفتاح الكتب، فتظهر تكلفته وحدها في AI Studio.</p>
-          <CostEstimate pages={est.todo === est.pages ? est.pages : `${est.todo} من ${est.pages}`} input={est.input} output={est.output} cost={low == null ? 'اكتب السعر أدناه' : `${money(low)} – ${money(high)}`} />
-          <ImportPrices onPrices={onPrices} />
+          <CostEstimate pages={est.todo === est.pages ? est.pages : `${est.todo} من ${est.pages}`} input={est.input} output={est.output} cost={low == null ? null : `${money(low)} – ${money(high)}`} />
+          <ImportModel onSettings={onPrices} />
           <Actions main="وافق وابدأ القراءة" onMain={s.confirm} onCancel={s.cancel} />
         </div>
       );

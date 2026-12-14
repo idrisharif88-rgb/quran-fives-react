@@ -46,7 +46,7 @@ export default function DocView({ id, doc, onBack, onMenu, onAsk, canOcr: ocrAll
     setBusy(false);
   };
   const ask = () => onAsk?.(`عن وثيقتي «${doc.title}»: `);
-  const canExtract = ocrAllowed && ['ocr-ready', 'error'].includes(textStatus);
+  const canExtract = ocrAllowed && ['ocr-ready', 'error', 'confirm'].includes(textStatus);
   const [zoom, setZoom] = useState(false);
 
   return (
@@ -65,7 +65,16 @@ export default function DocView({ id, doc, onBack, onMenu, onAsk, canOcr: ocrAll
       <div className="docs-body">
         {kind === 'pdf' && (pdfBlob ? <DocPdfView blob={pdfBlob} /> : <div className="docs-preview"><span className="addbook-hint">يُحمَّل…</span></div>)}
         {kind === 'img' && (img
-          ? <button type="button" className="docs-preview is-zoomable" onClick={() => setZoom(true)} aria-label="كبّر الصورة"><img src={img} alt={doc.title} /></button>
+          ? (
+            <button type="button" className="docs-preview is-zoomable" onClick={() => setZoom(true)} aria-label="كبّر الصورة"
+              onTouchStart={(e) => { if (e.touches.length > 1) setZoom(true); }}>
+              <img src={img} alt={doc.title} />
+              <span className="docs-zoom-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M20 20l-4.8-4.8M10.5 7.5v6M7.5 10.5h6" /></svg>
+                كبّر
+              </span>
+            </button>
+          )
           : <div className="docs-preview"><span className="addbook-hint">يُحمَّل…</span></div>)}
         {zoom && img && <ImageZoom src={img} title={doc.title} onClose={() => setZoom(false)} backRef={zoomBackRef} />}
         {kind !== 'img' && kind !== 'pdf' && <button type="button" className={`docs-preview is-file is-${kind}`} onClick={share} disabled={busy}><span>{TYPE[kind]}</span><small>اضغط للفتح</small></button>}

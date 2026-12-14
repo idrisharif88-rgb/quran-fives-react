@@ -75,3 +75,11 @@
   font-size: 12px; background: rgba(0, 0, 0, 0.55); color: #fff;
 }
 .docs-preview.is-zoomable { padding: 0; cursor: zoom-in; font: inherit; }
+
+.docs-preview.is-zoomable { position: relative; }
+/* علامة ظاهرة أن الصورة تُكبَّر (ملاحظة التجربة: لم تظهر أي أيقونة) */
+.docs-zoom-badge {
+  position: absolute; bottom: 10px; left: 10px; display: flex; align-items: center; gap: 4px;
+  padding: 6px 12px; border-radius: 999px; background: rgba(0, 0, 0, 0.62); color: #fff;
+  font: 700 14px 'Tajawal', sans-serif; pointer-events: none;
+}

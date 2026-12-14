@@ -1,12 +1,12 @@
 /* الصورة ملء الشاشة مع التكبير (ImageZoom) */
-.image-zoom { position: fixed; inset: 0; z-index: 3000; display: flex; flex-direction: column; background: #0d1410; color: #fff; }
-.image-zoom-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; }
+.image-zoom { position: fixed; inset: 0; z-index: 20000; font-family: 'Tajawal', sans-serif; display: flex; flex-direction: column; background: #0d1410; color: #fff; }
+.image-zoom-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px; }
 .image-zoom-bar span { flex: 1; text-align: center; font: 700 16px 'Tajawal', sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .image-zoom-bar .image-zoom-gap { flex: none; width: 44px; }
-.image-zoom button { width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
+.image-zoom button { width: 52px; height: 52px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.14); color: #fff; cursor: pointer; }
 .image-zoom button:disabled { opacity: 0.35; }
 .image-zoom-stage { flex: 1; min-height: 0; overflow: hidden; display: grid; place-items: center; touch-action: none; }
 .image-zoom-stage img { max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; transition: transform 0.08s linear; }
 .image-zoom-hint { margin: 0; padding: 6px; text-align: center; font-size: 13px; color: #cfe3d6; }
-.image-zoom-tools { display: flex; justify-content: center; gap: 18px; padding: 4px 0 calc(12px + env(safe-area-inset-bottom, 0px)); }
+.image-zoom-tools { display: flex; justify-content: center; gap: 28px; padding: 4px 0 calc(12px + env(safe-area-inset-bottom, 0px)); }
 @media (prefers-reduced-motion: reduce) { .image-zoom-stage img { transition: none; } }

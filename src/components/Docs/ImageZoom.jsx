@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import './ImageZoom.css';
 
 // الصورة ملء الشاشة مع التكبير (معاينة الجولة ب، 2026-12-14): قرصة بإصبعين، نقرتان للتكبير والعودة،
@@ -61,8 +62,8 @@ export default function ImageZoom({ src, title, onClose, backRef }) {
       : null;
   };
 
-  return (
-    <div className="image-zoom" role="dialog" aria-label={title}>
+  return createPortal(
+    <div className="image-zoom" role="dialog" aria-label={title} dir="rtl">
       <div className="image-zoom-bar">
         <button type="button" onClick={onClose} aria-label="أغلق">{svg(<path d="M6 6l12 12M18 6L6 18" />)}</button>
         <span>{title}</span>
@@ -77,6 +78,7 @@ export default function ImageZoom({ src, title, onClose, backRef }) {
         <button type="button" onClick={() => set(1, 0, 0)} aria-label="الحجم الأصلي">{svg(<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />)}</button>
         <button type="button" onClick={() => zoomBy(1.5)} disabled={view.s >= MAX} aria-label="كبّر">{svg(<path d="M12 6v12M6 12h12" />)}</button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

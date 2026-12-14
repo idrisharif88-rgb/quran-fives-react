@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { docText, estimateDocText, runDocText, saveDocText, deleteDocText, DOC_ERRORS } from '../../utils/docsApi';
 import DocTextTools from './DocTextTools';
-import ImportPrices from '../Library/AddBook/ImportPrices';
+import ImportModel from '../Library/AddBook/ImportModel';
 import CostEstimate from '../Library/AddBook/CostEstimate';
 import { dollars, money, tokens } from '../Library/AddBook/importCost';
 
@@ -63,8 +63,8 @@ export default function DocTextPanel({ id, startRef, onStatus, canOcr }) {
     const high = dollars(est.input, est.output[1], prices || {});
     body = (
       <div className="addbook-step">
-        <CostEstimate pages={est.pages} input={est.input} output={est.output} cost={low == null ? 'اكتب السعر' : `${money(low)} – ${money(high)}`} />
-        <ImportPrices onPrices={onPrices} />
+        <CostEstimate pages={est.pages} input={est.input} output={est.output} cost={low == null ? null : `${money(low)} – ${money(high)}`} />
+        <ImportModel onSettings={onPrices} />
         {prices?.model && est.model && prices.model !== est.model
           ? <button type="button" className="library-apply" onClick={estimate}>غيّرت النموذج — أعد التقدير</button>
           : <button type="button" className="library-apply" onClick={run}>وافق واستخرج</button>}
