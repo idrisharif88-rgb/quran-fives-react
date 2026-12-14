@@ -14,7 +14,6 @@ sys.path.insert(0, str(HERE))
 from window import ConsoleWindow  # noqa: E402
 
 APP_ID = "uk.shahed.QuranFivesConsole"
-ROOT = HERE.parents[1]
 
 
 class ConsoleApp(Adw.Application):
@@ -34,7 +33,7 @@ class ConsoleApp(Adw.Application):
         self.set_accels_for_action("win.cancel", ["Escape"])
 
     def do_activate(self):
-        (self.props.active_window or ConsoleWindow(self, ROOT)).present()
+        (self.props.active_window or ConsoleWindow(self)).present()
 
 
 if __name__ == "__main__":

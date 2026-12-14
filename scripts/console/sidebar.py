@@ -1,7 +1,7 @@
 """Left pane: live status rows, then the actions grouped by purpose."""
 from gi.repository import Adw, Gtk
 
-from commands import GROUPS
+from commands import FIVES
 
 STATUS_ROWS = [
     ("server", "Server", "network-server-symbolic"),
@@ -14,7 +14,7 @@ LEVEL_ICON = {"ok": "emblem-ok-symbolic", "warn": "dialog-warning-symbolic", "ba
 
 
 class Sidebar(Adw.Bin):
-    def __init__(self, on_run):
+    def __init__(self, on_run, groups=FIVES):
         super().__init__()
         page = Adw.PreferencesPage()
         self._status = {}
@@ -22,7 +22,7 @@ class Sidebar(Adw.Bin):
         for key, title, icon in STATUS_ROWS:
             row = Adw.ActionRow(title=title)
             row.add_prefix(Gtk.Image.new_from_icon_name(icon))
-            value = Gtk.Label(css_classes=["dim-label"], ellipsize=3, max_width_chars=22)
+            value = Gtk.Label(css_classes=["dim-label"], ellipsize=3, max_width_chars=32)
             dot = Gtk.Image()
             row.add_suffix(value)
             row.add_suffix(dot)
@@ -32,7 +32,7 @@ class Sidebar(Adw.Bin):
         self.checking()
 
         self._rows = []
-        for name, commands in GROUPS:
+        for name, commands in groups:
             group = Adw.PreferencesGroup(title=name)
             for cmd in commands:
                 row = Adw.ActionRow(title=cmd.title, subtitle=cmd.subtitle, activatable=True)
