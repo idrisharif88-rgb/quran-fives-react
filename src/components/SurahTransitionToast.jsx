@@ -27,30 +27,28 @@ function playToastSound() {
   } catch { /* ignore */ }
 }
 
+// الحالة تحفظ أيّ تنبيه بهت وأيّها انتهى، والنصّ يُقرأ من التنبيه نفسه — بلا ضبط للحالة داخل الأثر
 export default function SurahTransitionToast({ toast }) {
-  const [text, setText] = useState('');
-  const [fading, setFading] = useState(false);
+  const [fadedId, setFadedId] = useState(null);
+  const [doneId, setDoneId] = useState(null);
+  const id = toast?.id;
 
   useEffect(() => {
-    if (!toast?.id) return;
-    setText(toast.message);
-    setFading(false);
+    if (!id) return undefined;
     playToastSound();
-
-    const fadeTimer  = setTimeout(() => setFading(true), 2700);
-    const clearTimer = setTimeout(() => setText(''),      3000);
-
+    const fadeTimer  = setTimeout(() => setFadedId(id), 2700);
+    const clearTimer = setTimeout(() => setDoneId(id),  3000);
     return () => {
       clearTimeout(fadeTimer);
       clearTimeout(clearTimer);
     };
-  }, [toast?.id]);
+  }, [id]);
 
-  if (!text) return null;
+  if (!id || doneId === id || !toast.message) return null;
 
   return (
-    <div className={`surah-transition-toast${fading ? ' surah-transition-toast--out' : ''}`}>
-      {text}
+    <div className={`surah-transition-toast${fadedId === id ? ' surah-transition-toast--out' : ''}`}>
+      {toast.message}
     </div>
   );
 }

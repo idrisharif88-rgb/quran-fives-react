@@ -4,7 +4,7 @@ import path from 'node:path';
 // إعدادات تحويل الكتب المصوّرة (المالك): النموذج، وسعر مليون رمز إدخال وإخراج بالدولار كما في
 // صفحة أسعار Google (ai.google.dev/gemini-api/docs/pricing). بلا سعر يُعرض عدد الرموز وحده.
 export const DEFAULT_IMPORT = { model: 'gemini-3.5-flash-lite', priceIn: null, priceOut: null };
-export const MODEL_ID = /^[a-z0-9][a-z0-9.\-]{1,80}$/;
+export const MODEL_ID = /^[a-z0-9][a-z0-9.-]{1,80}$/;
 
 export function createImportSettings(dataDir) {
   const file = path.join(dataDir, 'library', 'import-settings.json');

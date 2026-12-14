@@ -23,7 +23,8 @@ import LapSheet from './components/LapSheet';
 import SavedSessionsSheet from './components/SavedSessionsSheet';
 import JuzResults from './components/JuzResults';
 import useStopwatch, { lapStatus } from './hooks/useStopwatch';
-import CustomKeyboard, { useCustomKeyboard } from './components/CustomKeyboard';
+import CustomKeyboard from './components/CustomKeyboard';
+import { useCustomKeyboard } from './hooks/useCustomKeyboard';
 import { PAGE_STARTS } from './data/pageStarts';
 import { PAGE_ENDS } from './data/pageEnds';
 import menuMainIcon from './assets/menu-main-icon.png';
@@ -129,6 +130,7 @@ import { ACCENT_THEME_LABEL, ACCENT_THEME_NAMES, nextAccentTheme, getPageBg } fr
 import { applySystemBars } from './utils/systemBars';
 import { shareCounterResultsPdf } from './utils/counterPdf';
 import { buildSessionFromLaps, sameSession } from './utils/sessions';
+import { counterStart, stepDownValue } from './utils/counterStart';
 import { blockEndOf, lapsOfBlock } from './data/pageBlocks';
 import useVerseNotes, { cardKeyOf } from './hooks/useVerseNotes';
 import useHifz from './hooks/useHifz';
@@ -1691,13 +1693,13 @@ function App() {
 
   const counterStepDown = () => {
     if (!activeNightCounter) return;
+    const nextValue = stepDownValue(activeNightCounter);
+    if (nextValue === null) return;
     playNightCounterSound('down');
     stopwatch.resetCurrentLap();
     khatmaPages.unmark(activeNightCounter.value - 1);
     setNightCounters(prev => prev.map(counter => (
-      counter.id === activeNightCounterId
-        ? { ...counter, value: Math.max(0, counter.value - 1) }
-        : counter
+      counter.id === activeNightCounterId ? { ...counter, value: nextValue } : counter
     )));
   };
 
@@ -1837,7 +1839,7 @@ function App() {
 
     setNightCounters(prev => prev.map(counter => (
       counter.id === activeNightCounterId
-        ? { ...counter, name, value: finalValue, limit }
+        ? { ...counter, name, value: finalValue, start: finalValue, limit }
         : counter
     )));
     setNightCounterNameInput(name);
@@ -2808,7 +2810,7 @@ function App() {
                 style={{ flex: 1, margin: 0, background: 'var(--app-danger)', color: '#fff', border: 'none' }}
                 onClick={() => {
                   if (counterConfirm.type === 'reset') {
-                    setNightCounters(prev => prev.map(counter => (counter.id === counterConfirm.id ? { ...counter, value: 0 } : counter)));
+                    setNightCounters(prev => prev.map(counter => (counter.id === counterConfirm.id ? { ...counter, value: counterStart(counter) } : counter)));
                   } else if (counterConfirm.type === 'delete') {
                     setNightCounters(prev => (prev.length <= 1 ? prev : prev.filter(counter => counter.id !== counterConfirm.id)));
                   }

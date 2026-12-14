@@ -7,7 +7,7 @@ const TABS = [
   { id: 'story', label: 'قصة التطبيق' },
 ];
 
-export default function UserManual({ onClose }) {
+export default function UserManual() {
   const [tab, setTab] = useState('guide');
   return (
     <div className="khmasiyat-quiz-panel" dir="rtl" style={{ textAlign: 'right', lineHeight: '1.8', padding: '20px', maxWidth: '800px', margin: '0 auto' }}>

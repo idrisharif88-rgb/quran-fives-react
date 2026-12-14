@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { PAGE_STARTS } from '../data/pageStarts';
-import CustomKeyboard, { useCustomKeyboard } from '../components/CustomKeyboard';
+import CustomKeyboard from '../components/CustomKeyboard';
+import { useCustomKeyboard } from '../hooks/useCustomKeyboard';
 import TextDisplay from '../components/TextDisplay';
 import { buildShuffledIndices, quizNotice } from './quizUtils';
 import QuizNotice from '../components/QuizNotice';

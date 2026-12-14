@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import CustomKeyboard, { useCustomKeyboard } from '../components/CustomKeyboard';
+import CustomKeyboard from '../components/CustomKeyboard';
+import { useCustomKeyboard } from '../hooks/useCustomKeyboard';
 import { SURAH_METADATA } from '../data/quranConstants';
 import { buildShuffledIndices, quizNotice } from './quizUtils';
 import QuizNotice from '../components/QuizNotice';
