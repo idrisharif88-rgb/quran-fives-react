@@ -47,8 +47,11 @@ function readCreds(req) {
 }
 
 // adminUser: حساب المشرف (المالك) — يوافق على الحسابات الجديدة ولا يحتاج موافقة
-export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpOptions, adminUser = '', maxFileBytes = 50 * 1024 * 1024, maxUserBytes = 200 * 1024 * 1024, libraryFile, dataKey = null, geminiKey = '', booksKey = '', agentFetch }) {
+export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpOptions, adminUser = '', maxFileBytes = 50 * 1024 * 1024, maxUserBytes = 200 * 1024 * 1024, libraryFile, dataKey = null, geminiKey = '', booksKey = '', agentFetch, reviewUsers = [] }) {
   const adminName = normalizeUser(adminUser);
+  // حساب مراجعة Google Play (REVIEW_EMAILS): يدخل بكلمة السر وحدها، بلا رمز البريد ولا مفتاح جهاز،
+  // لأن المراجع لا يقرأ بريدنا. لا يكون المالك أبداً، ولا يغيّر شيئاً غير خطوة الرمز.
+  const reviewers = new Set(reviewUsers.map(normalizeUser).filter((u) => u && u !== adminName));
   // dataKey (dataCrypto.js): ملفّات الحسابات والبيانات تُكتب مشفّرة
   const dataCrypto = createDataCrypto(dataKey);
   const store = createStore(dataDir, 'users', dataCrypto);
@@ -97,7 +100,7 @@ export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpO
     req.credential = creds.code;
     // التحقّق بخطوتين لكل حساب بريدي. حساب المالك المنقول اسمٌ بلا بريد، فلا رمز
     // يُرسل إليه — يبقى بكلمة السر وحدها.
-    req.needsDevice = validateEmail(creds.user) === null;
+    req.needsDevice = validateEmail(creds.user) === null && !reviewers.has(req.email);
     next();
   };
   // كلمة السر نفسها: الدخول، إنشاء جلسة، حذف الحساب
