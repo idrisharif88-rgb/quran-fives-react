@@ -56,7 +56,7 @@ DAFTAR = [
         Command("apk", "Prepare Android release", "Grocery or contractor: build, sync, open Android Studio", "package-x-generic-symbolic", 1, done="Android Studio opened", ask="flavor"),
     ]),
     ("Device and code", [
-        Command("phone", "Install on phone", "Test copy beside the real app (postest)", "phone-symbolic", 1, done="Installed on phone"),
+        Command("phone", "Install on phone", "Over the real app, data kept", "phone-symbolic", 1, done="Installed on phone"),
         Command("pull", "Sync from GitHub", "Update master and install dependencies", "folder-download-symbolic", 2, done="Local copy up to date"),
     ]),
 ]
