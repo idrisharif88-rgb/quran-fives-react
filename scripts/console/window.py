@@ -1,9 +1,10 @@
-"""Main window: status + actions on the left, the running command on the right."""
+"""Main window: app switcher on top, status + actions on the left, the running command on the right."""
 import subprocess
 
 from gi.repository import Adw, Gio, Gtk
 
-from dialogs import ask_merge, ask_version
+from dialogs import ask_flavor, ask_merge, ask_migrations, ask_version
+from projects import all_projects, last_project, remember
 from run_panel import RunPanel
 from runner import Runner
 from sidebar import Sidebar
@@ -12,21 +13,30 @@ from status import parse_health
 
 
 class ConsoleWindow(Adw.ApplicationWindow):
-    def __init__(self, app, root):
+    def __init__(self, app):
         super().__init__(application=app, title="Quran Fives Console", default_width=1100, default_height=740)
         self.set_size_request(820, 560)
-        self.root = root
-        script = str(root / "scripts" / "deploy.sh")
-        self.runner, self.probe = Runner(script), Runner(script)
-        self.current, self.force_close = None, False
+        self.projects = {p.id: p for p in all_projects()}
+        self.project = self.projects.get(last_project(), next(iter(self.projects.values())))
+        self.runner, self.probe = Runner(self.project.script), Runner(self.project.script)
+        self.current, self.force_close, self.args = None, False, []
 
         header = Adw.HeaderBar()
-        header.set_title_widget(Adw.WindowTitle(title="Quran Fives", subtitle="Release Console"))
         header.pack_start(Gtk.Button(icon_name="view-refresh-symbolic", tooltip_text="Refresh status (Ctrl+R)",
                                      action_name="win.refresh"))
+        if len(self.projects) > 1:
+            # Fives | Daftar — one console, each app's own deploy.sh (owner, 2026-12-14)
+            self.switcher = Adw.ToggleGroup(css_classes=["round"])
+            for p in self.projects.values():
+                self.switcher.add(Adw.Toggle(name=p.id, label=p.name))
+            self.switcher.set_active_name(self.project.id)
+            self.switcher.connect("notify::active-name", self.on_switch)
+            header.set_title_widget(self.switcher)
+        else:
+            header.set_title_widget(Adw.WindowTitle(title=self.project.name, subtitle="Release Console"))
 
-        self.sidebar = Sidebar(self.request_run)
-        self.panel = RunPanel(on_cancel=self.runner.cancel, on_ok=self.show_idle, on_exit=self.close)
+        self.sidebar = Sidebar(self.request_run, self.project.groups)
+        self.panel = RunPanel(on_cancel=lambda: self.runner.cancel(), on_ok=self.show_idle, on_exit=self.close)
         idle = Adw.StatusPage(icon_name="system-run-symbolic", title="Ready",
                               description="Choose an action on the left.\nProduction actions ask before they run.")
         exit_button = Gtk.Button(label="Exit", halign=Gtk.Align.CENTER, css_classes=["pill"])
@@ -36,7 +46,7 @@ class ConsoleWindow(Adw.ApplicationWindow):
         self.stack.add_named(idle, "idle")
         self.stack.add_named(self.panel, "run")
 
-        split = Adw.OverlaySplitView(sidebar=self.sidebar, content=self.stack,
+        self.split = split = Adw.OverlaySplitView(sidebar=self.sidebar, content=self.stack,
                                      min_sidebar_width=360, max_sidebar_width=440, sidebar_width_fraction=0.4)
         view = Adw.ToolbarView(content=split)
         view.add_top_bar(header)
@@ -53,8 +63,25 @@ class ConsoleWindow(Adw.ApplicationWindow):
         action.connect("activate", callback)
         self.add_action(action)
 
+    def on_switch(self, group, _param):
+        chosen = self.projects.get(group.get_active_name())
+        if not chosen or chosen is self.project:
+            return
+        if self.runner.busy:  # never swap apps under a running job
+            group.set_active_name(self.project.id)
+            self.toasts.add_toast(Adw.Toast(title="Wait for the running job to finish", timeout=3))
+            return
+        self.probe.cancel()
+        self.project = chosen
+        remember(chosen.id)
+        self.runner, self.probe = Runner(chosen.script), Runner(chosen.script)
+        self.sidebar = Sidebar(self.request_run, chosen.groups)
+        self.split.set_sidebar(self.sidebar)
+        self.show_idle()
+        self.refresh_status()
+
     def branch(self):
-        out = subprocess.run(["git", "branch", "--show-current"], cwd=self.root, capture_output=True, text=True)
+        out = subprocess.run(["git", "branch", "--show-current"], cwd=self.project.root, capture_output=True, text=True)
         return out.stdout.strip() or "unknown"
 
     # ── Running commands ────────────────────────────────────────────────
@@ -62,17 +89,20 @@ class ConsoleWindow(Adw.ApplicationWindow):
         if self.runner.busy:
             return
         if cmd.ask == "version":
-            ask_version(self, self.root, lambda args: self.start(cmd, args))
+            ask_version(self, self.project, lambda args: self.start(cmd, args))
+            return
+        if cmd.ask == "flavor":
+            ask_flavor(self, self.project, cmd.title, lambda args: self.start(cmd, args))
             return
         if cmd.ask == "merge":
-            ask_merge(self, self.root, lambda args: self.start(cmd, args),
+            ask_merge(self, self.project.root, lambda args: self.start(cmd, args),
                       lambda text: self.toasts.add_toast(Adw.Toast(title=text, timeout=5)))
             return
         if not cmd.production:
             self.start(cmd)
             return
         dialog = Adw.AlertDialog(heading=f"{cmd.title}?",
-                                 body=f"This updates production from branch “{self.branch()}”.\nUsers see the change right away.")
+                                 body=f"{self.project.name}: this updates production from branch “{self.branch()}”.\nUsers see the change right away.")
         dialog.add_response("cancel", "Cancel")
         dialog.add_response("deploy", "Deploy")
         dialog.set_response_appearance("deploy", Adw.ResponseAppearance.SUGGESTED)
@@ -87,6 +117,7 @@ class ConsoleWindow(Adw.ApplicationWindow):
         self.stack.set_visible_child_name("run")
         self.sidebar.set_busy(True)
         self.runner.start([cmd.id, *args], self.on_line, self.on_exit)
+        self.args = list(args)
 
     def on_line(self, line):
         self.panel.add_line(line)
@@ -95,6 +126,13 @@ class ConsoleWindow(Adw.ApplicationWindow):
 
     def on_exit(self, code, cancelled):
         cmd, ok = self.current, code == 0 and not cancelled
+        # Daftar server: exit 3 = GitHub brings database migrations; the owner runs them, then goes on
+        if code == 3 and not cancelled and cmd.id in ("server", "release") and "migrated" not in self.args:
+            self.sidebar.set_busy(False)
+            self.panel.finish(False, False)
+            play("bad")
+            ask_migrations(self, lambda: self.start(cmd, [*self.args, "migrated"]))
+            return
         self.sidebar.set_busy(False)
         self.panel.finish(ok, cancelled)
         message = cmd.done if ok else ("Cancelled" if cancelled else f"{cmd.title} failed")
@@ -106,7 +144,7 @@ class ConsoleWindow(Adw.ApplicationWindow):
             self.refresh_status()
         # Every finished job: a sound and a desktop notification (owner, 2026-12-14)
         note = Gio.Notification.new(message)
-        note.set_body(f"{cmd.title} · Quran Fives Console")
+        note.set_body(f"{cmd.title} · {self.project.name}")
         note.set_priority(Gio.NotificationPriority.HIGH if not ok else Gio.NotificationPriority.NORMAL)
         self.get_application().send_notification("run", note)
         if self.force_close:

@@ -13,7 +13,7 @@ cat > "$APPS/$APP_ID.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
 Name=Quran Fives Console
-Comment=Check, test and deploy Quran Fives
+Comment=Check, test and deploy Quran Fives and Daftar
 Exec=/usr/bin/python3 $DIR/app.py
 Icon=$APP_ID
 Terminal=false

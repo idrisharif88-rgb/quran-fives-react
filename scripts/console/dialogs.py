@@ -5,10 +5,15 @@ import re
 from gi.repository import Adw, Gio, Gtk
 
 
-def read_version(root):
+def read_version(root, flavor=None):
+    """versionCode, versionName. Daftar: grocery reads defaultConfig, contractor its own flavor block."""
     text = (root / "android" / "app" / "build.gradle").read_text()
-    code = re.search(r"^\s*versionCode (\d+)", text, re.M)
-    name = re.search(r'^\s*versionName "([^"]+)"', text, re.M)
+    if flavor == "contractor":
+        text = re.search(r"\n        contractor \{(.*?)\n        \}", text, re.S).group(1)
+    elif flavor:
+        text = re.search(r"defaultConfig \{(.*?)\n    \}", text, re.S).group(1)
+    code = re.search(r"versionCode (\d+)", text)
+    name = re.search(r'versionName "([^"]+)"', text)
     return int(code.group(1)) if code else 0, name.group(1) if name else "1.0"
 
 
@@ -31,23 +36,69 @@ def _dialog(heading, body, ok_label):
     return dialog
 
 
-def ask_version(parent, root, on_ok):
-    code, name = read_version(root)
-    dialog = _dialog("New version", f"Current: {name} ({code}). A release branch and pull request are created.", "Create")
+def _flavor_row(flavors):
+    row = Adw.ComboRow(title="App", model=Gtk.StringList.new([f.capitalize() for f in flavors]))
+    return row
+
+
+def ask_version(parent, project, on_ok):
+    """Fives: one app. Daftar: pick grocery or contractor first; each has its own numbers."""
+    flavors = project.flavors
+    dialog = _dialog("New version", "", "Create")
     group = Adw.PreferencesGroup()
-    code_row = Adw.EntryRow(title="versionCode", text=str(code + 1), input_purpose=Gtk.InputPurpose.DIGITS)
-    name_row = Adw.EntryRow(title="versionName", text=next_name(name))
-    group.add(code_row)
-    group.add(name_row)
+    flavor_row = _flavor_row(flavors) if flavors else None
+    code_row = Adw.EntryRow(title="versionCode", input_purpose=Gtk.InputPurpose.DIGITS)
+    name_row = Adw.EntryRow(title="versionName")
+    for row in (flavor_row, code_row, name_row):
+        if row:
+            group.add(row)
     dialog.set_extra_child(group)
+    current = {}
+
+    def flavor():
+        return flavors[flavor_row.get_selected()] if flavor_row else None
+
+    def fill(*_):
+        code, name = read_version(project.root, flavor())
+        current.update(code=code)
+        dialog.set_body(f"Current: {name} ({code}). A release branch and pull request are created.")
+        code_row.set_text(str(code + 1))
+        name_row.set_text(next_name(name))
 
     def valid(*_):
-        ok = code_row.get_text().isdigit() and int(code_row.get_text()) > code \
+        ok = code_row.get_text().isdigit() and int(code_row.get_text()) > current.get("code", 0) \
             and re.fullmatch(r"\d+(\.\d+)+", name_row.get_text()) is not None
         dialog.set_response_enabled("ok", ok)
     code_row.connect("changed", valid)
     name_row.connect("changed", valid)
-    dialog.connect("response", lambda _d, r: r == "ok" and on_ok([code_row.get_text(), name_row.get_text()]))
+    if flavor_row:
+        flavor_row.connect("notify::selected", fill)
+    fill()
+    args = lambda: ([flavor()] if flavors else []) + [code_row.get_text(), name_row.get_text()]  # noqa: E731
+    dialog.connect("response", lambda _d, r: r == "ok" and on_ok(args()))
+    dialog.present(parent)
+
+
+def ask_flavor(parent, project, title, on_ok):
+    """Which Android app the action is for (Daftar builds two from one repository)."""
+    flavors = project.flavors
+    dialog = _dialog(title, "Choose the app.", "Continue")
+    group = Adw.PreferencesGroup()
+    row = _flavor_row(flavors)
+    group.add(row)
+    dialog.set_extra_child(group)
+    dialog.connect("response", lambda _d, r: r == "ok" and on_ok([flavors[row.get_selected()]]))
+    dialog.present(parent)
+
+
+def ask_migrations(parent, on_ok):
+    """Daftar's server deploy stops (exit 3) when GitHub brings new database migrations."""
+    dialog = _dialog("Database migrations first",
+                     "New migration files are on GitHub. Run them on the server as root, "
+                     "then deploy. The log lists the files.", "Migrations done — deploy")
+    dialog.set_response_appearance("ok", Adw.ResponseAppearance.DESTRUCTIVE)
+    dialog.set_default_response("cancel")
+    dialog.connect("response", lambda _d, r: r == "ok" and on_ok())
     dialog.present(parent)
 
 
