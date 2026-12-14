@@ -115,12 +115,22 @@ cmd_web() {
 
 cmd_release() { cmd_server; cmd_web; }
 
+# Android Studio here is a snap; `npx cap open` looks in /usr/local/android-studio and failed silently.
+# STUDIO in .deploy.env overrides. setsid: Studio stays open after the console job ends.
+open_studio() {
+  local studio="${STUDIO:-}"
+  [ -n "$studio" ] || studio=$(command -v android-studio || command -v studio.sh || true)
+  [ -n "$studio" ] || for p in /snap/bin/android-studio /opt/android-studio/bin/studio.sh /usr/local/android-studio/bin/studio.sh; do [ -x "$p" ] && studio=$p && break; done
+  [ -n "$studio" ] || die "Android Studio not found — set STUDIO=/path/to/studio in .deploy.env"
+  setsid "$studio" "$ROOT/android" >/dev/null 2>&1 < /dev/null &
+}
+
 cmd_apk() {
   step "Prepare Android release"
   kv "Version" "$(app_version)"
   do_build | sed 's/^/  /'
   npx cap sync android 2>&1 | grep -E "Sync finished|error" | sed 's/^/  /'
-  (npx cap open android >/dev/null 2>&1 &)
+  open_studio
   ok "Android Studio is opening"
   info "Sign: Build → Generate Signed App Bundle / APK"
 }
