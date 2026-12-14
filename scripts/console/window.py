@@ -3,6 +3,7 @@ import subprocess
 
 from gi.repository import Adw, Gio, Gtk
 
+from dialogs import ask_merge, ask_version
 from run_panel import RunPanel
 from runner import Runner
 from sidebar import Sidebar
@@ -60,6 +61,13 @@ class ConsoleWindow(Adw.ApplicationWindow):
     def request_run(self, cmd):
         if self.runner.busy:
             return
+        if cmd.ask == "version":
+            ask_version(self, self.root, lambda args: self.start(cmd, args))
+            return
+        if cmd.ask == "merge":
+            ask_merge(self, self.root, lambda args: self.start(cmd, args),
+                      lambda: self.toasts.add_toast(Adw.Toast(title="No open pull requests", timeout=3)))
+            return
         if not cmd.production:
             self.start(cmd)
             return
@@ -73,12 +81,12 @@ class ConsoleWindow(Adw.ApplicationWindow):
         dialog.connect("response", lambda _d, r: r == "deploy" and self.start(cmd))
         dialog.present(self)
 
-    def start(self, cmd):
+    def start(self, cmd, args=()):
         self.current, self.health_lines = cmd, []
         self.panel.begin(cmd)
         self.stack.set_visible_child_name("run")
         self.sidebar.set_busy(True)
-        self.runner.start([cmd.id], self.on_line, self.on_exit)
+        self.runner.start([cmd.id, *args], self.on_line, self.on_exit)
 
     def on_line(self, line):
         self.panel.add_line(line)
@@ -96,10 +104,11 @@ class ConsoleWindow(Adw.ApplicationWindow):
             self.sidebar.apply(parse_health(self.health_lines))
         elif ok and cmd.production:
             self.refresh_status()
-        if not self.is_active():
-            note = Gio.Notification.new(message)
-            note.set_body("Quran Fives Console")
-            self.get_application().send_notification("run", note)
+        # Every finished job: a sound and a desktop notification (owner, 2026-12-14)
+        note = Gio.Notification.new(message)
+        note.set_body(f"{cmd.title} · Quran Fives Console")
+        note.set_priority(Gio.NotificationPriority.HIGH if not ok else Gio.NotificationPriority.NORMAL)
+        self.get_application().send_notification("run", note)
         if self.force_close:
             self.close()
 
