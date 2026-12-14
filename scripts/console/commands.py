@@ -43,6 +43,7 @@ DAFTAR = [
         Command("health", "Status check", "Server, website and repository", "emblem-ok-symbolic", 3, done="Status checked"),
         Command("test", "Tests and build", "App tests, server tests and a production build", "system-run-symbolic", 3, done="Tests finished"),
         Command("logs", "Server log", "Recent lines from daftar-api", "utilities-terminal-symbolic", 1, done="Log loaded"),
+        Command("backup", "Backup status", "Read-only: backup jobs and newest database dump", "drive-harddisk-symbolic", 2, done="Backup checked"),
     ]),
     ("Deploy", [
         Command("server", "Deploy server", "Server pulls GitHub master, restarts, verified", "network-server-symbolic", 2, True, "Server deployed"),
