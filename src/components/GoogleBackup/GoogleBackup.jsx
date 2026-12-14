@@ -5,6 +5,7 @@ import { summarizeBackup } from '../../utils/backupSummary';
 import useBackupSummary from '../../hooks/useBackupSummary';
 import BackupSummary, { RestoreCompare } from './BackupSummary';
 import './GoogleBackup.css';
+import { SaveIcon, RestoreIcon, EyeIcon, UnlinkIcon } from './BackupIcons';
 
 const when = (ts) => new Date(ts).toLocaleString('ar', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
 
@@ -121,7 +122,9 @@ export default function GoogleBackup() {
       {remote.status === 'locked' && (
         <div className="google-backup-confirm">
           <p>لعرض ما في نسختك، يطلب جوجل التأكد من حسابك.</p>
-          <button type="button" className="google-backup-btn primary" onClick={() => remote.load({ interactive: true })}>اعرض ما في نسختي</button>
+          <div className="google-backup-icons">
+            <button type="button" onClick={() => remote.load({ interactive: true })}><EyeIcon />اعرض</button>
+          </div>
         </div>
       )}
       {remote.status === 'error' && <p className="google-backup-msg" role="status">تعذّرت قراءة نسختك: {failureText(remote.error)}</p>}
@@ -144,17 +147,21 @@ export default function GoogleBackup() {
           </div>
         </div>
       ) : (
-        <div className="google-backup-actions">
-          <button type="button" className="google-backup-btn primary" onClick={email ? save : link} disabled={busy !== null}>
-            {busy === 'save' ? `جارٍ الحفظ…${progress ? ` ${progress.done}/${progress.total}` : ''}` : email ? 'احفظ الآن' : 'اربط حساب جوجل'}
-          </button>
-          {email && (
-            <button type="button" className="google-backup-btn" onClick={askRestore} disabled={busy !== null}>
-              {busy === 'restore' ? `جارٍ…${progress ? ` ${progress.done}/${progress.total}` : ''}` : 'استرجع'}
-            </button>
-          )}
-          {email && <button type="button" className="google-backup-link" onClick={unlink} disabled={busy !== null}>فكّ الربط</button>}
-        </div>
+        email ? (
+          // أيقونة وتحتها كلمة (اختيار المالك أ، 2026-12-14)؛ «فكّ الربط» ✕ أحمر
+          <>
+            <div className="google-backup-icons">
+              <button type="button" onClick={save} disabled={busy !== null}><SaveIcon />احفظ</button>
+              <button type="button" onClick={askRestore} disabled={busy !== null}><RestoreIcon />استرجع</button>
+              <button type="button" className="is-danger" onClick={unlink} disabled={busy !== null}><UnlinkIcon />فكّ الربط</button>
+            </div>
+            {busy && <p className="google-backup-msg" role="status">{busy === 'save' ? 'جارٍ الحفظ…' : 'جارٍ الاسترجاع…'}{progress ? ` ${progress.done}/${progress.total}` : ''}</p>}
+          </>
+        ) : (
+          <div className="google-backup-actions">
+            <button type="button" className="google-backup-btn primary" onClick={link} disabled={busy !== null}>اربط حساب جوجل</button>
+          </div>
+        )
       )}
       {message && <p className={`google-backup-msg${message.ok ? ' ok' : ''}`} role="status">{message.text}</p>}
     </div>

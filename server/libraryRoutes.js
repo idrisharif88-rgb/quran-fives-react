@@ -5,6 +5,7 @@ import { SECTIONS } from './library/sources.js';
 import { createLru } from './library/cache.js';
 import { createLimiter } from './rateLimit.js';
 import { visibleBookIds, isPrivatePassage, privateBookIds } from './library/privacy.js';
+import { bookContents } from './library/contents.js';
 
 // مكتبة الكتب الشيعية (OpenITI): قاعدة SQLite للقراءة فقط على الخادم.
 // تُبنى بـ `node library/build.js` وتُرفع بجانب البيانات؛ إن غابت أجابت المسارات 503
@@ -49,9 +50,9 @@ export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFil
   // نسختان: المالك يرى الكتب الخاصّة (library/privacy.js)، والبقيّة لا
   const books = {};
   app.get('/api/library/books', requireAccount, withDb((conn, req, res) => {
-    const who = req.isAdmin ? 'owner' : 'user';
+    const who = req.seesPrivate ? 'all' : 'public';
     if (!books[who]) {
-      const hidden = req.isAdmin ? new Set() : privateBookIds(conn).ids;
+      const hidden = req.seesPrivate ? new Set() : privateBookIds(conn).ids;
       books[who] = { books: listBooks(conn).filter((b) => !hidden.has(Number(b.id))), sections: SECTIONS };
     }
     revalidate(res).json(books[who]);
@@ -59,7 +60,7 @@ export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFil
 
   // كتب البحث بعد إخفاء الخاصّة عن غير المالك؛ null = لا كتاب يُبحث فيه
   const scoped = (conn, req, p) => {
-    const bookIds = visibleBookIds(conn, p.bookIds, req.isAdmin);
+    const bookIds = visibleBookIds(conn, p.bookIds, req.seesPrivate);
     return bookIds ? { ...p, bookIds } : null;
   };
 
@@ -108,7 +109,7 @@ export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFil
   app.get('/api/library/grouped', requireAccount, throttle, withDb((conn, req, res) => {
     const p = scoped(conn, req, params(req));
     if (!p) return res.json({ groups: [], counts: {} });
-    const hidden = req.isAdmin ? null : privateBookIds(conn).ids;
+    const hidden = req.seesPrivate ? null : privateBookIds(conn).ids;
     // counts تُحسب لكل الكتب: يُحذف منها الخاصّ كي لا يظهر رقمه لغير المالك
     res.json(cached(hidden?.size ? 'grouped-user' : 'grouped', p, () => {
       const r = groupedResults(conn, p.q, p);
@@ -119,9 +120,18 @@ export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFil
 
   app.get('/api/library/passage/:id', requireAccount, withDb((conn, req, res) => {
     const id = toInt(req.params.id, 0, 0, 1e9);
-    const passage = !req.isAdmin && isPrivatePassage(conn, id) ? null : getPassage(conn, id);
+    const passage = !req.seesPrivate && isPrivatePassage(conn, id) ? null : getPassage(conn, id);
     if (!passage) return res.status(404).json({ error: 'غير موجود' });
     revalidate(res).json(passage);
+  }));
+
+  // «اقرأ من البداية»: أوّل مقطع والأبواب. الكتاب الخاصّ لا يُعرف لغيره
+  app.get('/api/library/book/:id/contents', requireAccount, withDb((conn, req, res) => {
+    const id = toInt(req.params.id, 0, 0, 1e9);
+    const hidden = !req.seesPrivate && privateBookIds(conn).ids.has(id);
+    const r = hidden ? null : bookContents(conn, id);
+    if (!r) return res.status(404).json({ error: 'غير موجود' });
+    revalidate(res).json(r);
   }));
 
   // بعد كتابة من الهاتف (library/writer.js): القاعدة استُبدلت، فيُغلق الاتصال القديم وتُفرغ الذاكرة

@@ -27,7 +27,7 @@ export function registerLibraryVoiceRoutes(app, { requireAccount, accounts, data
     const conn = await library.open();
     if (!conn) { res.status(503).json({ error: 'المكتبة غير متوفرة' }); return null; }
     const id = Number.parseInt(req.params.id, 10) || 0;
-    const p = !req.isAdmin && isPrivatePassage(conn, id) ? null : getPassage(conn, id);
+    const p = !req.seesPrivate && isPrivatePassage(conn, id) ? null : getPassage(conn, id);
     if (!p) { res.status(404).json({ error: 'غير موجود' }); return null; }
     return p.text;
   }

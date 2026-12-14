@@ -37,5 +37,6 @@ export default function useDocs() {
 
   const setFolders = async (folders) => { const r = await saveFolders(folders); setData((d) => ({ ...d, folders: r.folders })); reload(); };
 
-  return { folders: data.folders, docs: data.docs, groups, counts, loading, error, reload, query, setQuery, kind, setKind, folder, setFolder, setFolders };
+  // canOcr: «استخرج النصّ» بـ Gemini مسموح لهذا الحساب (المالك، أو إذن docsOcr)
+  return { canOcr: data.canOcr !== false, folders: data.folders, docs: data.docs, groups, counts, loading, error, reload, query, setQuery, kind, setKind, folder, setFolder, setFolders };
 }

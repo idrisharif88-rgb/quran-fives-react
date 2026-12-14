@@ -106,6 +106,11 @@ export function createAccounts(store, { maxUsers }) {
       virtues: account?.permissions?.virtues === true,
       agent: account?.permissions?.agent === true,
       libraryVoice: account?.permissions?.libraryVoice === true,
+      docs: account?.permissions?.docs === true,
+      docsOcr: account?.permissions?.docsOcr === true,
+      notebook: account?.permissions?.notebook === true,
+      fiqh: account?.permissions?.fiqh === true,
+      privateBooks: account?.permissions?.privateBooks === true,
     };
   }
 
@@ -128,6 +133,11 @@ export function createAccounts(store, { maxUsers }) {
         virtues: a.permissions?.virtues === true,
         agent: a.permissions?.agent === true,
         libraryVoice: a.permissions?.libraryVoice === true,
+        docs: a.permissions?.docs === true,
+        docsOcr: a.permissions?.docsOcr === true,
+        notebook: a.permissions?.notebook === true,
+        fiqh: a.permissions?.fiqh === true,
+        privateBooks: a.permissions?.privateBooks === true,
       }))
       .sort((a, b) => b.createdAt - a.createdAt);
   }

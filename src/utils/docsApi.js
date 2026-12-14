@@ -88,5 +88,26 @@ export const DOC_ERRORS = {
   'ocr-off': 'مفتاح Gemini للكتب غير موجود على الخادم',
   ocr: 'تعذّرت القراءة — جرّب مرة أخرى',
   'ocr-busy': 'Gemini مشغول — جرّب بعد قليل',
+  'ocr-locked': 'القراءة بـ Gemini غير مفعّلة لحسابك',
+  'docs-off': 'وثائقي غير مفعّل لحسابك',
+  full: 'امتلأت مساحة حسابك',
   error: 'حدث خطأ',
 };
+
+// صورة مصغّرة (الصورة أو أوّل صفحة PDF) — تُحفظ لهذه الجلسة؛ null إن تعذّرت. ثلاث طلبات معاً على الأكثر
+const thumbs = new Map();
+let running = 0;
+const waiting = [];
+const slot = () => (running < 3 ? Promise.resolve(running++) : new Promise((r) => waiting.push(r)).then(() => running++));
+const free = () => { running--; waiting.shift()?.(); };
+export function fetchDocThumb(id) {
+  if (!thumbs.has(id)) {
+    thumbs.set(id, slot().then(async () => {
+      try {
+        const res = await fetch(url(`docs/${id}/thumb`), { headers: authHeaders(readAccount()) });
+        return res.ok ? URL.createObjectURL(await res.blob()) : null;
+      } catch { return null; } finally { free(); }
+    }));
+  }
+  return thumbs.get(id);
+}

@@ -11,11 +11,13 @@
 .docs-group h3 { margin: 8px 2px 0; font-size: 13px; color: var(--app-muted); }
 .docs-empty { text-align: center; margin-top: 30px; }
 .docs-row { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--app-accent-border); border-radius: 14px; background: var(--app-surface); text-align: right; font: inherit; color: var(--app-text); cursor: pointer; }
-.docs-thumb { width: 44px; height: 52px; flex: none; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: 800; }
+.docs-thumb { width: 64px; height: 64px; overflow: hidden; flex: none; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: 800; }
 .docs-thumb.is-pdf { background: #b91c1c; }
 .docs-thumb.is-word { background: #1d4ed8; }
 .docs-thumb.is-text { background: #4b5563; }
 .docs-thumb.is-img { background: linear-gradient(135deg, #7aa77f, #2f5f3a); }
+.docs-thumb.has-img { background: var(--app-surface-2); }
+.docs-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .docs-row-text { display: flex; flex-direction: column; min-width: 0; }
 .docs-row-text b { font-size: 15px; color: var(--app-text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .docs-row-text small { font-size: 12px; color: var(--app-muted); }
@@ -72,3 +74,4 @@
   position: absolute; bottom: 6px; left: 8px; padding: 1px 8px; border-radius: 999px;
   font-size: 12px; background: rgba(0, 0, 0, 0.55); color: #fff;
 }
+.docs-preview.is-zoomable { padding: 0; cursor: zoom-in; font: inherit; }

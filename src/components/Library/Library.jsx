@@ -5,6 +5,7 @@ import { BackIcon, SearchIcon, BooksIcon } from './LibraryIcons';
 import LibraryStatus from './LibraryStatus';
 import LibraryReader from './LibraryReader';
 import LibraryHome from './LibraryHome';
+import LibraryBookStart from './LibraryBookStart';
 import LibraryResults from './LibraryResults';
 import LibraryBookSheet from './LibraryBookSheet';
 import AddBookSheet from './AddBook/AddBookSheet';
@@ -94,6 +95,8 @@ export default function Library({ onClose, backRef, isOwner = false, canVoice = 
           <LibraryStatus kind={s.error} onRetry={s.retry} />
         ) : hasQuery ? (
           <LibraryResults s={s} onOpen={open} />
+        ) : single ? (
+          <LibraryBookStart key={single.id} book={single} onOpen={setOpenId} />
         ) : (
           <LibraryHome
             books={s.books}
@@ -102,7 +105,7 @@ export default function Library({ onClose, backRef, isOwner = false, canVoice = 
             onSearch={(q) => s.setQuery(q)}
             onForget={s.forget}
             onClear={s.clearRecent}
-            onPickBook={(id) => { s.setSelected([id]); inputRef.current?.focus(); }}
+            onPickBook={(id) => s.setSelected([id])}
             isOwner={isOwner}
             importJob={imp.job}
             onAddBook={() => setAddOpen(true)}

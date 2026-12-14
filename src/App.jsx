@@ -532,6 +532,10 @@ function App() {
   const khatmaPages = useKhatmaPages();   // الصفحات المنقورة في العدّادات: مصدر تقدّم الختمة
   const canVirtues = Boolean(account && (accountStatus?.virtues || accountStatus?.admin));   // «خواص السور» بإذن المشرف، والمالك دائماً (ولو كان الخادم أقدم)
   const canAgent = Boolean(account && (accountStatus?.agent || accountStatus?.admin));   // «المساعد» بإذن المشرف، والمالك دائماً
+  // ميزات المالك تُفتح لغيره بإذن في «المستخدمون» (2026-12-14)؛ السجلّان يبقيان للمالك
+  const canDocs = Boolean(account && (accountStatus?.docs || accountStatus?.admin));
+  const canNotebook = Boolean(account && (accountStatus?.notebook || accountStatus?.admin));
+  const canFiqh = Boolean(account && (accountStatus?.fiqh || accountStatus?.admin));
   const canLibrary = Boolean(account && accountStatus?.library);   // «المكتبة» بإذن المشرف (والمشرف دائماً)   // بإذن المشرف: حفظ ⇄ خماسيات بلا خروج
   const hifzHome = useHifzHome();
   const hijriReminder = useHijriReminder(isOwner);   // المشرف: إضافة بدايات الأشهر الهجرية كل شهر
@@ -2969,7 +2973,7 @@ function App() {
               </button>
               {isMoreMenuOpen && (
                 <div className="ayah-menu-popover more-menu-popover more-menu-list" dir="rtl" style={{ minWidth: '180px' }}>
-                  {['المصحف', 'العداد', 'ختماتي', 'الآيات المقروءة', 'المحفوظات', 'إجازاتي', ...(isOwner ? ['فقهيات', 'دفتر التحديثات', 'وثائقي', 'سجل الأخطاء', 'سجل الأمان'] : []), ...(canLibrary ? ['المكتبة'] : []), ...(canAgent ? ['المساعد'] : []), ...(canVirtues ? ['خواص السور', 'الأحراز والتعاويذ'] : []), 'فأل القرآن', 'البحث في القرآن', 'الوضع الليلي', ACCENT_THEME_LABEL, 'الخط', 'حجم العرض', 'شاشة البداية', 'إعدادات الصوت', 'خماسيات - سور', 'اختبار سور', 'عجائب قرآنية', 'شرح البرنامج', 'تواصل معنا', 'مزامنة QR', 'المزامنة السحابية', 'السور المتشابهة في العدد', ...(Capacitor.isNativePlatform() ? [] : ['تحديث الموقع']), 'إعادة تعيين التطبيق'].map(option => (
+                  {['المصحف', 'العداد', 'ختماتي', 'الآيات المقروءة', 'المحفوظات', 'إجازاتي', ...(canFiqh ? ['فقهيات'] : []), ...(canNotebook ? ['دفتر التحديثات'] : []), ...(canDocs ? ['وثائقي'] : []), ...(isOwner ? ['سجل الأخطاء', 'سجل الأمان'] : []), ...(canLibrary ? ['المكتبة'] : []), ...(canAgent ? ['المساعد'] : []), ...(canVirtues ? ['خواص السور', 'الأحراز والتعاويذ'] : []), 'فأل القرآن', 'البحث في القرآن', 'الوضع الليلي', ACCENT_THEME_LABEL, 'الخط', 'حجم العرض', 'شاشة البداية', 'إعدادات الصوت', 'خماسيات - سور', 'اختبار سور', 'عجائب قرآنية', 'شرح البرنامج', 'تواصل معنا', 'مزامنة QR', 'المزامنة السحابية', 'السور المتشابهة في العدد', ...(Capacitor.isNativePlatform() ? [] : ['تحديث الموقع']), 'إعادة تعيين التطبيق'].map(option => (
                     <button
                       key={`more-${option}`}
                       type="button"
@@ -4327,11 +4331,11 @@ function App() {
         />
       )}
       {isScaleOpen && <AppScaleSheet scale={appScale.scale} onChange={appScale.setScale} onClose={() => setIsScaleOpen(false)} backRef={scaleBackRef} />}
-      {isNotebookOpen && isOwner && <UpdatesNotebook onClose={() => setIsNotebookOpen(false)} backRef={notebookBackRef} />}
+      {isNotebookOpen && canNotebook && <UpdatesNotebook onClose={() => setIsNotebookOpen(false)} backRef={notebookBackRef} />}
       {isErrorLogOpen && isOwner && <ErrorLogScreen onClose={closeErrorLog} backRef={errorLogBackRef} />}
       {isSecurityLogOpen && isOwner && <SecurityLogScreen onClose={closeSecurityLog} backRef={securityLogBackRef} />}
       {isLibraryOpen && canLibrary && <Library onClose={closeLibrary} backRef={libraryBackRef} isOwner={isOwner} canVoice={Boolean(accountStatus?.libraryVoice)} />}
-      {isDocsOpen && isOwner && <DocsScreen onClose={closeDocs} backRef={docsBackRef} onAsk={canAgent ? (text) => { setAgentDraft(text); setIsAgentOpen(true); } : undefined} />}
+      {isDocsOpen && canDocs && <DocsScreen onClose={closeDocs} backRef={docsBackRef} onAsk={canAgent ? (text) => { setAgentDraft(text); setIsAgentOpen(true); } : undefined} />}
       {isAgentOpen && canAgent && <AgentScreen initialQuestion={agentDraft} onClose={() => { setIsAgentOpen(false); setAgentDraft(''); }} backRef={agentBackRef} isOwner={isOwner} onJump={(surah, ayah) => { setCurrentIndex(indexForSurahAyah(surah, ayah, stepSize)); setViewMode('khmasiyat'); setIsAgentOpen(false); }} />}
       {isVersesReadOpen && <VersesReadPage onClose={closeVersesRead} backRef={versesReadBackRef} />}
       {isVirtuesOpen && canVirtues && <VirtuesPage onClose={closeVirtues} backRef={virtuesBackRef} />}
@@ -4346,7 +4350,7 @@ function App() {
           }}
         />
       )}
-      {isFiqhOpen && isOwner && (
+      {isFiqhOpen && canFiqh && (
         <div style={{
           position: 'fixed', inset: 0, background: 'var(--app-bg)',
           zIndex: 11000, display: 'flex', flexDirection: 'column', fontFamily: 'inherit',

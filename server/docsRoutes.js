@@ -3,8 +3,9 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { freeText, estimateText, ocrText, costOf, IMAGE_TYPES, DOCX } from './docs/docsText.js';
 import { createImportSettings } from './library/importSettings.js';
+import { createDocThumbs } from './docs/docThumbs.js';
 
-// «وثائقي» (المالك وحده، 2026-12-13): أرشيف خاصّ — PDF وصور وWord بعنوان ومجلّد وملاحظة.
+// «وثائقي» (2026-12-13؛ لغير المالك بإذن docs منذ 2026-12-14، وقراءة Gemini بإذن docsOcr): أرشيف خاصّ لكلّ حساب — PDF وصور وWord بعنوان ومجلّد وملاحظة.
 // الملفات مشفّرة على القرص (sealBuffer، بمفتاح DATA_KEY) في users/<key>/files/docs/<id>.bin، والفهرس
 // docs.json والنصوص docs-text/<id>.json عبر store (مشفّرة كذلك). النصّ للبحث وللمساعد؛ المصوّر بـ Gemini بعد الموافقة.
 export const DOC_TYPES = ['application/pdf', DOCX, 'application/msword', 'text/plain', ...IMAGE_TYPES];
@@ -12,7 +13,6 @@ const ID_RE = /^[a-z0-9]{6,32}$/;
 const MAX_FOLDERS = 50;
 const decode = (v) => { try { return v ? decodeURIComponent(v) : ''; } catch { return ''; } };
 const clip = (v, n) => (typeof v === 'string' ? v.replace(/[\r\n]+/g, ' ').trim().slice(0, n) : '');
-const EMPTY = { folders: [], docs: {} };
 
 /** العنوان والمجلّد والملاحظة من الطلب، أو null */
 export function docMeta(raw, folders) {
@@ -23,16 +23,25 @@ export function docMeta(raw, folders) {
   return { title, folder, note: typeof m.note === 'string' ? m.note.trim().slice(0, 2000) : '' };
 }
 
-export function registerDocsRoutes(app, { requireAccount, store, dataDir, crypto, booksKey, maxFileBytes, fetchImpl }) {
-  const requireAdmin = (req, res, next) => (req.isAdmin ? next() : res.status(403).json({ error: 'للمالك فقط' }));
-  const auth = [...requireAccount, requireAdmin];
+export function registerDocsRoutes(app, { requireAccount, accounts, store, dataDir, crypto, booksKey, maxFileBytes, maxUserBytes = Infinity, filesUsed = async () => 0, fetchImpl }) {
+  // المالك دائماً؛ غيره بإذن docs. req.canOcr: القراءة بـ Gemini (تكلفة على مفتاح الكتب) بإذن docsOcr
+  async function checkDocs(req, res, next) {
+    if (req.isAdmin) { req.canOcr = true; return next(); }
+    const permissions = await accounts.permissionsOf(req.email);
+    if (!permissions.docs) return res.status(403).json({ error: 'وثائقي غير مفعّل لهذا الحساب', code: 'docs-off' });
+    req.canOcr = permissions.docsOcr;
+    next();
+  }
+  const auth = [...requireAccount, checkDocs];
+  const ocrAllowed = (req, res, next) => (req.canOcr ? next() : res.status(403).json({ error: 'القراءة بـ Gemini غير مفعّلة لهذا الحساب', code: 'ocr-locked' }));
   const settings = createImportSettings(dataDir);
   const fileOf = (key, id) => path.join(dataDir, 'users', key, 'files', 'docs', `${id}.bin`);
   const textName = (id) => `docs-text/${id}.json`;
 
   // الفهرس يُكتب بالترتيب: رفع ونصّ في الخلفية في الوقت نفسه لا يمحو أحدهما الآخر
   let queue = Promise.resolve();
-  const readIndex = (key) => store.read(key, 'docs.json', EMPTY);
+  // نسخة جديدة لكلّ قراءة: الافتراضي المشترك كان يُعدَّل في الذاكرة فيرى حسابٌ بلا وثائق وثائقَ غيره
+  const readIndex = async (key) => (await store.read(key, 'docs.json', null)) || { folders: [], docs: {} };
   const update = (key, fn) => (queue = queue.then(async () => {
     const index = await readIndex(key);
     const result = fn(index);
@@ -46,6 +55,8 @@ export function registerDocsRoutes(app, { requireAccount, store, dataDir, crypto
   });
   const canOcr = (mime) => mime === 'application/pdf' || IMAGE_TYPES.includes(mime);
   const readFile = async (key, id) => crypto.openBuffer(await fs.readFile(fileOf(key, id)));
+  const thumbs = createDocThumbs({ dataDir, crypto, readFile });
+  const docsBytes = async (key) => Object.values((await readIndex(key)).docs).reduce((n, d) => n + (d.size || 0), 0);
 
   // النصّ المجّاني بعد الرفع (Word، PDF بنصّ، ملف نصّي)؛ الصورة والمصوّر ينتظران «استخرج النصّ»
   async function extractFree(key, id, buf, mime) {
@@ -70,12 +81,16 @@ export function registerDocsRoutes(app, { requireAccount, store, dataDir, crypto
     return fn(doc, req, res, index);
   };
 
-  app.get('/api/docs', auth, async (req, res) => res.json(await readIndex(req.userKey)));
+  app.get('/api/docs', auth, async (req, res) => res.json({ ...(await readIndex(req.userKey)), canOcr: Boolean(req.canOcr) }));
 
   app.post('/api/docs', auth, express.raw({ type: () => true, limit: maxFileBytes }), async (req, res) => {
     const mime = (req.get('Content-Type') || '').split(';')[0].trim();
     if (!DOC_TYPES.includes(mime)) return res.status(415).json({ error: 'نوع الملف غير مقبول', code: 'bad-kind' });
     if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'ملف فارغ', code: 'empty' });
+    // غير المالك: ضمن مساحة حسابه مع التسجيلات وملفات الإجازة (filesUsed يحسب «وثائقي» أيضاً)
+    if (!req.isAdmin && await filesUsed(req.userKey) + req.body.length > maxUserBytes) {
+      return res.status(507).json({ error: 'امتلأت مساحة الحساب', code: 'full' });
+    }
     const index = await readIndex(req.userKey);
     let meta = null;
     try { meta = docMeta(JSON.parse(decode(req.get('X-File-Meta')) || '{}'), index.folders); } catch { meta = null; }
@@ -107,8 +122,16 @@ export function registerDocsRoutes(app, { requireAccount, store, dataDir, crypto
     }
   }));
 
+  // صورة مصغّرة للقائمة: الصورة نفسها أو أوّل صفحة PDF، تُصنع مرّة وتُحفظ مشفّرة (docs/docThumbs.js)
+  app.get('/api/docs/:id/thumb', auth, withDoc(async (doc, req, res) => {
+    const buf = await thumbs.get(req.userKey, req.params.id, doc.mime).catch(() => null);
+    if (!buf) return res.status(404).json({ error: 'لا صورة' });
+    res.set({ 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=86400' }).end(buf);
+  }));
+
   app.delete('/api/docs/:id', auth, withDoc(async (doc, req, res) => {
     await fs.rm(fileOf(req.userKey, req.params.id), { force: true });
+    await thumbs.remove(req.userKey, req.params.id);
     await store.remove(req.userKey, textName(req.params.id));
     await update(req.userKey, (ix) => { delete ix.docs[req.params.id]; });
     res.json({ ok: true });
@@ -140,7 +163,7 @@ export function registerDocsRoutes(app, { requireAccount, store, dataDir, crypto
 
   // صورة أو PDF مصوّر: التقدير أوّلاً (countTokens مجّاني)، ثم «وافق» يشغّل القراءة في الخلفية.
   // «أعد الاستخراج» يمرّ من هنا أيضاً: PDF أو صورة يُقرأ من جديد ولو كان له نصّ (ملاحظة التجربة 8)
-  app.post('/api/docs/:id/text/estimate', auth, withDoc(async (doc, req, res) => {
+  app.post('/api/docs/:id/text/estimate', auth, ocrAllowed, withDoc(async (doc, req, res) => {
     if (!booksKey) return res.status(503).json({ error: 'لا مفتاح Gemini للكتب', code: 'ocr-off' });
     if (!canOcr(doc.mime) || !['ocr-ready', 'confirm', 'error', 'done'].includes(doc.text?.status)) return res.status(409).json({ error: 'لا يلزم', code: 'no-ocr' });
     try {
@@ -156,7 +179,7 @@ export function registerDocsRoutes(app, { requireAccount, store, dataDir, crypto
     }
   }));
 
-  app.post('/api/docs/:id/text/run', auth, withDoc(async (doc, req, res) => {
+  app.post('/api/docs/:id/text/run', auth, ocrAllowed, withDoc(async (doc, req, res) => {
     if (!booksKey) return res.status(503).json({ error: 'لا مفتاح Gemini للكتب', code: 'ocr-off' });
     if (doc.text?.status !== 'confirm' || !doc.text.estimate) return res.status(409).json({ error: 'قدّر التكلفة أولاً', code: 'no-estimate' });
     const key = req.userKey;
@@ -190,6 +213,7 @@ export function registerDocsRoutes(app, { requireAccount, store, dataDir, crypto
 
   // المساعد (agent/tools.js): قائمة الوثائق ونصّ واحدة — للمالك ومع مفتاح «وثائقي»
   return {
+    usedBytes: docsBytes,
     async list(key) { return readIndex(key); },
     async text(key, id) { return ID_RE.test(id) ? (await store.read(key, textName(id), {})).text || '' : ''; },
   };

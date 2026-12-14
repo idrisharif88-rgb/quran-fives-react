@@ -150,6 +150,11 @@ export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpO
       virtues: req.isAdmin || permissions.virtues,
       agent: req.isAdmin || permissions.agent,
       libraryVoice: req.isAdmin || permissions.libraryVoice,
+      docs: req.isAdmin || permissions.docs,
+      docsOcr: req.isAdmin || permissions.docsOcr,
+      notebook: req.isAdmin || permissions.notebook,
+      fiqh: req.isAdmin || permissions.fiqh,
+      privateBooks: req.isAdmin || permissions.privateBooks,
     });
   });
 
@@ -231,10 +236,15 @@ export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpO
     res.json({ ok: true, updatedAt });
   });
 
-  registerFileRoutes(app, { store, dataDir, requireAccount, maxFileBytes, maxUserBytes });
+  // «وثائقي» يُحسب في مساحة الحساب لغير المالك، وملفات الحساب تحسبه كذلك (docs يُسجَّل بعدها)
+  let docs = null;
+  const files = registerFileRoutes(app, { store, dataDir, requireAccount, maxFileBytes, maxUserBytes, extraUsed: (key) => docs?.usedBytes(key) ?? 0 });
   // المكتبة مغلقة إلا لمن فتحها له المشرف (والمشرف دائماً). 403 برمز خاص: ليس «بانتظار الموافقة»
+  // req.seesPrivate: الكتب الخاصّة للمالك ولمن فتحها له (privateBooks)
   async function checkLibrary(req, res, next) {
-    if (req.isAdmin || (await accounts.permissionsOf(req.email)).library) return next();
+    if (req.isAdmin) { req.seesPrivate = true; return next(); }
+    const permissions = await accounts.permissionsOf(req.email);
+    if (permissions.library) { req.seesPrivate = permissions.privateBooks; return next(); }
     res.status(403).json({ error: 'المكتبة غير مفعّلة لهذا الحساب', code: 'library-off' });
   }
   const library = registerLibraryRoutes(app, { requireAccount: [...requireAccount, checkLibrary], dataDir, libraryFile, searchLimit: cfg.librarySearch });
@@ -242,8 +252,8 @@ export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpO
   registerLibraryVoiceRoutes(app, { requireAccount: [...requireAccount, checkLibrary], accounts, dataDir, library, booksKey, fetchImpl: agentFetch });
   // «أضف كتاباً» من الهاتف — المالك وحده (libraryImportRoutes.js)
   registerLibraryImportRoutes(app, { requireAccount, dataDir, library, booksKey, maxFileBytes, fetchImpl: agentFetch });
-  // «وثائقي» — المالك وحده (docsRoutes.js)
-  const docs = registerDocsRoutes(app, { requireAccount, store, dataDir, crypto: dataCrypto, booksKey, maxFileBytes, fetchImpl: agentFetch });
+  // «وثائقي» — المالك، ومن فتحه له (docs، والقراءة بـ Gemini docsOcr) (docsRoutes.js)
+  docs = registerDocsRoutes(app, { requireAccount, accounts, store, dataDir, crypto: dataCrypto, booksKey, maxFileBytes, maxUserBytes, filesUsed: (key) => files.usedBytes(key), fetchImpl: agentFetch });
   // «المساعد»: لمن فتحه له المشرف، والمكتبة فيه لمن فُتحت له (agentRoutes.js)
   registerAgentRoutes(app, { requireAccount, accounts, store, dataDir, apiKey: geminiKey, openLibrary: library.open, docs, fetchImpl: agentFetch });
   // تفسير القمي لصفحة التفسير: لمن فتحه له المشرف (والمشرف دائماً)
