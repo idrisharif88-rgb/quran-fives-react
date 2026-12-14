@@ -11,6 +11,7 @@ class Command:
     steps: int                # number of "▸" sections deploy.sh prints — drives the progress bar
     production: bool = False  # changes the live server or website: confirm first
     done: str = "Finished"
+    ask: str = ""             # "version" | "merge": the console asks for the arguments first
 
 
 GROUPS = [
@@ -24,9 +25,13 @@ GROUPS = [
         Command("web", "Deploy website", "Build, upload and verify the live site", "web-browser-symbolic", 2, True, "Website deployed"),
         Command("release", "Deploy everything", "Server first, then the website", "send-to-symbolic", 4, True, "Release deployed"),
     ]),
+    ("Release", [
+        Command("version", "New version", "Set versionCode and versionName, open its pull request", "software-update-available-symbolic", 2, done="Version pull request opened", ask="version"),
+        Command("merge", "Merge pull request", "Merge on GitHub, then update local main", "object-select-symbolic", 2, done="Pull request merged", ask="merge"),
+        Command("apk", "Prepare Android release", "Build, sync and open Android Studio to sign", "package-x-generic-symbolic", 1, done="Android Studio opened"),
+    ]),
     ("Device and code", [
         Command("phone", "Install on phone", "Test build on the connected phone, data kept", "phone-symbolic", 1, done="Installed on phone"),
-        Command("apk", "Prepare Android release", "Build, sync and open Android Studio to sign", "package-x-generic-symbolic", 1, done="Android Studio opened"),
         Command("pull", "Sync from GitHub", "Update main and install dependencies", "folder-download-symbolic", 2, done="Local copy up to date"),
     ]),
 ]

@@ -139,10 +139,47 @@ cmd_phone() {
   ok "Installed and launched"
 }
 
+# New version on a release branch + pull request:  version <versionCode> <versionName>
+cmd_version() {
+  local code="${1:-}" name="${2:-}" gradle=android/app/build.gradle cur
+  [[ "$code" =~ ^[0-9]+$ ]] || die "versionCode must be a whole number"
+  [[ "$name" =~ ^[0-9]+(\.[0-9]+)+$ ]] || die "versionName must look like 1.50"
+  step "Prepare main"
+  [ -z "$(git status --porcelain -- "$gradle")" ] || die "$gradle has uncommitted changes"
+  # check against main's version before switching anything
+  git fetch -q origin
+  cur=$(git show origin/main:"$gradle" | sed -n 's/^ *versionCode \([0-9]*\)/\1/p')
+  [ "$code" -gt "$cur" ] || die "versionCode $code must be higher than the current $cur"
+  git checkout -q main && git pull -q --ff-only
+  git checkout -q -b "release/$name" || die "Branch release/$name already exists"
+  sed -i "s/^\( *versionCode \)[0-9]*/\1$code/; s/^\( *versionName \)\"[^\"]*\"/\1\"$name\"/" "$gradle"
+  git commit -q -m "الإصدار $name ($code)" -- "$gradle"
+  ok "$(app_version) on branch release/$name"
+  step "Open pull request"
+  git push -q -u origin "release/$name" 2>&1 | grep -v "^remote:" || true
+  gh pr create --title "الإصدار $name ($code)" --body "versionCode $code · versionName $name" | sed 's/^/  /'
+  ok "Pull request opened — merge it from the console when ready"
+}
+
+# Merge a pull request, then bring local main up to date:  merge <number>
+cmd_merge() {
+  local n="${1:-}"
+  [[ "$n" =~ ^[0-9]+$ ]] || die "Give the pull request number"
+  step "Merge pull request #$n"
+  kv "Title" "$(gh pr view "$n" --json title -q .title)"
+  gh pr merge "$n" --merge >/dev/null
+  [ "$(gh pr view "$n" --json state -q .state)" = "MERGED" ] || die "#$n was not merged"
+  ok "#$n merged"
+  step "Update local main"
+  git checkout -q main && git pull -q --ff-only
+  kv "Now at" "$(git log --oneline -1)"
+  ok "Local main is up to date"
+}
+
 cmd_logs() { step "Server log ($PM2_NAME)"; remote "pm2 logs $PM2_NAME --lines ${1:-60} --nostream"; }
 
 # ── Dispatch ────────────────────────────────────────────────────────────────
-COMMANDS=(health pull test server web release apk phone logs)
+COMMANDS=(health pull test server web release apk phone logs version merge)
 MENU=(
   health  "Status check — server, website, monitoring, repo"
   pull    "Sync local copy from GitHub + install dependencies"
@@ -153,6 +190,8 @@ MENU=(
   apk     "Prepare Android release — opens Android Studio"
   phone   "Install test build on connected phone"
   logs    "Show recent server log"
+  version "New version (code + name) and its pull request"
+  merge   "Merge a pull request and update main"
 )
 CONFIRM=" server web release "   # changes production: ask first in the menu
 
@@ -174,13 +213,22 @@ while :; do
   sub="Branch: $(git branch --show-current)   ·   App $(app_version)"
   choice=$(whiptail --title "$title" --menu "$sub\n\nSelect an action:" 22 76 10 "${MENU[@]}" \
     --ok-button "Run" --cancel-button "Quit" 3>&1 1>&2 2>&3) || break
+  if [ "$choice" = version ]; then
+    v=$(whiptail --inputbox "versionCode versionName (e.g. 51 1.50)" 9 60 3>&1 1>&2 2>&3) || continue
+    set -- $v
+  elif [ "$choice" = merge ]; then
+    v=$(whiptail --inputbox "Pull request number" 9 60 3>&1 1>&2 2>&3) || continue
+    set -- $v
+  else
+    set --
+  fi
   if [[ "$CONFIRM" == *" $choice "* ]]; then
     whiptail --title "Confirm" --yesno "This updates production ($choice) from branch '$(git branch --show-current)'.\n\nContinue?" 10 64 \
       --yes-button "Deploy" --no-button "Cancel" || continue
   fi
   clear
   printf '%s%s%s\n' "$B" "$title — $choice" "$N"
-  ( run "$choice" ) || bad "Stopped with an error."
+  ( run "$choice" "$@" ) || bad "Stopped with an error."
   printf '\nPress Enter to return to the menu… '; read -r _
 done
 clear
