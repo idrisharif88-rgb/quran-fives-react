@@ -48,3 +48,6 @@ export const searchLibrary = (q, opts = {}, signal) => {
 export const fetchLibraryGrouped = (q, opts = {}, signal) => get(`grouped?${queryOf(q, opts)}`, signal);
 
 export const fetchLibraryPassage = (id, signal) => get(`passage/${id}`, signal);
+
+// «اقرأ من البداية»: { first: رقم أوّل مقطع، chapters: [{ title, passageId, vol, page }] }
+export const fetchBookContents = (bookId, signal) => get(`book/${bookId}/contents`, signal);

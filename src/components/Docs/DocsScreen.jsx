@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import useDocs from '../../hooks/useDocs';
 import { DOC_ERRORS } from '../../utils/docsApi';
 import DocRow from './DocRow';
@@ -23,11 +23,13 @@ export default function DocsScreen({ onClose, backRef, onAsk }) {
   const d = useDocs();
   const [openId, setOpenId] = useState(null);
   const [sheet, setSheet] = useState(null);   // add | folders | edit | delete
+  const zoomBackRef = useRef(null);   // الصورة المكبّرة تُغلق أوّلاً (ImageZoom)
 
   useEffect(() => {
     if (!backRef) return undefined;
     const back = () => {
-      if (sheet) setSheet(null);
+      if (zoomBackRef.current) zoomBackRef.current();
+      else if (sheet) setSheet(null);
       else if (openId) setOpenId(null);
       else onClose();
     };
@@ -41,7 +43,7 @@ export default function DocsScreen({ onClose, backRef, onAsk }) {
   return (
     <div className="library-overlay" dir="rtl">
       {doc ? (
-        <DocView id={openId} doc={doc} onBack={() => setOpenId(null)} onMenu={setSheet} onAsk={onAsk} />
+        <DocView id={openId} doc={doc} onBack={() => setOpenId(null)} onMenu={setSheet} onAsk={onAsk} canOcr={d.canOcr} zoomBackRef={zoomBackRef} />
       ) : (
         <div className="docs-screen">
           <div className="docs-top">

@@ -96,3 +96,23 @@
   width: 100%; padding: 12px; border: 0; border-radius: 12px; cursor: pointer;
   background: var(--app-accent-deep); color: var(--app-accent-deep-contrast); font: 700 16px 'Tajawal', sans-serif;
 }
+
+/* «اقرأ من البداية» وأبواب الكتاب (LibraryBookStart) */
+.library-start { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.library-start-card, .library-start-toc { background: var(--app-surface); border: 1px solid var(--app-accent-border); border-radius: 16px; padding: 14px; }
+.library-start-card b { display: block; font-size: 18px; color: var(--app-text-strong); }
+.library-start-card small { display: block; font-size: 13px; color: var(--app-muted); }
+.library-start-read {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin-top: 12px;
+  border: 0; border-radius: 14px; background: var(--app-accent-deep); color: var(--app-accent-deep-contrast, #fff);
+  font: 700 17px 'Tajawal', sans-serif; cursor: pointer;
+}
+.library-start-read:disabled { opacity: 0.5; }
+.library-start-toc h3 { margin: 0 0 4px; font-size: 16px; color: var(--app-text-strong); }
+.library-start-toc button {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 4px;
+  border: 0; border-bottom: 1px solid var(--app-accent-border); background: none; text-align: right;
+  font: 500 15px 'Tajawal', sans-serif; color: var(--app-text); cursor: pointer;
+}
+.library-start-toc button:last-child { border-bottom: 0; }
+.library-start-toc small { flex: none; font-size: 12.5px; color: var(--app-muted); }

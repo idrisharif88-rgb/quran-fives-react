@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react';
 import { IMPORT_ERRORS } from '../../../utils/libraryImportApi';
-import ImportPrices from './ImportPrices';
+import ImportModel from './ImportModel';
 import UploadBar from '../../UploadBar/UploadBar';
 import { dollars, money, tokens } from './importCost';
+import CostEstimate from './CostEstimate';
 
 // خطوات المهمّة بعد الرفع: تحليل ← (مصوّر: التقدير والموافقة ← القراءة) ← مراجعة أول النصّ ← إضافة
 export default function ImportProgress({ s }) {
@@ -24,13 +25,8 @@ export default function ImportProgress({ s }) {
         <div className="addbook-step">
           <h3>ملف مصوّر (OCR)</h3>
           <p>سيُرسل إلى Gemini ليقرأ نصّه — بمفتاح الكتب، فتظهر تكلفته وحدها في AI Studio.</p>
-          <div className="addbook-box">
-            <Row k="الصفحات" v={est.todo === est.pages ? est.pages : `${est.todo} من ${est.pages} (الباقي)`} />
-            <Row k="رموز الإدخال (من Google)" v={tokens(est.input)} />
-            <Row k="رموز الإخراج (تقدير)" v={`${tokens(est.output[0])} – ${tokens(est.output[1])}`} />
-            <Row k="التكلفة المتوقّعة" v={low == null ? 'اكتب السعر أدناه' : `${money(low)} – ${money(high)}`} strong />
-          </div>
-          <ImportPrices onPrices={onPrices} />
+          <CostEstimate pages={est.todo === est.pages ? est.pages : `${est.todo} من ${est.pages}`} input={est.input} output={est.output} cost={low == null ? null : `${money(low)} – ${money(high)}`} />
+          <ImportModel onSettings={onPrices} />
           <Actions main="وافق وابدأ القراءة" onMain={s.confirm} onCancel={s.cancel} />
         </div>
       );

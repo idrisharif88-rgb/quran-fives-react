@@ -92,3 +92,12 @@
 .google-backup-msg.ok {
   color: var(--app-accent-ink);
 }
+
+/* أيقونة وتحتها كلمة (اختيار المالك أ، 2026-12-14) */
+.google-backup-icons { display: flex; justify-content: space-around; gap: 4px; margin-top: 8px; }
+.google-backup-icons button {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 64px; min-height: 56px; padding: 4px;
+  border: 0; background: none; color: var(--app-accent-ink); font: 500 12.5px 'Tajawal', sans-serif; cursor: pointer;
+}
+.google-backup-icons button.is-danger { color: var(--app-danger, #c0392b); }
+.google-backup-icons button:disabled { opacity: 0.45; }

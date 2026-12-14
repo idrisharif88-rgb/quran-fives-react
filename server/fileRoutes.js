@@ -17,7 +17,8 @@ const decodeHeader = (value, fallback) => {
   try { return value ? decodeURIComponent(value) : fallback; } catch { return fallback; }
 };
 
-export function registerFileRoutes(app, { store, dataDir, requireAccount, maxFileBytes, maxUserBytes }) {
+// extraUsed: ما يُحسب في مساحة الحساب من غير هذه الملفات («وثائقي»، docsRoutes.js)
+export function registerFileRoutes(app, { store, dataDir, requireAccount, maxFileBytes, maxUserBytes, extraUsed = async () => 0 }) {
   const indexName = (kind) => `${kind}-files.json`;
   const readIndex = (key, kind) => store.read(key, indexName(kind), {});
   const dirOf = (key, kind) => path.join(dataDir, 'users', key, 'files', kind);
@@ -30,7 +31,7 @@ export function registerFileRoutes(app, { store, dataDir, requireAccount, maxFil
   };
 
   async function usedBytes(key, exceptKind, exceptId) {
-    let total = 0;
+    let total = await extraUsed(key);
     for (const kind of Object.keys(FILE_KINDS)) {
       for (const [id, meta] of Object.entries(await readIndex(key, kind))) {
         if (!(kind === exceptKind && id === exceptId)) total += meta.size || 0;
@@ -116,4 +117,5 @@ export function registerFileRoutes(app, { store, dataDir, requireAccount, maxFil
     if (err?.type === 'entity.too.large') return res.status(413).json({ error: 'الملف أكبر من المسموح' });
     next(err);
   });
+  return { usedBytes };
 }

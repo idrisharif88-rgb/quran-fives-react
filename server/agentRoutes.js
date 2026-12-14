@@ -1,7 +1,7 @@
 import { createAgentStore } from './agent/agentStore.js';
 import { loadQuran } from './agent/quranIndex.js';
 import { runWithModel, AUTO } from './agent/agentLoop.js';
-import { listModels } from './agent/gemini.js';
+import { workingModels } from './agent/workingModels.js';
 import { DATA_SECTIONS, sectionsWith } from './agent/myData.js';
 import { CONTENT_SECTIONS, contentWith } from './agent/content.js';
 import { createLimiter } from './rateLimit.js';
@@ -87,7 +87,7 @@ export function registerAgentRoutes(app, { requireAccount, accounts, store: user
       // Google يحسب ما صُرف قبل الخطأ أيضاً
       if (ctx.usage.input || ctx.usage.output) await store.record(req.email, ctx.usage);
       const busy = e.status === 429 || e.status === 503;
-      res.status(busy ? 503 : 502).json({ error: busy ? 'الخدمة مشغولة، حاول بعد قليل' : 'تعذّر الجواب', code: busy ? 'agent-busy' : 'agent-error' });
+      res.status(busy ? 503 : 500).json({ error: busy ? 'الخدمة مشغولة، حاول بعد قليل' : 'تعذّر الجواب', code: busy ? 'agent-busy' : 'agent-error' });
     }
   });
 
@@ -95,7 +95,7 @@ export function registerAgentRoutes(app, { requireAccount, accounts, store: user
   app.get('/api/agent/settings', requireAccount, requireAdmin, async (req, res) => {
     let models = [];
     if (apiKey) {
-      try { models = await listModels({ apiKey, fetchImpl }); } catch (e) { console.error('agent models:', e.message); }
+      try { models = await workingModels({ apiKey, fetchImpl }); } catch (e) { console.error('agent models:', e.message); }
     }
     const settings = await store.settings();
     res.json({ settings, sections: sectionsWith(settings.dataSections), content: contentWith(settings.contentSections), models, auto: AUTO, usage: await store.usage(), keySet: Boolean(apiKey) });
