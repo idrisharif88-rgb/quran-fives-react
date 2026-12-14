@@ -1,0 +1,18 @@
+/* Quran Fives Console — uses libadwaita's named colours, so light and dark both work */
+.status-dot.ok   { color: @success_color; }
+.status-dot.warn { color: @warning_color; }
+.status-dot.bad  { color: @error_color; }
+.tag {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8em;
+  font-weight: 700;
+  color: @warning_color;
+  background: alpha(@warning_color, 0.14);
+}
+.log { padding: 14px 16px; font-size: 0.95em; background: transparent; }
+.log-card { border-radius: 12px; }
+progressbar > trough, progressbar > trough > progress { min-height: 10px; border-radius: 999px; }
+progressbar.success > trough > progress { background-color: @success_color; }
+progressbar.warning > trough > progress { background-color: @warning_color; }
+progressbar.error   > trough > progress { background-color: @error_color; }

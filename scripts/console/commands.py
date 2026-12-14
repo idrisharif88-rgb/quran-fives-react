@@ -1,0 +1,32 @@
+"""The actions the console offers. Each maps to one `scripts/deploy.sh <id>` command."""
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Command:
+    id: str
+    title: str
+    subtitle: str
+    icon: str
+    steps: int                # number of "▸" sections deploy.sh prints — drives the progress bar
+    production: bool = False  # changes the live server or website: confirm first
+    done: str = "Finished"
+
+
+GROUPS = [
+    ("Check", [
+        Command("health", "Status check", "Server, website, monitoring and repository", "emblem-ok-symbolic", 4, done="Status checked"),
+        Command("test", "Tests and build", "App tests, server tests and a production build", "system-run-symbolic", 3, done="Tests finished"),
+        Command("logs", "Server log", "Recent lines from the server process", "utilities-terminal-symbolic", 1, done="Log loaded"),
+    ]),
+    ("Deploy", [
+        Command("server", "Deploy server", "Upload, install, restart and verify", "network-server-symbolic", 2, True, "Server deployed"),
+        Command("web", "Deploy website", "Build, upload and verify the live site", "web-browser-symbolic", 2, True, "Website deployed"),
+        Command("release", "Deploy everything", "Server first, then the website", "send-to-symbolic", 4, True, "Release deployed"),
+    ]),
+    ("Device and code", [
+        Command("phone", "Install on phone", "Test build on the connected phone, data kept", "phone-symbolic", 1, done="Installed on phone"),
+        Command("apk", "Prepare Android release", "Build, sync and open Android Studio to sign", "package-x-generic-symbolic", 1, done="Android Studio opened"),
+        Command("pull", "Sync from GitHub", "Update main and install dependencies", "folder-download-symbolic", 2, done="Local copy up to date"),
+    ]),
+]

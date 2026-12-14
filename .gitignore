@@ -34,3 +34,7 @@ android/app/release/
 
 # ملفات قفل LibreOffice حين تكون الوثيقة مفتوحة
 .~lock.*#
+
+# إعدادات scripts/deploy.sh (عنوان الخادم)
+.deploy.env
+__pycache__/
