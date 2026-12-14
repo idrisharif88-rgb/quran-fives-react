@@ -146,9 +146,11 @@ cmd_version() {
   [[ "$name" =~ ^[0-9]+(\.[0-9]+)+$ ]] || die "versionName must look like 1.50"
   step "Prepare main"
   [ -z "$(git status --porcelain -- "$gradle")" ] || die "$gradle has uncommitted changes"
-  git checkout -q main && git pull -q --ff-only
-  cur=$(sed -n 's/^ *versionCode \([0-9]*\)/\1/p' "$gradle")
+  # check against main's version before switching anything
+  git fetch -q origin
+  cur=$(git show origin/main:"$gradle" | sed -n 's/^ *versionCode \([0-9]*\)/\1/p')
   [ "$code" -gt "$cur" ] || die "versionCode $code must be higher than the current $cur"
+  git checkout -q main && git pull -q --ff-only
   git checkout -q -b "release/$name" || die "Branch release/$name already exists"
   sed -i "s/^\( *versionCode \)[0-9]*/\1$code/; s/^\( *versionName \)\"[^\"]*\"/\1\"$name\"/" "$gradle"
   git commit -q -m "الإصدار $name ($code)" -- "$gradle"
