@@ -23,7 +23,8 @@ import LapSheet from './components/LapSheet';
 import SavedSessionsSheet from './components/SavedSessionsSheet';
 import JuzResults from './components/JuzResults';
 import useStopwatch, { lapStatus } from './hooks/useStopwatch';
-import CustomKeyboard, { useCustomKeyboard } from './components/CustomKeyboard';
+import CustomKeyboard from './components/CustomKeyboard';
+import { useCustomKeyboard } from './hooks/useCustomKeyboard';
 import { PAGE_STARTS } from './data/pageStarts';
 import { PAGE_ENDS } from './data/pageEnds';
 import menuMainIcon from './assets/menu-main-icon.png';
@@ -129,6 +130,7 @@ import { ACCENT_THEME_LABEL, ACCENT_THEME_NAMES, nextAccentTheme, getPageBg } fr
 import { applySystemBars } from './utils/systemBars';
 import { shareCounterResultsPdf } from './utils/counterPdf';
 import { buildSessionFromLaps, sameSession } from './utils/sessions';
+import { counterStart, stepDownValue } from './utils/counterStart';
 import { blockEndOf, lapsOfBlock } from './data/pageBlocks';
 import useVerseNotes, { cardKeyOf } from './hooks/useVerseNotes';
 import useHifz from './hooks/useHifz';
@@ -291,7 +293,6 @@ function App() {
     return migrated;
   });
   const [activeTooltip, setActiveTooltip] = useState(null);
-  const [blinkIndex, setBlinkIndex] = useState(0);
   const [jumpInput, setJumpInput] = useState(() => (
     typeof persistedAppState.jumpInput === 'string' ? persistedAppState.jumpInput : ''
   ));
@@ -509,7 +510,6 @@ function App() {
   const [reviewAnchor, setReviewAnchor] = useState(null);
   // مؤشّر تحميل أثناء توليد صورة الختمة (PNG) قبل المشاركة
   const [isPreparingShare, setIsPreparingShare] = useState(false);
-  const [showExitToast, setShowExitToast] = useState(false);
   const [isQRSyncOpen, setIsQRSyncOpen] = useState(false);
   const [isFalOpen, setIsFalOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -579,7 +579,6 @@ function App() {
   const backHandlerRef = useRef();
   const prevSurahRef = useRef(null);
   const skipSurahToastRef = useRef(true);
-  const lastBackPressTimeRef = useRef(0);
   const cloudSyncReadyRef = useRef(false);
   const cloudPushSeqRef = useRef(0);
   const cloudPushBusyRef = useRef(false);   // رفعة جارية — لا نطلق ثانية بالتوازي
@@ -1301,8 +1300,6 @@ function App() {
     };
   }, []);
 
-  // Data: Cycle through 11, 29, 52 for the verse count button
-  const blinkValues = ['11', '29', '52'];
   const ayahTestOptions = [
     { id: 'khmasiyat', label: 'اختبار خماسيات' },
     { id: 'random-ayat', label: 'اختبار آيات عشوائي' },
@@ -1364,7 +1361,7 @@ function App() {
       } catch {
         // ignore
       }
-    } catch (e) {
+    } catch {
       setPageStartsError('تعذر تحميل بدايات الصفحات حالياً. حاول مرة أخرى.');
     } finally {
       setIsPageStartsLoading(false);
@@ -1381,7 +1378,7 @@ function App() {
       } else {
         setPageEndsError('تعذر تحميل نهايات الصفحات.');
       }
-    } catch (e) {
+    } catch {
       setPageEndsError('تعذر تحميل نهايات الصفحات حالياً.');
     } finally {
       setIsPageEndsLoading(false);
@@ -1426,13 +1423,6 @@ function App() {
       loadPageEndsData();
     }
   }, [viewMode]);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setBlinkIndex(prev => (prev + 1) % blinkValues.length);
-    }, 800); // Changes the number every 800 milliseconds
-    return () => clearInterval(interval);
-  }, []);
 
 
   // إيقاف الصوت تلقائياً عند الانتقال لخماسية أخرى أو تغيير وضع العرض
@@ -1703,13 +1693,13 @@ function App() {
 
   const counterStepDown = () => {
     if (!activeNightCounter) return;
+    const nextValue = stepDownValue(activeNightCounter);
+    if (nextValue === null) return;
     playNightCounterSound('down');
     stopwatch.resetCurrentLap();
     khatmaPages.unmark(activeNightCounter.value - 1);
     setNightCounters(prev => prev.map(counter => (
-      counter.id === activeNightCounterId
-        ? { ...counter, value: Math.max(0, counter.value - 1) }
-        : counter
+      counter.id === activeNightCounterId ? { ...counter, value: nextValue } : counter
     )));
   };
 
@@ -1849,7 +1839,7 @@ function App() {
 
     setNightCounters(prev => prev.map(counter => (
       counter.id === activeNightCounterId
-        ? { ...counter, name, value: finalValue, limit }
+        ? { ...counter, name, value: finalValue, start: finalValue, limit }
         : counter
     )));
     setNightCounterNameInput(name);
@@ -2526,7 +2516,7 @@ function App() {
         document.fonts.load('bold 54px Tajawal'),
         document.fonts.load('28px Amiri'),
       ]);
-    } catch (_) { /* continue with system fonts if needed */ }
+    } catch { /* continue with system fonts if needed */ }
 
     const khatmaIndex = khatmaList.findIndex(item => item.id === k.id);
     const num = khatmaIndex >= 0 ? khatmaIndex + 1 : 1;
@@ -2820,7 +2810,7 @@ function App() {
                 style={{ flex: 1, margin: 0, background: 'var(--app-danger)', color: '#fff', border: 'none' }}
                 onClick={() => {
                   if (counterConfirm.type === 'reset') {
-                    setNightCounters(prev => prev.map(counter => (counter.id === counterConfirm.id ? { ...counter, value: 0 } : counter)));
+                    setNightCounters(prev => prev.map(counter => (counter.id === counterConfirm.id ? { ...counter, value: counterStart(counter) } : counter)));
                   } else if (counterConfirm.type === 'delete') {
                     setNightCounters(prev => (prev.length <= 1 ? prev : prev.filter(counter => counter.id !== counterConfirm.id)));
                   }
@@ -4689,12 +4679,6 @@ function App() {
               ))
             )}
           </div>
-        </div>
-      )}
-
-      {showExitToast && (
-        <div className="exit-toast">
-          هل تريد الخروج من التطبيق؟ اضغط مرة أخرى للتأكيد
         </div>
       )}
 

@@ -80,7 +80,7 @@ export function bestTimeBucket(sessions, city) {
   });
   if (!best) return null;
   const label = BUCKETS.find((b) => b.id === best.bucket)?.label || best.bucket;
-  return { id: best.bucket, label, avg };
+  return { id: best.bucket, label, avg: best.avg };
 }
 
 // هوية الجلسة: وقت انتهائها وأوّل صفحاتها. المقارنة بالمرجع كانت تنقطع بعد أوّل تعديل للدعاء

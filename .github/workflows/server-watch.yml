@@ -1,0 +1,35 @@
+name: Server watch
+
+# كل 15 دقيقة يسأل /api/health. إن لم يجب السيرفر فشل هذا الفحص، وGitHub يرسل
+# بريد «Run failed» إلى صاحب المستودع — فيعمل التنبيه حتى لو توقّف السيرفر كلّه.
+# يحتاج متغيّر المستودع SYNC_URL (Settings → Secrets and variables → Actions → Variables)،
+# مثل https://example.com — وبدونه يتخطّى الفحص بلا فشل.
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    name: Health check
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ask the server
+        env:
+          SYNC_URL: ${{ vars.SYNC_URL }}
+        run: |
+          if [ -z "$SYNC_URL" ]; then
+            echo "SYNC_URL is not set; skipping."
+            exit 0
+          fi
+          for attempt in 1 2 3; do
+            if curl -fsS --max-time 20 "${SYNC_URL%/}/api/health" | grep -q '"ok":true'; then
+              echo "Server is up."
+              exit 0
+            fi
+            echo "Attempt $attempt failed; retrying in 30 s."
+            sleep 30
+          done
+          echo "::error::The server did not answer /api/health three times."
+          exit 1

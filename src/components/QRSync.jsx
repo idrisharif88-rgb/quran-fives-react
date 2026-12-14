@@ -29,7 +29,7 @@ const playSuccessBeep = () => {
     const now = ctx.currentTime;
     playNote(880, now, 0.1);
     playNote(1175, now + 0.15, 0.15);
-  } catch (e) {}
+  } catch { /* no sound */ }
 };
 
 const QRSync = ({ appState, onRestore, onClose }) => {
@@ -46,8 +46,6 @@ const QRSync = ({ appState, onRestore, onClose }) => {
       if (window.AndroidApp && window.AndroidApp.requestCameraPermission) {
         window.AndroidApp.requestCameraPermission();
       }
-    } else {
-      setIsCameraStarted(false); // إعادة تعيين الكاميرا عند الخروج من وضع المسح
     }
   }, [mode]);
 
@@ -116,7 +114,7 @@ const QRSync = ({ appState, onRestore, onClose }) => {
         if (scanner) {
           try {
             scanner.stop().then(() => scanner.clear()).catch(() => {});
-          } catch (e) {
+          } catch {
             // Ignore cleanup errors
           }
         }
@@ -131,7 +129,7 @@ const QRSync = ({ appState, onRestore, onClose }) => {
         <h2 className="audio-settings-title">مزامنة الحالة عبر QR</h2>
 
         <div className="surah-count-mode-switch" style={{ marginBottom: '20px', display: 'flex', gap: '10px' }}>
-          <button type="button" className={`khmasiyat-quiz-btn secondary ${mode === 'generate' ? 'active' : ''}`} onClick={() => { setMode('generate'); setError(''); }} style={{ flex: 1 }}>
+          <button type="button" className={`khmasiyat-quiz-btn secondary ${mode === 'generate' ? 'active' : ''}`} onClick={() => { setMode('generate'); setError(''); setIsCameraStarted(false); }} style={{ flex: 1 }}>
             إنشاء QR
           </button>
           <button type="button" className={`khmasiyat-quiz-btn secondary ${mode === 'scan' ? 'active' : ''}`} onClick={() => { setMode('scan'); setError(''); setIsCameraStarted(false); }} style={{ flex: 1 }}>

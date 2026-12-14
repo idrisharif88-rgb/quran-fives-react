@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import CustomKeyboard, { useCustomKeyboard } from '../components/CustomKeyboard';
+import CustomKeyboard from '../components/CustomKeyboard';
+import { useCustomKeyboard } from '../hooks/useCustomKeyboard';
 import { SURAH_METADATA } from '../data/quranConstants';
 import { buildShuffledIndices, quizNotice } from './quizUtils';
 import QuizNotice from '../components/QuizNotice';
@@ -112,17 +113,6 @@ export default function SurahNamesQuiz({ onClose, backRef }) {
     } catch {
       // ignore
     }
-  };
-
-  const normalizeArabic = (str) => {
-    if (!str) return '';
-    return str
-      .replace(/[\u0617-\u061A\u064B-\u0652\u0670]/g, '') // إزالة التشكيل
-      .replace(/[أإآ]/g, 'ا') // توحيد الهمزات
-      .replace(/ة/g, 'ه') // توحيد التاء المربوطة والهاء
-      .replace(/ي$/g, 'ى') // توحيد الياء والألف المقصورة في النهاية
-      .replace(/\s+/g, '') // إزالة المسافات
-      .replace(/^ال/, ''); // تجاهل "ال" التعريف
   };
 
   const checkAnswer = () => {

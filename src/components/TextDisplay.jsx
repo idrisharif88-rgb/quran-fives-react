@@ -145,7 +145,7 @@ export default function TextDisplay({ verses, cornerNumber, cornerAction, cardCl
   if (!verseStyle) return card;
   // السهم خارج البطاقة تحت خطّها السفلي: البطاقة تقصّ ما يخرج عنها، فيحملهما غلاف يأخذ مكانها
   return (
-    <div className="verse-card-wrap">
+    <div className={`verse-card-wrap${!isBack && onAsk ? ' has-ask' : ''}`}>
       {card}
       {!isBack && <VerseStyleGrip style={verseStyle.style} onChange={verseStyle.onChange} />}
       {!isBack && onAsk && <AgentCardButton onClick={onAsk} />}
