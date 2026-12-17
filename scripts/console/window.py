@@ -1,8 +1,10 @@
 """Main window: app switcher on top, status + actions on the left, the running command on the right."""
 import subprocess
+import time
 
 from gi.repository import Adw, Gio, Gtk
 
+import progress
 from dialogs import ask_flavor, ask_merge, ask_migrations, ask_version
 from projects import all_projects, last_project, remember
 from run_panel import RunPanel
@@ -95,8 +97,7 @@ class ConsoleWindow(Adw.ApplicationWindow):
             ask_flavor(self, self.project, cmd.title, lambda args: self.start(cmd, args))
             return
         if cmd.ask == "merge":
-            ask_merge(self, self.project.root, lambda args: self.start(cmd, args),
-                      lambda text: self.toasts.add_toast(Adw.Toast(title=text, timeout=5)))
+            ask_merge(self, self.project.root, lambda args: self.start(cmd, args))
             return
         if not cmd.production:
             self.start(cmd)
@@ -113,7 +114,10 @@ class ConsoleWindow(Adw.ApplicationWindow):
 
     def start(self, cmd, args=()):
         self.current, self.health_lines = cmd, []
-        self.panel.begin(cmd)
+        # Grocery and contractor builds are timed apart
+        self.job = ":".join([self.project.id, cmd.id, *(args if cmd.ask == "flavor" else [])])
+        self.started = time.monotonic()
+        self.panel.begin(cmd, progress.expected(self.job))
         self.stack.set_visible_child_name("run")
         self.sidebar.set_busy(True)
         self.runner.start([cmd.id, *args], self.on_line, self.on_exit)
@@ -135,6 +139,8 @@ class ConsoleWindow(Adw.ApplicationWindow):
             return
         self.sidebar.set_busy(False)
         self.panel.finish(ok, cancelled)
+        if ok:
+            progress.record(self.job, time.monotonic() - self.started)
         message = cmd.done if ok else ("Cancelled" if cancelled else f"{cmd.title} failed")
         self.toasts.add_toast(Adw.Toast(title=message, timeout=4))
         play("ok" if ok else "cancel" if cancelled else "bad")

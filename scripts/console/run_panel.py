@@ -1,8 +1,11 @@
 """Right pane while a command runs: title, progress bar, live log and the Cancel / Exit / OK buttons."""
 import time
 
-from gi.repository import Adw, Gtk
+from gi.repository import Adw, GLib, Gtk
 
+from progress import fraction
+
+TICK_MS = 100
 TAGS = {"✔": "ok", "✖": "bad", "!": "warn", "▸": "head"}
 
 
@@ -24,6 +27,7 @@ class RunPanel(Gtk.Box):
 
         self.bar = Gtk.ProgressBar(show_text=True)
         self.append(self.bar)
+        self.tick_id = 0
 
         self.buffer = Gtk.TextBuffer()
         for name in ("ok", "bad", "warn", "head"):
@@ -49,8 +53,10 @@ class RunPanel(Gtk.Box):
         footer.append(self.ok)
         self.append(footer)
 
-    def begin(self, cmd):
+    def begin(self, cmd, expected=None):
+        """expected: seconds the job usually takes; None = unknown, the bar then pulses instead of guessing."""
         self.steps, self.seen, self.started = cmd.steps, 0, time.monotonic()
+        self.expected, self.step_name = expected, "Starting…"
         self.icon.set_from_icon_name(cmd.icon)
         self.title.set_label(cmd.title)
         self.subtitle.set_label(cmd.subtitle)
@@ -58,16 +64,32 @@ class RunPanel(Gtk.Box):
         self.spinner.set_visible(True)
         self.bar.set_css_classes([])
         self.bar.set_fraction(0)
-        self.bar.set_text("Starting…")
+        self.stop_ticking()
+        self.tick()
+        self.tick_id = GLib.timeout_add(TICK_MS, self.tick)
         self.cancel.set_sensitive(True)
         self.ok.set_sensitive(False)
+
+    def tick(self):
+        elapsed = time.monotonic() - self.started
+        if self.expected:
+            self.bar.set_fraction(fraction(elapsed, self.expected))
+        elif self.get_settings().get_property("gtk-enable-animations"):
+            self.bar.pulse()
+        clock = f"{int(elapsed) // 60}:{int(elapsed) % 60:02d}"
+        self.bar.set_text(f"{self.step_name} · {clock}")
+        return GLib.SOURCE_CONTINUE
+
+    def stop_ticking(self):
+        if self.tick_id:
+            GLib.source_remove(self.tick_id)
+            self.tick_id = 0
 
     def add_line(self, line):
         mark = line.strip()[:1]
         if mark == "▸":
             self.seen += 1
-            self.bar.set_fraction(min((self.seen - 0.5) / self.steps, 0.97))
-            self.bar.set_text(f"Step {min(self.seen, self.steps)} of {self.steps} · {line.strip()[2:]}")
+            self.step_name = f"Step {min(self.seen, self.steps)} of {self.steps} · {line.strip()[2:]}"
         end = self.buffer.get_end_iter()
         if TAGS.get(mark):
             self.buffer.insert_with_tags_by_name(end, line + "\n", TAGS[mark])
@@ -77,6 +99,7 @@ class RunPanel(Gtk.Box):
         self.buffer.place_cursor(self.buffer.get_end_iter())
 
     def finish(self, ok, cancelled):
+        self.stop_ticking()
         seconds = round(time.monotonic() - self.started)
         self.spinner.set_visible(False)
         self.cancel.set_sensitive(False)
@@ -87,8 +110,10 @@ class RunPanel(Gtk.Box):
             self.bar.set_text(f"Completed in {seconds}s")
             self.bar.set_css_classes(["success"])
         elif cancelled:
+            self.bar.set_fraction(1)
             self.bar.set_text("Cancelled")
             self.bar.set_css_classes(["warning"])
         else:
+            self.bar.set_fraction(1)
             self.bar.set_text("Failed — see the log below")
             self.bar.set_css_classes(["error"])

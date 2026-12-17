@@ -2,7 +2,7 @@
 import json
 import re
 
-from gi.repository import Adw, Gio, Gtk
+from gi.repository import Adw, Gio, GLib, Gtk
 
 
 def read_version(root, flavor=None):
@@ -102,39 +102,61 @@ def ask_migrations(parent, on_ok):
     dialog.present(parent)
 
 
-def ask_merge(parent, root, on_ok, on_message):
-    """Lists open pull requests (read with gh, without blocking the window) and merges the chosen one.
+def ask_merge(parent, root, on_ok):
+    """Opens at once with a spinner, lists the open pull requests (gh, without blocking the window),
+    then merges the chosen one.
     gh runs inside the project: started from the desktop icon the console's folder is $HOME,
     where gh finds no repository (that read as "no open pull requests")."""
-    launcher = Gio.SubprocessLauncher.new(Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE)
-    launcher.set_cwd(str(root))
-    proc = launcher.spawnv(["gh", "pr", "list", "--json", "number,title,headRefName", "--limit", "30"])
+    dialog = _dialog("Merge pull request", "Loading pull requests from GitHub…", "Merge")
+    dialog.set_response_enabled("ok", False)
+    dialog.set_extra_child(Adw.Spinner(width_request=32, height_request=32, halign=Gtk.Align.CENTER))
+    chosen, closed = {}, []
+
+    def show(message):
+        dialog.set_body(message)
+        dialog.set_extra_child(None)
+
+    def respond(_d, response):
+        closed.append(True)
+        if response == "ok" and chosen:
+            on_ok([str(chosen["n"])])
+    dialog.connect("response", respond)
+    dialog.present(parent)
 
     def got(p, result):
+        if closed:
+            return
         try:
             _ok, out, err = p.communicate_utf8_finish(result)
-            if p.get_exit_status() != 0:
-                on_message("GitHub: " + ((err or "").strip().splitlines() or ["could not list pull requests"])[-1])
+            if not p.get_successful():
+                show("GitHub: " + ((err or "").strip().splitlines() or ["could not list pull requests"])[-1])
                 return
             prs = json.loads(out or "[]")
         except Exception as e:  # noqa: BLE001
-            on_message(f"Could not list pull requests: {e}")
+            show(f"Could not list pull requests: {e}")
             return
         if not prs:
-            on_message("No open pull requests")
+            show("No open pull requests.")
             return
-        dialog = _dialog("Merge pull request", "Choose one. Local main is updated after the merge.", "Merge")
-        group, first, chosen = Adw.PreferencesGroup(), None, {"n": prs[0]["number"]}
+        group, first = Adw.PreferencesGroup(), None
+        chosen["n"] = prs[0]["number"]
         for pr in prs:
             check = Gtk.CheckButton(group=first, active=first is None, valign=Gtk.Align.CENTER)
             first = first or check
             check.connect("toggled", lambda c, n=pr["number"]: c.get_active() and chosen.update(n=n))
             row = Adw.ActionRow(title=f"#{pr['number']} · {pr['title']}", subtitle=pr["headRefName"],
-                                activatable_widget=check, title_lines=2)
+                                activatable_widget=check, title_lines=2, use_markup=False)
             row.add_prefix(check)
             group.add(row)
+        dialog.set_body("Choose one. The local copy is updated after the merge.")
         dialog.set_extra_child(group)
-        dialog.connect("response", lambda _d, r: r == "ok" and on_ok([str(chosen["n"])]))
-        dialog.present(parent)
+        dialog.set_response_enabled("ok", True)
 
+    launcher = Gio.SubprocessLauncher.new(Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE)
+    launcher.set_cwd(str(root))
+    try:
+        proc = launcher.spawnv(["gh", "pr", "list", "--json", "number,title,headRefName", "--limit", "30"])
+    except GLib.Error as e:
+        show(f"Could not start gh: {e.message}")
+        return
     proc.communicate_utf8_async(None, None, got)
