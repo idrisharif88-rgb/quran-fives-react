@@ -189,17 +189,52 @@
 @property --shine-angle {
   syntax: '<angle>';
   initial-value: 0deg;
-  inherits: false;
+  inherits: true;   /* الحلقة والتوهّج (::after و ::before) يأخذان الزاوية من البطاقة */
 }
+/* خطّ عريض (16px) يتوهّج ويمرّ تحت الأيقونات (طلب المالك 2026-12-18، الخيار ب):
+   الحلقة ::after فوق الخلفية وتحت المحتوى، والتوهّج ::before حلقة أعرض مغبّشة للداخل.
+   الأيقونات فوقها بهالة بلون البطاقة فتبقى واضحة. البطاقة تقصّ ما يخرج (overflow) فالتوهّج داخلي. */
 .verse-card.is-shine {
-  border: 3px solid transparent;
-  background:
-    linear-gradient(var(--app-surface-2), var(--app-surface-2)) padding-box,
-    conic-gradient(from var(--shine-angle),
-      var(--app-accent) 0deg, var(--app-accent) 230deg,
-      #b8860b 262deg, #f5d36b 292deg, #fff6c8 310deg, #f5d36b 326deg, #b8860b 344deg,
-      var(--app-accent) 360deg) border-box;
+  --shine-ring: 16px;
+  --shine-gradient: conic-gradient(from var(--shine-angle),
+      #fff 0deg, #fff 240deg,
+      #b8860b 262deg, #f5d36b 285deg, #fff6c8 303deg, #fffdf0 314deg, #fff6c8 325deg,
+      #f5d36b 340deg, #b8860b 352deg, #fff 360deg);
+  position: relative;
+  border: 0;
   animation: verse-shine-run 4s linear infinite;
+}
+.verse-card.is-shine::before,
+.verse-card.is-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--shine-gradient);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.verse-card.is-shine::after { padding: var(--shine-ring); z-index: 1; }
+/* التوهّج: التدرّج نفسه مغبّشاً، وقناع يتلاشى نحو الداخل (القناع يُطبَّق بعد الغبش، فقناع حادّ كان يقطعه) */
+.verse-card.is-shine::before {
+  --glow: calc(var(--shine-ring) + 12px);
+  filter: blur(8px);
+  opacity: 0.5;
+  -webkit-mask: linear-gradient(to right, #000, transparent var(--glow), transparent calc(100% - var(--glow)), #000),
+    linear-gradient(to bottom, #000, transparent var(--glow), transparent calc(100% - var(--glow)), #000);
+  mask: linear-gradient(to right, #000, transparent var(--glow), transparent calc(100% - var(--glow)), #000),
+    linear-gradient(to bottom, #000, transparent var(--glow), transparent calc(100% - var(--glow)), #000);
+  -webkit-mask-composite: source-over;
+  mask-composite: add;
+  z-index: 1;
+}
+.verse-card.is-shine > * { position: relative; z-index: 2; }
+.verse-card.is-shine .verse-corner-row > *,
+.content-layout:has(.verse-card.is-shine) .nav-arrow:not(:disabled) svg,
+.content-layout:has(.verse-card.is-shine) .top-star-btn {
+  filter: drop-shadow(0 0 1.5px var(--app-surface-2)) drop-shadow(0 0 3px var(--app-surface-2));
 }
 .verse-card.is-shine.slide-next { animation: verse-slide-next 0.38s cubic-bezier(0.2, 0.8, 0.2, 1), verse-shine-run 4s linear infinite; }
 .verse-card.is-shine.slide-prev { animation: verse-slide-prev 0.38s cubic-bezier(0.2, 0.8, 0.2, 1), verse-shine-run 4s linear infinite; }
