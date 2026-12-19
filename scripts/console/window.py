@@ -12,6 +12,7 @@ from runner import Runner
 from sidebar import Sidebar
 from sound import play
 from status import parse_health
+from whats_new_dialog import show_whats_new
 
 
 class ConsoleWindow(Adw.ApplicationWindow):
@@ -86,9 +87,19 @@ class ConsoleWindow(Adw.ApplicationWindow):
         out = subprocess.run(["git", "branch", "--show-current"], cwd=self.project.root, capture_output=True, text=True)
         return out.stdout.strip() or "unknown"
 
+    def toast(self, title, undo=None):
+        toast = Adw.Toast(title=title, timeout=8 if undo else 4)
+        if undo:
+            toast.set_button_label("Undo")
+            toast.connect("button-clicked", lambda _t: undo())
+        self.toasts.add_toast(toast)
+
     # ── Running commands ────────────────────────────────────────────────
     def request_run(self, cmd):
         if self.runner.busy:
+            return
+        if cmd.ask == "notes":
+            show_whats_new(self, self.project.root, self.toast)
             return
         if cmd.ask == "version":
             ask_version(self, self.project, lambda args: self.start(cmd, args))
