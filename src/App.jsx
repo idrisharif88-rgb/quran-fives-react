@@ -117,6 +117,10 @@ import AccountPending from './components/AccountPending';
 import AdminUsersPage from './components/AdminUsers/AdminUsersPage';
 import CounterVerseSession from './components/CounterSession/CounterVerseSession';
 import CounterRangePicker from './components/CounterRange/CounterRangePicker';
+import useCounterRangeEdit from './hooks/useCounterRangeEdit';
+import PageStartNumber from './components/PageStartNumber/PageStartNumber';
+import PageNumbersToggle from './components/PageStartNumber/PageNumbersToggle';
+import usePageStartNumbers from './hooks/usePageStartNumbers';
 import VersesReadPage from './components/VersesRead/VersesReadPage';
 import VirtuesPage from './components/Virtues/VirtuesPage';
 import AmuletsPage from './components/Virtues/AmuletsPage';
@@ -502,6 +506,7 @@ function App() {
     Array.isArray(persistedAppState.quranicWondersNotes) ? persistedAppState.quranicWondersNotes : []
   ));
   // ملاحظات الآيات المكتوبة باليد (ظهر البطاقة) — مفتاحها سورة:آية
+  const pageStartNumbers = usePageStartNumbers();   // «بدايات الصفحات»: رقم الآية ظاهر دائماً أو باللمس
   const verseStyle = useVerseStyle();   // بطاقة الآيات: نصّ أو مصحف مدني
   const { verseNotes, saveNote: saveVerseNote, mergeNotes: mergeVerseNotes, flippedCardKey, setFlippedCardKey } = useVerseNotes(persistedAppState.verseNotes);
   const [activeSurahNamesQuiz, setActiveSurahNamesQuiz] = useState(false);
@@ -1832,6 +1837,7 @@ function App() {
     );
   };
 
+  const counterRangeEdit = useCounterRangeEdit(activeNightCounter, { setValue: setNightCounterValueInput, setLimit: setNightCounterLimitInput, setName: setNightCounterNameInput });
   const applyNightCounterInputs = () => {
     if (!activeNightCounter) return;
     const name = nightCounterNameInput.trim() || 'العداد';
@@ -1840,10 +1846,11 @@ function App() {
     const value = Number.isFinite(parsedValue) ? Math.max(0, parsedValue) : 0;
     const limit = Number.isFinite(parsedLimit) ? Math.max(0, parsedLimit) : null;
     const finalValue = limit !== null ? Math.min(value, limit) : value;
+    const rangeFields = counterRangeEdit.fields({ value: finalValue, limit });
 
     setNightCounters(prev => prev.map(counter => (
       counter.id === activeNightCounterId
-        ? { ...counter, name, value: finalValue, start: finalValue, limit }
+        ? { ...counter, name, value: finalValue, limit, ...rangeFields }
         : counter
     )));
     setNightCounterNameInput(name);
@@ -2938,6 +2945,7 @@ function App() {
                 </svg>
               </button>
             )}
+            {viewMode === 'page-starts' && <PageNumbersToggle on={pageStartNumbers.always} onToggle={pageStartNumbers.toggle} />}
           </>
         )}
         {viewMode === 'shared-verses' && (
@@ -3621,11 +3629,14 @@ function App() {
                 backRef={cornerNavBackRef}
               />
             ) : undefined;
+            const cardHead = (viewMode === 'page-starts' && currentPageStartVerse)
+              ? <PageStartNumber key={currentPageIndex} surah={currentPageStartVerse.s} ayah={currentPageStartVerse.a} always={pageStartNumbers.always} />
+              : undefined;
             const cardClass = (viewMode === 'page-starts' || viewMode === 'page-ends' || viewMode === 'khmasiyat') ? 'page-card-style' : '';
             if (showKhBlur || showPageBlur || showPageEndBlur) {
               return (
                 <div className="kh-blur-wrapper">
-                  <TextDisplay verses={currentVersesText} cornerNumber={cornerNumber} cardClassName={cardClass} />
+                  <TextDisplay verses={currentVersesText} cornerNumber={cornerNumber} cardClassName={cardClass} head={cardHead} />
                   <div className="kh-blur-overlay">
                     <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" style={{ color: 'var(--app-warn)' }}>
                       <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
@@ -3655,7 +3666,7 @@ function App() {
               editorBackRef: noteEditorBackRef,
               virtues: canVirtues,
             } : undefined;
-            return <TextDisplay verses={currentVersesText} cornerNumber={cornerNumber} cornerAction={cornerAction} cardClassName={cardClass} notesFlip={notesFlip} verseStyle={cardClass ? { style: verseStyle.style, onChange: verseStyle.setStyle } : undefined} shine={viewMode === 'khmasiyat'} onAsk={canAgent ? () => { mainKeyboard.closeKeyboard(); setIsAgentOpen(true); } : undefined} />;
+            return <TextDisplay verses={currentVersesText} cornerNumber={cornerNumber} cornerAction={cornerAction} cardClassName={cardClass} notesFlip={notesFlip} verseStyle={cardClass ? { style: verseStyle.style, onChange: verseStyle.setStyle } : undefined} shine={viewMode === 'khmasiyat'} head={cardHead} onAsk={canAgent ? () => { mainKeyboard.closeKeyboard(); setIsAgentOpen(true); } : undefined} />;
           })()}
           {/* The main content area (TextDisplay, shared-verses, surah-fives)
               needs to be scrollable if its content overflows.
@@ -3982,7 +3993,7 @@ function App() {
               <div className="night-counter-editor-label" style={{ marginBottom: '10px' }}>
                 تعديل: <strong style={{ color: 'var(--app-text)' }}>{activeNightCounter?.name || 'عداد'}</strong>
               </div>
-              <CounterRangePicker onFill={(r) => { setNightCounterValueInput(String(r.start)); setNightCounterLimitInput(String(r.end)); setNightCounterNameInput(r.name); }} />
+              <CounterRangePicker key={activeNightCounterId} initial={counterRangeEdit.initial} onFill={counterRangeEdit.fill} />
               
               <div className="settings-row" style={{ marginBottom: '10px' }}>
                 <div style={{ width: '100%' }}>
@@ -4004,6 +4015,7 @@ function App() {
                   <input
                     type="text"
                     placeholder="العدد"
+                    value={nightCounterValueInput}
                     {...mainKeyboard.getInputProps('counterValue', { className: 'night-counter-input' })}
                   />
                 </div>
@@ -4012,6 +4024,7 @@ function App() {
                   <input
                     type="text"
                     placeholder="الحد"
+                    value={nightCounterLimitInput}
                     {...mainKeyboard.getInputProps('counterLimit', { className: 'night-counter-input' })}
                   />
                 </div>
