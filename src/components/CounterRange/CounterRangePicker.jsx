@@ -5,15 +5,16 @@ import './CounterRangePicker.css';
 /**
  * عدّاد بنطاق جزء أو سورة (المالك، 2026-12-13؛ المعاينة المعتمدة): يختار «من … إلى …» فيعرض
  * الصفحات، و«املأ العدد والهدف» يملأ حقول التعديل (البدء، الهدف، الاسم). الحفظ يبقى لزرّ «حفظ التعديلات».
+ * initial: النطاق المحفوظ مع العدّاد، فيفتح المربّعان عليه. يُركَّب بمفتاح العدّاد ليقرأه عند تبديله.
  */
-export default function CounterRangePicker({ onFill }) {
-  const [mode, setMode] = useState('juz');
-  const [from, setFrom] = useState(1);
-  const [to, setTo] = useState(1);
+export default function CounterRangePicker({ initial, onFill }) {
+  const [mode, setMode] = useState(initial?.mode ?? 'juz');
+  const [from, setFrom] = useState(initial?.from ?? 1);
+  const [to, setTo] = useState(initial?.to ?? 1);
   const options = mode === 'juz' ? JUZ_OPTIONS : SURAH_OPTIONS;
   const r = counterRange(mode, from, to);
 
-  const switchMode = (m) => { setMode(m); setFrom(1); setTo(1); };
+  const switchMode = (m) => { if (m === mode) return; setMode(m); setFrom(1); setTo(1); };
   const pick = (setter) => (e) => setter(Number(e.target.value));
 
   return (
@@ -39,7 +40,7 @@ export default function CounterRangePicker({ onFill }) {
         </label>
       </div>
       <div className="counter-range-result">من صفحة {r.start} إلى صفحة {r.end} · {r.pages} صفحة</div>
-      <button type="button" className="counter-range-fill" onClick={() => onFill(r)}>املأ العدد والهدف</button>
+      <button type="button" className="counter-range-fill" onClick={() => onFill({ mode, from: Math.min(from, to), to: Math.max(from, to) })}>املأ العدد والهدف</button>
     </div>
   );
 }

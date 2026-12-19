@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { SURAH_METADATA } from '../../data/quranConstants';
 import useMushafPage from '../../hooks/useMushafPage';
 import { MUSHAF } from '../../utils/mushafEdition';
-import { wordsOfLine, computePageFit, rebalanceLines, BASMALA_SCALE } from '../../utils/mushafLayout';
+import { wordsOfLine, markAyahEnds, computePageFit, rebalanceLines, BASMALA_SCALE } from '../../utils/mushafLayout';
 
 const BASE_SIZE = 100;
 // المقتطف (onlyVerses) لا ارتفاع يحدّه: ارتفاع سطره نسبة ثابتة من حجم الخط
@@ -65,7 +65,7 @@ function TextLine({ words, family, justified, squeeze, highlight, onlyVerses }) 
       {words.map((word, i) => (
         <span
           key={i}
-          className={`mushaf-word ${wordClass(word)}`.trim()}
+          className={`mushaf-word ${wordClass(word)}${word.ayahEnd ? ' ayah-end' : ''}`.trim()}
           data-verse={word.verse}
         >
           {word.glyph}
@@ -92,7 +92,7 @@ export default function MushafPage({ page, width, height, highlightVerse, onlyVe
   const lines = useMemo(() => {
     if (!data) return null;
     const parsed = data.lines.map((line) => (line.k === 't' ? { ...line, words: wordsOfLine(line) } : line));
-    return rebalanceLines(withWidths(parsed, measureGlyphs(parsed.map((line) => glyphGroup(line, data)))));
+    return markAyahEnds(rebalanceLines(withWidths(parsed, measureGlyphs(parsed.map((line) => glyphGroup(line, data))))));
   }, [data]);
 
   // تغيّر أبعاد الشاشة يعيد حساب الحجم فقط

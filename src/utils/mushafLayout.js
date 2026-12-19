@@ -32,6 +32,15 @@ export function wordsOfLine(line) {
   return words;
 }
 
+// آخر رمز في كل آية هو فاصلتها وفيها رقمها: ayahEnd يتيح إخفاءه («بدايات الصفحات» قبل كشف الرقم)
+export function markAyahEnds(lines) {
+  const words = lines.flatMap((line) => (line.k === 't' ? line.words : []));
+  const ends = new Set(words.filter((word, i) => word.verse !== words[i + 1]?.verse));
+  return lines.map((line) => (
+    line.k === 't' ? { ...line, words: line.words.map((w) => (ends.has(w) ? { ...w, ayahEnd: true } : w)) } : line
+  ));
+}
+
 // نسبة ارتفاع السطر إلى حجم الخط: أدناها يُبقي التشكيل غير متراكب، وأقصاها يمنع
 // تباعد الأسطر على الشاشات الطويلة.
 const MIN_LINE_RATIO = 1.75;

@@ -55,8 +55,10 @@ function Verse({ verse }) {
  *                                   card's bottom line: { style: 'text' | 'mushaf', onChange }.
  * @param {Function} [onAsk]       – «المساعد» for permitted accounts: a star under the card's
  *                                   bottom-right corner opens it (AgentCardButton).
+ * @param {ReactNode} [head]       – Shown at the top of the card's front, above the verses
+ *                                   (the verse number of «بدايات الصفحات»).
  */
-export default function TextDisplay({ verses, cornerNumber, cornerAction, cardClassName = '', notesFlip, verseStyle, shine = false, onAsk }) {
+export default function TextDisplay({ verses, cornerNumber, cornerAction, cardClassName = '', notesFlip, verseStyle, shine = false, onAsk, head }) {
   // shine (الخماسيات، اختيار المالك 2026-12-06): إطار يتوهّج، رقم الآية على الأرض الدوّارة،
   // وانزلاق ناعم عند التنقّل — من اليسار للتالي ومن اليمين للسابق (قراءة من اليمين).
   const firstId = verses[0] ? verses[0].s * 1000 + verses[0].a : 0;
@@ -96,6 +98,7 @@ export default function TextDisplay({ verses, cornerNumber, cornerAction, cardCl
       key={shine ? firstId : undefined}
       className={`verse-card ${cardClassName} ${faceClass} ${shine ? `is-shine ${slide}` : ''}`.trim()}
     >
+      {!isBack && head}
       {isBack ? (
         hasVirtues ? <VerseBackTabs virtues={virtues}>{notesBack}</VerseBackTabs> : notesBack
       ) : (

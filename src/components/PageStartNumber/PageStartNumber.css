@@ -1,0 +1,72 @@
+/* رقم آية بداية الصفحة أعلى البطاقة، تحت صفّ النجمتين و«صفحة N». لون التطبيق وحده في كل التشكيلات */
+.page-start-number {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 46px;
+}
+
+.page-start-number-btn {
+  width: 84px;
+  height: 84px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.page-start-number-btn:disabled { cursor: default; }
+
+/* التطبيق يلغي إطار التركيز عن كل الأزرار؛ هنا يعود لمن يتنقّل بلوحة المفاتيح */
+button.page-start-number-btn:focus-visible { outline: 3px solid var(--app-accent-ink); }
+
+.page-start-number-btn svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: page-start-number-in 0.3s ease-out;
+}
+
+.page-start-number-ring { fill: var(--app-accent); }
+.page-start-number-face { fill: var(--app-surface-2); }
+
+.page-start-number-btn text {
+  font-family: 'Tajawal', sans-serif;
+  font-weight: 800;
+  fill: var(--app-accent-ink);
+}
+
+.page-start-number-btn.is-shown .page-start-number-face { fill: var(--app-accent); }
+.page-start-number-btn.is-shown text { fill: var(--app-accent-contrast); }
+
+/* ارتفاع ثابت: النصّ لا يتحرّك حين يظهر اسم السورة */
+.page-start-number-surah {
+  height: 26px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 26px;
+  color: var(--app-muted);
+}
+
+.page-start-number + .verse-scroll,
+.page-start-number + .verse-scroll.is-mushaf { padding-top: 4px; }
+
+/* المصحف المدني يكتب رقم الآية في آخرها: يُخفى مكانه حتى يُكشف الرقم */
+.page-start-number.is-hidden + .verse-scroll .ayah-end { visibility: hidden; }
+
+@keyframes page-start-number-in {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (max-height: 700px) {
+  .page-start-number { padding-top: 40px; }
+  .page-start-number-btn { width: 60px; height: 60px; }
+  .page-start-number-surah { height: 22px; font-size: 15px; line-height: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-start-number-btn svg { animation: none; }
+}
