@@ -1,4 +1,5 @@
-"""The actions the console offers, per app. Each maps to one `scripts/deploy.sh <id>` command of that app."""
+"""The actions the console offers, per app. Each maps to one `scripts/deploy.sh <id>` command of that app,
+except ask="notes", which opens a dialog and runs nothing."""
 from dataclasses import dataclass
 
 
@@ -11,7 +12,7 @@ class Command:
     steps: int                # number of "▸" sections deploy.sh prints — drives the progress bar
     production: bool = False  # changes the live server or website: confirm first
     done: str = "Finished"
-    ask: str = ""             # "version" | "merge" | "flavor": the console asks for the arguments first
+    ask: str = ""             # "version" | "merge" | "flavor": the console asks for the arguments first; "notes": a dialog only
 
 
 FIVES = [
@@ -29,6 +30,7 @@ FIVES = [
         Command("version", "New version", "Set versionCode and versionName, open its pull request", "software-update-available-symbolic", 2, done="Version pull request opened", ask="version"),
         Command("merge", "Merge pull request", "Merge on GitHub, then update local main", "object-select-symbolic", 2, done="Pull request merged", ask="merge"),
         Command("apk", "Prepare Android release", "Build, sync and open Android Studio to sign", "package-x-generic-symbolic", 1, done="Android Studio opened"),
+        Command("notes", "What's new", "Arabic text for Google Play: read, copy, mark as uploaded", "edit-copy-symbolic", 0, ask="notes"),
     ]),
     ("Device and code", [
         Command("phone", "Install on phone", "Test build on the connected phone, data kept", "phone-symbolic", 1, done="Installed on phone"),

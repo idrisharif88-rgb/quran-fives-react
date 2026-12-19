@@ -16,3 +16,5 @@ progressbar > trough, progressbar > trough > progress { min-height: 10px; border
 progressbar.success > trough > progress { background-color: @success_color; }
 progressbar.warning > trough > progress { background-color: @warning_color; }
 progressbar.error   > trough > progress { background-color: @error_color; }
+
+.notes { background: transparent; font-size: 1.1em; }
