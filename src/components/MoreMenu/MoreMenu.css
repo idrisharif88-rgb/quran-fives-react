@@ -21,3 +21,7 @@
   width: 100%;
   height: 100%;
 }
+
+/* زرّ «المزيد» وزرّ إعدادات العدّاد مفتوحين — كان نمطاً مضمّناً يغلب كلّ قاعدة */
+.action-icon.action-icon[data-open] { background-color: var(--app-warn); }
+.ayah-menu-popover.more-menu-list { min-width: 180px; }
