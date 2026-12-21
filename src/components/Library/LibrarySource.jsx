@@ -1,4 +1,4 @@
-import { arabicNumber } from '../../utils/libraryText';
+import { libNumber } from '../../utils/libraryText';
 import { NextIcon } from './LibraryIcons';
 
 // المصدر تحت النص: الكتاب والناشر، النص الرقمي (OpenITI)، ورابط الصفحة نفسها في مكتبة أهل البيت (ع)
@@ -16,7 +16,7 @@ export default function LibrarySource({ passage }) {
       </div>
       {compareUrl && (
         <a className="library-source-link" href={compareUrl} target="_blank" rel="noopener noreferrer">
-          <span>مكتبة أهل البيت (ع){vol ? ` · الجزء ${arabicNumber(vol)}` : ''}</span>
+          <span>مكتبة أهل البيت (ع){vol ? ` · الجزء ${libNumber(vol)}` : ''}</span>
           <NextIcon />
         </a>
       )}

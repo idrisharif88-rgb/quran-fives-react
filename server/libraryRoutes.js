@@ -6,6 +6,7 @@ import { createLru } from './library/cache.js';
 import { createLimiter } from './rateLimit.js';
 import { visibleBookIds, isPrivatePassage, privateBookIds } from './library/privacy.js';
 import { bookContents } from './library/contents.js';
+import { pageRanges, passageAtPage } from './library/pages.js';
 
 // مكتبة الكتب الشيعية (OpenITI): قاعدة SQLite للقراءة فقط على الخادم.
 // تُبنى بـ `node library/build.js` وتُرفع بجانب البيانات؛ إن غابت أجابت المسارات 503
@@ -130,6 +131,22 @@ export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFil
     const id = toInt(req.params.id, 0, 0, 1e9);
     const hidden = !req.seesPrivate && privateBookIds(conn).ids.has(id);
     const r = hidden ? null : bookContents(conn, id);
+    if (!r) return res.status(404).json({ error: 'غير موجود' });
+    revalidate(res).json(r);
+  }));
+
+  // «اذهب إلى صفحة»: مدى الصفحات في كلّ مجلد، ثم المقطع الذي فيه الصفحة المطلوبة
+  app.get('/api/library/book/:id/pages', requireAccount, withDb((conn, req, res) => {
+    const id = toInt(req.params.id, 0, 0, 1e9);
+    const vols = !req.seesPrivate && privateBookIds(conn).ids.has(id) ? [] : pageRanges(conn, id);
+    if (!vols.length) return res.status(404).json({ error: 'غير موجود' });
+    revalidate(res).json({ vols });
+  }));
+
+  app.get('/api/library/book/:id/at', requireAccount, withDb((conn, req, res) => {
+    const id = toInt(req.params.id, 0, 0, 1e9);
+    const hidden = !req.seesPrivate && privateBookIds(conn).ids.has(id);
+    const r = hidden ? null : passageAtPage(conn, id, toInt(req.query.vol, 0, 0, 10000), toInt(req.query.page, 1, 0, 1e6));
     if (!r) return res.status(404).json({ error: 'غير موجود' });
     revalidate(res).json(r);
   }));

@@ -1,0 +1,17 @@
+/* «اذهب إلى صفحة» (LibraryGoToPage): ورقة من أسفل الشاشة */
+.library-goto-label { display: block; margin: 12px 0 6px; font-size: 13px; color: var(--app-muted); }
+.library-goto-vols { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.library-goto-vols button {
+  flex: none; min-width: 44px; height: 44px; padding: 0 10px; border: 1px solid var(--app-accent-border); border-radius: 12px;
+  background: var(--app-surface); color: var(--app-text); font: 700 15px 'Tajawal', sans-serif; cursor: pointer;
+}
+.library-goto-vols button.on { border-color: var(--app-accent-ink); background: var(--app-accent-glow); color: var(--app-accent-ink); }
+.library-goto-page { display: flex; align-items: center; gap: 10px; }
+.library-goto-page input {
+  flex: 1; min-width: 0; height: 52px; padding: 0 14px; border: 2px solid var(--app-accent-border); border-radius: 14px;
+  background: var(--app-surface); color: var(--app-text-strong); font: 800 20px 'Tajawal', sans-serif; text-align: center;
+}
+.library-goto-page input:focus { outline: none; border-color: var(--app-accent-ink); }
+.library-goto-page input[aria-invalid="true"] { border-color: var(--app-danger); }
+.library-goto-page small { flex: none; font-size: 13px; color: var(--app-muted); }
+.library-apply:disabled { opacity: 0.5; cursor: default; }

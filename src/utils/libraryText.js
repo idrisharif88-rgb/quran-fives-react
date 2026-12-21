@@ -32,17 +32,17 @@ export function highlightParts(text, query) {
   });
 }
 
-const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
-export const arabicNumber = (n) => String(n).replace(/\d/g, (d) => AR_DIGITS[d]);
+// الأرقام بالإنجليزية في المكتبة كلّها (طلب المالك، 2026-12-21)
+export const libNumber = (n) => String(n);
 
-// «ج ٢، ص ٤٩٣» (لا «·»: تشبه الصفر العربي) — كتاب بمجلد واحد (المجلد 0 في OpenITI) يُكتفى بصفحته
+// «ج 2، ص 493» (لا «·»: تشبه الصفر العربي) — كتاب بمجلد واحد (المجلد 0 في OpenITI) يُكتفى بصفحته
 export function placeLabel({ vol, page }, long = false) {
   if (page == null) return '';
-  const p = `${long ? 'الصفحة' : 'ص'} ${arabicNumber(page)}`;
-  return vol ? `${long ? 'الجزء' : 'ج'} ${arabicNumber(vol)}، ${p}` : p;
+  const p = `${long ? 'الصفحة' : 'ص'} ${libNumber(page)}`;
+  return vol ? `${long ? 'الجزء' : 'ج'} ${libNumber(vol)}، ${p}` : p;
 }
 
-// العدد مع معدوده: 1 «نتيجة واحدة»، 2 «نتيجتان»، 3–10 «٥ نتائج»، 11+ «٤٢٣٦ نتيجة»
+// العدد مع معدوده: 1 «نتيجة واحدة»، 2 «نتيجتان»، 3–10 «5 نتائج»، 11+ «4236 نتيجة»
 export const COUNTED = {
   results: ['نتيجة واحدة', 'نتيجتان', 'نتائج', 'نتيجة'],
   books: ['كتاب واحد', 'كتابان', 'كتب', 'كتاباً'],
@@ -52,5 +52,5 @@ export function counted(n, [one, two, few, many]) {
   if (n === 1) return one;
   if (n === 2) return two;
   const tail = n % 100;
-  return `${arabicNumber(n)} ${tail >= 3 && tail <= 10 ? few : many}`;
+  return `${libNumber(n)} ${tail >= 3 && tail <= 10 ? few : many}`;
 }

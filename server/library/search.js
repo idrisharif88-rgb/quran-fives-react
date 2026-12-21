@@ -117,6 +117,7 @@ export function listBooks(db) {
       const uploaded = isUploadedUri(uri);
       return {
         ...b,
+        uri,   // ثابت عبر إعادة البناء، بخلاف id — «تابع القراءة» يجد به الكتاب
         ...info,
         ...(dbSection ? { section: dbSection } : {}),
         ...(uploaded ? { name: title, by: author || null, uploaded: true } : {}),
@@ -143,6 +144,10 @@ export function getPassage(db, id) {
     ) SELECT title FROM up ORDER BY depth DESC`).all(p.chapter_id).map((r) => r.title) : [];
   const prevId = stmt(db, 'SELECT id FROM passage WHERE book_id = ? AND seq < ? ORDER BY seq DESC LIMIT 1').get(p.book_id, p.seq)?.id ?? null;
   const nextId = stmt(db, 'SELECT id FROM passage WHERE book_id = ? AND seq > ? ORDER BY seq ASC LIMIT 1').get(p.book_id, p.seq)?.id ?? null;
+  // موضع المقطع في كتابه («تابع القراءة» يرسم به شريط التقدّم)
+  const pos = stmt(db, 'SELECT COUNT(*) AS n FROM passage WHERE book_id = ? AND seq <= ?').get(p.book_id, p.seq).n;
+  const total = stmt(db, 'SELECT COUNT(*) AS n FROM passage WHERE book_id = ?').get(p.book_id).n;
   const { chapter_id, book_id, seq, uri, source, sourceUrl, ...rest } = p; // eslint-disable-line no-unused-vars
-  return { ...rest, book: bookInfo(uri, rest.book).name, ...sourceOf(uri, p.vol, p.page), bookId: book_id, chapterPath: path, prevId, nextId };
+  // bookUri: اسم الكتاب الثابت — أرقام الكتب والمقاطع تتغيّر بإعادة البناء، فموضع القراءة يُحفظ به
+  return { ...rest, book: bookInfo(uri, rest.book).name, ...sourceOf(uri, p.vol, p.page), bookId: book_id, bookUri: uri, pos, total, chapterPath: path, prevId, nextId };
 }

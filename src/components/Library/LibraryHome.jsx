@@ -1,14 +1,16 @@
 import { counted, COUNTED } from '../../utils/libraryText';
 import LibraryRecent from './LibraryRecent';
+import LibraryContinue from './LibraryContinue';
 import AddBookCard from './AddBook/AddBookCard';
 import useLongPressCard from '../../hooks/useLongPressCard';
 
-// قبل البحث: تلميح، عمليات البحث السابقة، والكتب بأقسامها — الضغط على كتاب يحصر البحث فيه.
+// قبل البحث: «تابع القراءة»، تلميح، عمليات البحث السابقة، والكتب بأقسامها — الضغط على كتاب يحصر البحث فيه.
 // المالك: بطاقة «أضف كتاباً» آخر «مؤلفات»، وضغطة طويلة على كتاب أضافه تفتح «عدّل / احذف».
-export default function LibraryHome({ books, sections, recent, onSearch, onForget, onClear, onPickBook, isOwner, importJob, onAddBook, onBookMenu }) {
+export default function LibraryHome({ books, sections, places = [], onOpenPlace, onForgetPlace, recent, onSearch, onForget, onClear, onPickBook, isOwner, importJob, onAddBook, onBookMenu }) {
   const press = useLongPressCard((b) => onBookMenu?.(b));
   return (
     <div className="library-home">
+      <LibraryContinue places={places} onOpen={onOpenPlace} onForget={onForgetPlace} />
       <p className="library-tip">اكتب كلمة أو أكثر. التشكيل لا يلزم، و«الصلاة» تجد «بالصلاة» و«والصلاة». أو اختر كتاباً لتبحث فيه وحده.</p>
       <LibraryRecent recent={recent} onSearch={onSearch} onForget={onForget} onClear={onClear} />
       {sections.map((s) => {

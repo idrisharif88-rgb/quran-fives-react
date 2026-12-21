@@ -11,6 +11,7 @@ import LibraryBookSheet from './LibraryBookSheet';
 import AddBookSheet from './AddBook/AddBookSheet';
 import BookActionsSheet from './AddBook/BookActionsSheet';
 import useBookImport from '../../hooks/useBookImport';
+import useLibraryPlaces from '../../hooks/useLibraryPlaces';
 import './Library.css';
 import './LibraryBrowse.css';
 
@@ -28,6 +29,8 @@ export default function Library({ onClose, backRef, isOwner = false, canVoice = 
     onDone: (job) => { setAddOpen(false); imp.dismiss(); s.retry(); setNotice(`✓ أُضيف «${job.meta?.title || 'الكتاب'}»`); },
   });
   const inputRef = useRef(null);
+  const readerBackRef = useRef(null);
+  const places = useLibraryPlaces(s.books);
   const hasQuery = Boolean(s.query.trim());
 
   useEffect(() => {
@@ -36,13 +39,25 @@ export default function Library({ onClose, backRef, isOwner = false, canVoice = 
     return () => clearTimeout(t);
   }, [notice]);
 
-  // الرجوع: الأوراق ← اللوحة ← النص ← البحث ← إغلاق المكتبة
+  // إغلاق القارئ: الشريط يُظهر الموضع الجديد
+  const { refresh: refreshPlaces } = places;
+  useEffect(() => { if (!openId) refreshPlaces(); }, [openId, refreshPlaces]);
+
+  // «تابع القراءة»: رقم المقطع، أو صفحته إن تغيّرت أرقام المكتبة
+  const openPlace = async (place) => {
+    try { setOpenId(await places.resolve(place)); } catch (e) {
+      setNotice(e.kind === 'offline' ? 'لا اتصال بالإنترنت' : 'تعذّر فتح الكتاب');
+    }
+  };
+
+  // الرجوع: الأوراق ← اللوحة ← ورقة القارئ ← النص ← البحث ← إغلاق المكتبة
   useEffect(() => {
     if (!backRef) return undefined;
     const back = () => {
       if (menuBook) setMenuBook(null);
       else if (addOpen) setAddOpen(false);
       else if (sheetOpen) setSheetOpen(false);
+      else if (openId && readerBackRef.current) readerBackRef.current();
       else if (openId) setOpenId(null);
       else if (hasQuery || s.selected.length) { s.setQuery(''); s.setSelected([]); }
       else onClose();
@@ -57,7 +72,7 @@ export default function Library({ onClose, backRef, isOwner = false, canVoice = 
   if (openId) {
     return (
       <div className="library-overlay" dir="rtl">
-        <LibraryReader key={openId} id={openId} query={s.query} onBack={() => setOpenId(null)} canVoice={canVoice} />
+        <LibraryReader key={openId} id={openId} query={s.query} onBack={() => setOpenId(null)} canVoice={canVoice} backRef={readerBackRef} />
       </div>
     );
   }
@@ -87,7 +102,7 @@ export default function Library({ onClose, backRef, isOwner = false, canVoice = 
           </label>
           <button type="button" className="library-books-btn" onClick={() => setSheetOpen(true)} aria-label="اختر الكتب">
             <BooksIcon />
-            {s.selected.length > 0 && <span className="library-badge">{s.selected.length.toLocaleString('ar-EG')}</span>}
+            {s.selected.length > 0 && <span className="library-badge">{s.selected.length}</span>}
           </button>
         </div>
 
@@ -101,6 +116,9 @@ export default function Library({ onClose, backRef, isOwner = false, canVoice = 
           <LibraryHome
             books={s.books}
             sections={s.sections}
+            places={places.list}
+            onOpenPlace={openPlace}
+            onForgetPlace={places.forget}
             recent={s.recent}
             onSearch={(q) => s.setQuery(q)}
             onForget={s.forget}

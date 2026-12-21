@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { arabicNumber, counted, COUNTED } from '../../utils/libraryText';
+import { libNumber, counted, COUNTED } from '../../utils/libraryText';
 
 // لوحة اختيار الكتب: الأقسام والكتب بمربعات اختيار وعدد نتائج كلٍّ (إن كان هناك بحث)
 export default function LibraryBookSheet({ books, sections, counts, selected, hasQuery, onApply, onClose }) {
@@ -37,13 +37,13 @@ export default function LibraryBookSheet({ books, sections, counts, selected, ha
                   <input type="checkbox" checked={all} ref={(el) => { if (el) el.indeterminate = some && !all; }}
                     onChange={(e) => toggle(ids, e.target.checked)} />
                   {sec.name}
-                  {hasQuery && <span className="library-n">{arabicNumber(ids.reduce((n, id) => n + countOf(id), 0))}</span>}
+                  {hasQuery && <span className="library-n">{libNumber(ids.reduce((n, id) => n + countOf(id), 0))}</span>}
                 </label>
                 {inSec.map((b) => (
                   <label key={b.id} className={`library-opt ${hasQuery && !countOf(b.id) ? 'zero' : ''}`.trim()}>
                     <input type="checkbox" checked={draft.has(b.id)} onChange={(e) => toggle([b.id], e.target.checked)} />
                     {b.name}
-                    {hasQuery && <span className="library-n">{arabicNumber(countOf(b.id))}</span>}
+                    {hasQuery && <span className="library-n">{libNumber(countOf(b.id))}</span>}
                   </label>
                 ))}
               </fieldset>
