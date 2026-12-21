@@ -1,0 +1,26 @@
+/* مزامنة الحالة عبر QR (QRSync) */
+.audio-settings-overlay.qr-overlay { z-index: 10000; }
+.audio-settings-card.qr-card { max-width: 400px; }
+.audio-settings-card.qr-card-scroll { max-height: calc(90 * var(--vh)); overflow-y: auto; }
+.surah-count-mode-switch.qr-modes { display: flex; gap: 10px; margin-bottom: 20px; }
+.surah-count-mode-switch.qr-modes > button { flex: 1; }
+.qr-col { display: flex; flex-direction: column; align-items: center; gap: 15px; }
+.qr-box { padding: 20px 15px; border: 1px solid var(--app-border); border-radius: var(--r-sm); background: var(--app-surface-2); }
+.qr-box-camera { width: 100%; padding: 15px; }
+.qr-box-camera > .khmasiyat-quiz-btn { width: 100%; }
+.qr-text { margin: 0; text-align: center; font-size: var(--fs-md); line-height: 1.6; color: var(--app-text); }
+.qr-text-sm { font-size: var(--fs-base); }
+.qr-hint { text-align: center; font-size: var(--fs-base); color: var(--app-muted); }
+.qr-error { margin: 0; text-align: center; font-size: var(--fs-base); color: var(--app-danger); }
+/* الرمز وقارئ الكاميرا على أبيض دائماً: الكاميرات تقرأ الرمز الداكن على الفاتح */
+.qr-code { padding: 16px; border-radius: var(--r-sm); background: #ffffff; }
+.qr-code-svg { display: block; width: 100%; max-width: 256px; height: auto; }
+.qr-reader { width: 100%; max-width: 300px; overflow: hidden; border-radius: var(--r-sm); background: #ffffff; color: #000000; }
+.qr-retry { gap: 10px; width: 100%; margin-top: 10px; }
+.qr-actions.qr-actions { margin-top: 20px; }
+.khmasiyat-quiz-btn.qr-wide { width: 100%; }
+.audio-settings-title.qr-error-title { color: var(--app-danger); }
+.qr-error-detail {
+  overflow-x: auto; padding: 10px; border-radius: var(--r-xs); direction: ltr; text-align: left;
+  font-size: var(--fs-base); background: var(--app-surface-2); color: var(--app-text);
+}

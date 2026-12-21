@@ -1,0 +1,6 @@
+/* الاختبارات الخمسة: شريط النتيجة (صحيح / خاطئ) مشترك بينها */
+.khmasiyat-quiz-progress.quiz-score { display: flex; justify-content: center; align-items: center; gap: 20px; flex-wrap: wrap; }
+/* لون التطبيق نصّاً: accent-ink (الذهبي الفاتح لا يُقرأ على سطح فاتح) */
+.quiz-score-ok { color: var(--app-accent-ink); }
+.quiz-score-bad { color: var(--app-danger); }
+.khmasiyat-quiz-verse.quiz-verse-large { font-size: 1.5rem; text-align: center; }

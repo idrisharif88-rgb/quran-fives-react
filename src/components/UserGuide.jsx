@@ -1,4 +1,5 @@
 import React from 'react';
+import './UserGuide.css';
 
 // «طريقة الاستخدام» في شرح البرنامج: خطوات قصيرة لكل قسم من التطبيق.
 // ميزة جديدة تُضاف إلى التطبيق يُضاف شرحها هنا في قسمها.
@@ -83,14 +84,14 @@ const SECTIONS = [
 
 export default function UserGuide() {
   return (
-    <div style={{ fontSize: '1.1rem' }}>
+    <div className="user-guide">
       {SECTIONS.map((section, i) => (
         <React.Fragment key={section.title}>
-          {i > 0 && <hr style={{ borderColor: 'var(--app-border)', margin: '20px 0' }} />}
-          <h3 style={{ color: 'var(--app-accent)', marginTop: i === 0 ? '0' : undefined }}>{section.title}</h3>
-          <ol style={{ paddingRight: '20px', margin: '10px 0' }}>
+          {i > 0 && <hr />}
+          <h3>{section.title}</h3>
+          <ol>
             {section.points.map((point) => (
-              <li key={point} style={{ marginBottom: '8px' }}>{point}</li>
+              <li key={point}>{point}</li>
             ))}
           </ol>
         </React.Fragment>

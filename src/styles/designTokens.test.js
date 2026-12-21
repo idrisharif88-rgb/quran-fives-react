@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import baseline from './designTokens.baseline.json';
 
 // Ratchet: hand-typed colours, font sizes, corners and neutral shadows may only go down.
 // A new stylesheet starts at zero — use the tokens (src/styles/tokens.css, colour tokens in App.css).
 // After removing some, refresh the baseline: UPDATE_DESIGN_BASELINE=1 npx vitest run src/styles/designTokens.test.js
-const ROOT = join(__dirname, '..');
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, '..');
 const EXEMPT = new Set(['styles/fonts.css', 'styles/tokens.css', 'styles/themes.css']);   // generated, or where tokens are defined
 
 const RULES = {
@@ -26,7 +28,8 @@ export function countAll() {
   for (const file of cssFiles(ROOT)) {
     const key = relative(ROOT, file);
     if (EXEMPT.has(key)) continue;
-    const css = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    // comments, and a value given only as a var() fallback (var(--app-x, #fff)), don't count
+    const css = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/var\((--[\w-]+),[^()]*\)/g, 'var($1)');
     const counts = Object.fromEntries(Object.entries(RULES).map(([k, re]) => [k, (css.match(re) || []).length]).filter(([, n]) => n));
     if (Object.keys(counts).length) out[key] = counts;
   }
@@ -35,7 +38,7 @@ export function countAll() {
 
 describe('design tokens', () => {
   const now = countAll();
-  if (process.env.UPDATE_DESIGN_BASELINE) writeFileSync(join(__dirname, 'designTokens.baseline.json'), JSON.stringify(now, null, 2) + '\n');
+  if (globalThis.process?.env.UPDATE_DESIGN_BASELINE) writeFileSync(join(HERE, 'designTokens.baseline.json'), JSON.stringify(now, null, 2) + '\n');
 
   it('no stylesheet adds hand-typed colours, sizes, corners or shadows', () => {
     const grew = [];

@@ -23,9 +23,6 @@
   "components/ContactUs/ContactUs.css": {
     "colour": 1
   },
-  "components/CornerNav.css": {
-    "colour": 1
-  },
   "components/CounterFivesMarks.css": {
     "colour": 2
   },
@@ -42,10 +39,10 @@
     "colour": 4
   },
   "components/DuaEditor.css": {
-    "colour": 19
+    "colour": 7
   },
   "components/GoogleBackup/GoogleBackup.css": {
-    "colour": 2
+    "colour": 1
   },
   "components/JuzResults.css": {
     "colour": 1
@@ -54,16 +51,16 @@
     "colour": 7
   },
   "components/LapSheet.css": {
-    "colour": 9
+    "colour": 8
   },
   "components/Library/AddBook/AddBook.css": {
-    "colour": 5
-  },
-  "components/Library/LibraryBrowse.css": {
-    "colour": 1
+    "colour": 3
   },
   "components/PageNav/PageNavSettings.css": {
     "colour": 1
+  },
+  "components/QRSync.css": {
+    "colour": 3
   },
   "components/QuranSearch.css": {
     "colour": 14
@@ -108,7 +105,7 @@
     "colour": 1
   },
   "components/VerseNotesBack.css": {
-    "colour": 2
+    "colour": 1
   },
   "components/VersesRead/VersesReadPage.css": {
     "colour": 6
@@ -123,22 +120,16 @@
     "colour": 1
   },
   "components/hifz/HifzContacts.css": {
-    "colour": 20
-  },
-  "components/hifz/HifzHome.css": {
-    "colour": 3
+    "colour": 10
   },
   "components/hifz/HifzRecorder.css": {
-    "colour": 4
+    "colour": 3
   },
   "components/hifz/HifzReminderSettings.css": {
     "colour": 1
   },
   "components/hifz/HifzScreen.css": {
-    "colour": 9
-  },
-  "components/hifz/HifzSteps.css": {
-    "colour": 1
+    "colour": 7
   },
   "components/hifz/HifzTrialBar.css": {
     "colour": 1
@@ -147,7 +138,7 @@
     "colour": 3
   },
   "components/mushaf/MushafReader.css": {
-    "colour": 9
+    "colour": 7
   },
   "splash/splashScreen.css": {
     "colour": 3

@@ -1,0 +1,12 @@
+/* شاشة الانهيار (ErrorBoundary): قد تُرسم خارج .app-container، فلكلّ لون بديل */
+.crash-screen {
+  min-height: calc(100 * var(--vh)); margin: auto; padding: 2rem; text-align: center;
+  font-family: 'Tajawal', sans-serif; background: var(--app-bg, #f4f6f8); color: var(--app-text, #1f2937);
+}
+.crash-screen h1 { font-size: 2rem; color: var(--app-text-strong, #0f172a); }
+.crash-screen p { font-size: 1.2rem; color: var(--app-muted, #6b7280); }
+.crash-screen button {
+  margin-top: 1rem; padding: 12px 24px; border: 0; border-radius: var(--r-md, 12px); cursor: pointer;
+  background: var(--app-accent-deep, #006400); color: var(--app-accent-deep-contrast, #ffffff);
+  font: 700 1rem 'Tajawal', sans-serif;
+}

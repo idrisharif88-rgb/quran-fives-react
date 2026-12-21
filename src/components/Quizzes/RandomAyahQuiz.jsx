@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
-import CustomKeyboard from '../components/CustomKeyboard';
-import { useCustomKeyboard } from '../hooks/useCustomKeyboard';
-import { QURAN_VERSES } from '../data/quranVerses';
-import { buildShuffledIndices, evaluateRandomAyahAnswer, quizNotice } from './quizUtils';
-import QuizNotice from '../components/QuizNotice';
-import { RANDOM_AYAH_QUIZ_STORAGE_KEY, loadStoredState, saveStoredState } from './persistence';
+import CustomKeyboard from '../CustomKeyboard';
+import { useCustomKeyboard } from '../../hooks/useCustomKeyboard';
+import { QURAN_VERSES } from '../../data/quranVerses';
+import { buildShuffledIndices, evaluateRandomAyahAnswer, quizNotice } from '../../utils/quizUtils';
+import QuizNotice from '../QuizNotice';
+import { RANDOM_AYAH_QUIZ_STORAGE_KEY, loadStoredState, saveStoredState } from '../../utils/persistence';
+import './Quizzes.css';
 
 export default function RandomAyahQuiz({ onClose, backRef }) {
   const [persistedQuizState] = useState(() => loadStoredState(RANDOM_AYAH_QUIZ_STORAGE_KEY) || {});
@@ -231,10 +232,10 @@ export default function RandomAyahQuiz({ onClose, backRef }) {
         />
         <button type="button" className="khmasiyat-quiz-btn secondary khmasiyat-range-apply" onClick={() => { keyboard.closeKeyboard(); createRandomAyahQuestion(true); }}>تطبيق</button>
       </div>
-      <div className="khmasiyat-quiz-progress" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '20px', flexWrap: 'wrap' }}>
+      <div className="khmasiyat-quiz-progress quiz-score">
         <span>المتبقي: {randomAyahRemainingCount}</span>
-        <span style={{ color: 'var(--app-accent)' }}>صحيح: {correctCount}</span>
-        <span style={{ color: 'var(--app-danger)' }}>خاطئ: {incorrectCount}</span>
+        <span className="quiz-score-ok">صحيح: {correctCount}</span>
+        <span className="quiz-score-bad">خاطئ: {incorrectCount}</span>
         <button type="button" className="quiz-stat-reset-btn" onClick={() => { setCorrectCount(0); setIncorrectCount(0); }} title="تصفير العداد">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
             <path d="M12 5V2L7 7l5 5V8c2.97 0 5.44 2.16 5.91 5h2.02A8.004 8.004 0 0 0 12 5zm-5.91 6H4.07A8.004 8.004 0 0 0 12 19v3l5-5-5-5v3c-2.97 0-5.44-2.16-5.91-5z"/>
