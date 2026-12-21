@@ -47,7 +47,52 @@ export const searchLibrary = (q, opts = {}, signal) => {
 // { groups: [{ bookId, book, count, hits }], counts: { [bookId]: n } }
 export const fetchLibraryGrouped = (q, opts = {}, signal) => get(`grouped?${queryOf(q, opts)}`, signal);
 
-export const fetchLibraryPassage = (id, signal) => get(`passage/${id}`, signal);
+// المقاطع في ذاكرة الجلسة: الرجوع إلى مقطع مقروء فوريّ، والتالي يُجلب قبل أن يُطلب.
+// ذاكرة لا تخزين: إعادة بناء المكتبة تغيّر أرقام المقاطع، فلا تُحفظ بعد إغلاق التطبيق.
+const MAX_CACHED = 150;
+const cache = new Map();      // id → المقطع (الأقدم أولاً)
+const inflight = new Map();   // id → وعد جارٍ، يشترك فيه الطلب والجلب المسبق
+
+const remember = (p) => {
+  cache.delete(p.id);
+  cache.set(p.id, p);
+  if (cache.size > MAX_CACHED) cache.delete(cache.keys().next().value);
+  return p;
+};
+
+const load = (id) => {
+  if (!inflight.has(id)) {
+    inflight.set(id, get(`passage/${id}`).then(remember).finally(() => inflight.delete(id)));
+  }
+  return inflight.get(id);
+};
+
+// الإلغاء يخصّ من طلب: الطلب المشترك يكمل ويُحفظ لغيره
+const abortable = (promise, signal) => (!signal ? promise : new Promise((resolve, reject) => {
+  const stop = () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' }));
+  if (signal.aborted) return stop();
+  signal.addEventListener('abort', stop, { once: true });
+  promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', stop));
+}));
+
+/** المقطع إن كان في الذاكرة، بلا طلب */
+export const peekPassage = (id) => cache.get(id) ?? null;
+
+export function fetchLibraryPassage(id, signal) {
+  const hit = cache.get(id);
+  if (hit) return Promise.resolve(remember(hit));
+  return abortable(load(id), signal);
+}
+
+/** يجلب مقطعاً في الخلفية؛ الخطأ يُتجاهل (يُعاد حين يُطلب فعلاً) */
+export function prefetchPassage(id) {
+  if (!id || cache.has(id)) return Promise.resolve(cache.get(id) ?? null);
+  return load(id).catch(() => null);
+}
 
 // «اقرأ من البداية»: { first: رقم أوّل مقطع، chapters: [{ title, passageId, vol, page }] }
 export const fetchBookContents = (bookId, signal) => get(`book/${bookId}/contents`, signal);
+
+// «اذهب إلى صفحة»: { vols: [{ vol, from, to }] } ثم { passageId, vol, page, exact }
+export const fetchBookPages = (bookId, signal) => get(`book/${bookId}/pages`, signal);
+export const fetchPassageAtPage = (bookId, vol, page, signal) => get(`book/${bookId}/at?vol=${vol}&page=${page}`, signal);

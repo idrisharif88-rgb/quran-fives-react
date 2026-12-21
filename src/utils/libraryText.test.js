@@ -24,13 +24,13 @@ describe('libraryText', () => {
   it('agrees numbers with their noun', () => {
     expect(counted(1, COUNTED.results)).toBe('نتيجة واحدة');
     expect(counted(2, COUNTED.books)).toBe('كتابان');
-    expect(counted(10, COUNTED.results)).toBe('١٠ نتائج');
-    expect(counted(13, COUNTED.books)).toBe('١٣ كتاباً');
-    expect(counted(4236, COUNTED.results)).toBe('٤٢٣٦ نتيجة');
-    expect(counted(105, COUNTED.results)).toBe('١٠٥ نتائج');
+    expect(counted(10, COUNTED.results)).toBe('10 نتائج');
+    expect(counted(13, COUNTED.books)).toBe('13 كتاباً');
+    expect(counted(4236, COUNTED.results)).toBe('4236 نتيجة');
+    expect(counted(105, COUNTED.results)).toBe('105 نتائج');
   });
   it('drops volume 0', () => {
-    expect(placeLabel({ vol: 2, page: 493 })).toBe('ج ٢، ص ٤٩٣');
-    expect(placeLabel({ vol: 0, page: 594 })).toBe('ص ٥٩٤');
+    expect(placeLabel({ vol: 2, page: 493 })).toBe('ج 2، ص 493');
+    expect(placeLabel({ vol: 0, page: 594 })).toBe('ص 594');
   });
 });

@@ -20,6 +20,7 @@ export const DATA_SECTIONS = [
   { id: 'quizzes', label: 'الاختبارات', on: true, state: ['activeAyahTest', 'activePageStartsTest'], local: [L('khmasiyat-quiz-v1'), L('random-ayah-quiz-v1'), L('surah-count-quiz-v1'), L('page-starts-quiz-v1'), 'quran_fives_surah_names_quiz_state'] },
   { id: 'reading', label: 'موضع القراءة', on: true, state: ['currentIndex', 'viewMode', 'surahFivesIndex', 'sharedGroupIndex', 'stepSize', 'currentPageIndex', 'currentPageEndIndex', 'mushafPage', 'jumpInput', 'pageJumpInput'] },
   { id: 'libraryRecent', label: 'عمليات البحث في المكتبة', on: false, local: [L('library-recent-v1')] },
+  { id: 'libraryPlaces', label: 'مواضع القراءة في المكتبة', on: false, local: [L('library-places-v1')] },
   { id: 'ijazat', label: 'إجازاتي', on: false, state: ['ijazat'], files: 'ijaza' },
   { id: 'hifzContacts', label: 'جهات اتصال الحفظ', on: false, state: ['hifzContacts'] },
   { id: 'notebook', label: 'دفتر التحديثات', on: false, local: [L('updates-notebook-v1')] },

@@ -24,6 +24,7 @@ export const SESSION_STORAGE_KEYS = [
   'quran-fives-hifz-home-v1',          // رئيسية الحفظ: مسبحتي وآية التفسير وكتابه
   'quran-fives-khatma-pages-v1',       // الصفحات المنقورة لتقدّم الختمة
   'quran-fives-library-recent-v1',     // عمليات البحث السابقة في المكتبة
+  'quran-fives-library-places-v1',     // «تابع القراءة» في المكتبة
   'quran-fives-verses-read-v1',        // الآيات المقروءة كل يوم في العدّاد
   'quran-fives-read-ranges-v1',        // الآيات المقروءة بأعيانها منذ الختمة (readRanges.js)
   'quran-fives-agent-chats-v1',        // محادثات «المساعد» (agentChats.js) — على الجهاز وحده

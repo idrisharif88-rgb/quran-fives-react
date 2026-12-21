@@ -118,7 +118,12 @@
 
 .library-crumbs { display: flex; flex-wrap: wrap; gap: 4px; padding: 12px 16px 0; font-size: 13px; color: var(--app-muted); }
 .library-crumbs b { color: var(--app-text-strong); font-weight: 500; }
-.library-page-tag { padding: 10px 16px 0; font-size: 13px; font-weight: 700; color: var(--app-accent-ink); }
+/* شارة الصفحة: تفتح «اذهب إلى صفحة» */
+.library-page-tag {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; margin: 10px 16px 0; padding: 4px 12px;
+  border: 0; border-radius: 999px; background: var(--app-accent-glow); color: var(--app-accent-ink);
+  font: 700 13px 'Tajawal', sans-serif; cursor: pointer;
+}
 .library-body {
   flex: 1;
   margin: 0;
