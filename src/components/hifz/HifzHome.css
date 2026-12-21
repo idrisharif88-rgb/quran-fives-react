@@ -64,7 +64,7 @@
 
 .hifz-arch-mid span,
 .hifz-home-meta {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--app-muted);
 }
 
@@ -83,7 +83,7 @@
   gap: 4px;
   padding: 16px 14px;
   border: none;
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   background: var(--app-accent-deep);
   color: var(--app-accent-deep-contrast, #ffffff);
   font-family: inherit;
@@ -91,12 +91,12 @@
 }
 
 .hifz-home-cta strong {
-  font-size: 19px;
+  font-size: var(--fs-2xl);
   font-weight: 900;
 }
 
 .hifz-home-cta span {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   line-height: 1.6;
   opacity: 0.92;
   text-align: center;
@@ -118,7 +118,7 @@
   min-width: 0;
   padding: 14px 6px 12px;
   border: 1px solid var(--app-border);
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   background: var(--app-surface);
   color: var(--app-text);
   font-family: inherit;
@@ -138,7 +138,7 @@
 
 .hifz-home-tile em {
   font-style: normal;
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 900;
   color: var(--app-text-strong);
 }
@@ -157,7 +157,7 @@
 }
 
 .hifz-home-tile b {
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 900;
   color: var(--app-text-strong);
 }
@@ -167,7 +167,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   color: var(--app-muted);
 }
 
@@ -177,7 +177,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--app-muted);
 }
@@ -190,7 +190,7 @@
 .hifz-home-note,
 .hifz-home-empty {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   line-height: 1.7;
   color: var(--app-muted);
 }
@@ -198,7 +198,7 @@
 .hifz-home-empty {
   padding: 10px 12px;
   border: 1px dashed var(--app-border-strong);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   text-align: center;
 }
 
@@ -211,7 +211,7 @@
   border-radius: 50%;
   background: var(--app-surface);
   color: var(--app-danger);
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 900;
   cursor: pointer;
 }
@@ -274,7 +274,7 @@
 }
 
 .hifz-tasbeeh-tap span span {
-  font-size: 15px;
+  font-size: var(--fs-md);
   color: var(--app-muted);
 }
 
@@ -288,7 +288,7 @@
 }
 
 .hifz-tasbeeh-zikr {
-  font-size: 24px;
+  font-size: var(--fs-3xl);
   font-weight: 900;
   line-height: 1.7;
   text-align: center;
@@ -316,11 +316,11 @@
   min-width: 0;
   padding: 8px 12px;
   border: 1.5px solid var(--app-border);
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   background: var(--app-surface-2);
   color: var(--app-text-strong);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 700;
   cursor: pointer;
 }
@@ -351,7 +351,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 10px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--app-surface-2);
 }
 
@@ -364,7 +364,7 @@
   margin: 0;
   padding-right: 12px;
   border-right: 3px solid var(--app-accent-ink);
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: 700;
   line-height: 1.95;
   color: var(--app-text-strong);
@@ -387,7 +387,7 @@
   background: none;
   color: var(--app-accent-ink);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 900;
   cursor: pointer;
 }

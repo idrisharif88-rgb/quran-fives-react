@@ -2,14 +2,14 @@
 
 .startup-sync-lead {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-base);
   line-height: 1.7;
   color: var(--app-text);
 }
 
 .startup-sync-note {
   margin: 0;
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--app-warn);
   text-align: center;
@@ -17,7 +17,7 @@
 
 .startup-sync-error {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--app-danger);
   text-align: center;
@@ -32,12 +32,12 @@
 .startup-sync-btn {
   width: 100%;
   padding: 12px 10px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   border: 1.5px solid var(--app-border);
   background: var(--app-surface-2);
   color: var(--app-text);
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 800;
   cursor: pointer;
 }
@@ -57,7 +57,7 @@
 }
 
 .startup-sync-btn--later {
-  font-size: 13.5px;
+  font-size: var(--fs-base);
   font-weight: 700;
   color: var(--app-muted);
   background: none;

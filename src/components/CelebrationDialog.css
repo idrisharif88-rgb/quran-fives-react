@@ -13,7 +13,7 @@
 
 .celebration-message {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.8;
   color: var(--app-text);
 }
@@ -32,12 +32,12 @@
   gap: 2px;
   padding: 10px 4px;
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--app-surface-2);
 }
 
 .celebration-stats strong {
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   line-height: 1.1;
   color: var(--app-text-strong);
   font-variant-numeric: tabular-nums;
@@ -47,7 +47,7 @@
 .celebration-stats .bad strong { color: var(--app-danger); }
 
 .celebration-stats span {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--app-muted);
 }
 
@@ -61,11 +61,11 @@
   flex: 1;
   padding: 11px 12px;
   border: 1px solid var(--app-border);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--app-surface-2);
   color: var(--app-text);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 800;
   cursor: pointer;
 }

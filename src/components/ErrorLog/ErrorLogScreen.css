@@ -12,11 +12,11 @@
 
 .errorlog-chip {
   border: 1.5px solid var(--app-accent-ink);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: transparent;
   color: var(--app-accent-ink);
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 800;
   padding: 4px 12px;
   cursor: pointer;
@@ -33,7 +33,7 @@
   align-items: center;
   gap: 6px;
   font-weight: 800;
-  font-size: 14px;
+  font-size: var(--fs-base);
   color: var(--app-accent-ink);
 }
 
@@ -42,7 +42,7 @@
 .errorlog-empty,
 .errorlog-summary {
   color: var(--app-muted);
-  font-size: 14px;
+  font-size: var(--fs-base);
   text-align: center;
   margin: 18px 0;
 }
@@ -60,7 +60,7 @@
 
 .errorlog-row {
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--app-surface);
   overflow: hidden;
 }
@@ -81,10 +81,10 @@
 
 .errorlog-kind {
   align-self: flex-start;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 800;
   padding: 1px 8px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--app-surface-2);
   color: var(--app-accent-ink);
 }
@@ -94,20 +94,20 @@
 
 .errorlog-msg {
   font-family: ui-monospace, monospace;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   word-break: break-word;
   text-align: left;
 }
 
 .errorlog-meta {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--app-muted);
 }
 
 .errorlog-detail {
   border-top: 1px solid var(--app-border);
   padding: 8px 12px 12px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -118,9 +118,9 @@
 .errorlog-stack {
   margin: 6px 0 0;
   padding: 8px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: var(--app-surface-2);
-  font-size: 11px;
+  font-size: var(--fs-2xs);
   white-space: pre-wrap;
   word-break: break-all;
   max-height: 220px;
@@ -142,7 +142,7 @@
   gap: 8px;
   margin-bottom: 10px;
   font-weight: 800;
-  font-size: 14px;
+  font-size: var(--fs-base);
   color: var(--app-accent-ink);
 }
 
@@ -151,11 +151,11 @@
   min-width: 0;
   padding: 8px 10px;
   border: 1.5px solid var(--app-border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--app-surface);
   color: var(--app-text);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-base);
 }
 
 .errorlog-devices {
@@ -178,7 +178,7 @@
 .errorlog-device-pen {
   flex: 0 0 38px;
   border: 1px solid var(--app-border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--app-surface);
   color: var(--app-accent-ink);
   display: grid;
@@ -198,11 +198,11 @@
   min-width: 0;
   padding: 8px 10px;
   border: 1.5px solid var(--app-accent-ink);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--app-surface);
   color: var(--app-text);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-base);
 }
 
 .errorlog-device-btn {
@@ -214,7 +214,7 @@
   gap: 10px;
   padding: 8px 10px;
   border: 1px solid var(--app-border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--app-surface-2);
   color: var(--app-text);
   font-family: inherit;
@@ -240,13 +240,13 @@
 
 .errorlog-device-name {
   font-weight: 800;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   overflow-wrap: anywhere;
   text-align: right;
 }
 
 .errorlog-device-sub {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--app-muted);
   overflow-wrap: anywhere;
 }
@@ -256,11 +256,11 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--app-accent-ink);
 }
 
 .errorlog-device-count small {
-  font-size: 11px;
+  font-size: var(--fs-2xs);
   color: var(--app-muted);
 }

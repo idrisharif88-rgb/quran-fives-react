@@ -2,68 +2,68 @@
 .addbook-card { align-items: center; justify-content: center; text-align: center; border: 2px dashed var(--app-accent-ink); background: none; color: var(--app-accent-ink); min-height: 72px; }
 .addbook-file {
   width: 100%; display: flex; align-items: center; gap: 12px; margin: 10px 0 6px; padding: 12px; cursor: pointer; text-align: right;
-  border: 1px solid var(--app-accent-border); border-radius: 14px; background: var(--app-accent-glow); color: var(--app-accent-ink); font: inherit;
+  border: 1px solid var(--app-accent-border); border-radius: var(--r-lg); background: var(--app-accent-glow); color: var(--app-accent-ink); font: inherit;
 }
 .addbook-file span { display: flex; flex-direction: column; min-width: 0; }
-.addbook-file b { font-size: 15px; color: var(--app-text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.addbook-file small { font-size: 12.5px; color: var(--app-muted); }
+.addbook-file b { font-size: var(--fs-md); color: var(--app-text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.addbook-file small { font-size: var(--fs-sm); color: var(--app-muted); }
 .addbook-fields { display: flex; flex-direction: column; gap: 10px; margin: 8px 0; }
-.addbook-label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--app-muted); }
+.addbook-label { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-sm); color: var(--app-muted); }
 .addbook-input {
-  height: 44px; padding: 0 12px; border: 1px solid var(--app-accent-border); border-radius: 10px;
+  height: 44px; padding: 0 12px; border: 1px solid var(--app-accent-border); border-radius: var(--r-md);
   background: var(--app-surface); color: var(--app-text); font: 500 15px 'Tajawal', sans-serif;
 }
-.addbook-switch { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; font-size: 15px; font-weight: 700; color: var(--app-text-strong); }
+.addbook-switch { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; font-size: var(--fs-md); font-weight: 700; color: var(--app-text-strong); }
 .addbook-switch input { width: 22px; height: 22px; accent-color: var(--app-accent-deep); }
-.addbook-hint { margin: 4px 0; font-size: 12.5px; color: var(--app-muted); line-height: 1.6; }
-.addbook-warn { margin: 8px 0; padding: 8px 10px; border-radius: 10px; font-size: 14px; background: var(--app-surface-2); color: var(--app-warn, #b45309); border: 1px solid currentColor; }
+.addbook-hint { margin: 4px 0; font-size: var(--fs-sm); color: var(--app-muted); line-height: 1.6; }
+.addbook-warn { margin: 8px 0; padding: 8px 10px; border-radius: var(--r-md); font-size: var(--fs-base); background: var(--app-surface-2); color: var(--app-warn, #b45309); border: 1px solid currentColor; }
 .addbook-actions { display: flex; flex-direction: column; gap: 4px; }
 .addbook-text { height: 40px; border: 0; background: none; color: var(--app-muted); font: 500 15px 'Tajawal', sans-serif; cursor: pointer; }
 .addbook-secondary {
-  width: 100%; height: 42px; margin: 6px 0; border: 1px solid var(--app-accent-ink); border-radius: 12px; background: none;
+  width: 100%; height: 42px; margin: 6px 0; border: 1px solid var(--app-accent-ink); border-radius: var(--r-md); background: none;
   color: var(--app-accent-ink); font: 700 14.5px 'Tajawal', sans-serif; cursor: pointer;
 }
 .addbook-step { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; }
-.addbook-step h3 { margin: 0; font-size: 16px; color: var(--app-text-strong); }
-.addbook-step p { margin: 0; font-size: 14px; color: var(--app-text); line-height: 1.7; }
-.addbook-bar { height: 8px; border-radius: 4px; background: var(--app-accent-glow); overflow: hidden; }
+.addbook-step h3 { margin: 0; font-size: var(--fs-lg); color: var(--app-text-strong); }
+.addbook-step p { margin: 0; font-size: var(--fs-base); color: var(--app-text); line-height: 1.7; }
+.addbook-bar { height: 8px; border-radius: var(--r-xs); background: var(--app-accent-glow); overflow: hidden; }
 .addbook-bar i { display: block; height: 100%; background: var(--app-accent-deep); transition: width 0.3s ease; }
 .addbook-bar i.is-busy { animation: addbook-busy 1.2s ease-in-out infinite alternate; }
 @keyframes addbook-busy { from { margin-inline-start: 0; } to { margin-inline-start: 65%; } }
 @media (prefers-reduced-motion: reduce) { .addbook-bar i.is-busy { animation: none; } }
-.addbook-box { border: 1px solid var(--app-accent-border); border-radius: 12px; padding: 4px 12px; }
-.addbook-row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; font-size: 14px; color: var(--app-text); border-bottom: 1px solid var(--app-accent-border); }
+.addbook-box { border: 1px solid var(--app-accent-border); border-radius: var(--r-md); padding: 4px 12px; }
+.addbook-row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; font-size: var(--fs-base); color: var(--app-text); border-bottom: 1px solid var(--app-accent-border); }
 .addbook-row:last-child { border-bottom: 0; }
 .addbook-row b { font-variant-numeric: tabular-nums; }
-.addbook-row.is-strong b { color: var(--app-accent-ink); font-size: 15px; }
+.addbook-row.is-strong b { color: var(--app-accent-ink); font-size: var(--fs-md); }
 .addbook-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .addbook-sample {
   max-height: calc(30 * var(--vh, 1vh)); overflow-y: auto; padding: 10px 12px; white-space: pre-wrap;
-  border: 1px solid var(--app-accent-border); border-radius: 12px; background: var(--app-surface-2);
-  font-family: var(--app-font-family, 'Tajawal', sans-serif); font-size: 16px; line-height: 1.9; color: var(--app-text);
+  border: 1px solid var(--app-accent-border); border-radius: var(--r-md); background: var(--app-surface-2);
+  font-family: var(--app-font-family, 'Tajawal', sans-serif); font-size: var(--fs-lg); line-height: 1.9; color: var(--app-text);
 }
 .addbook-menu { display: flex; flex-direction: column; padding: 6px 0; }
 .addbook-menu button { height: 50px; border: 0; border-bottom: 1px solid var(--app-accent-border); background: none; text-align: right; font: 700 16px 'Tajawal', sans-serif; color: var(--app-text-strong); cursor: pointer; }
 .addbook-menu button.is-danger, .library-apply.is-danger { color: #b91c1c; }
 .library-apply.is-danger { background: #b91c1c; color: #fff; }
 .library-apply:disabled { opacity: 0.5; cursor: default; }
-.library-card .addbook-lock { font-size: 11.5px; }
+.library-card .addbook-lock { font-size: var(--fs-xs); }
 .library-notice {
   position: fixed; left: 16px; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 10000;
-  max-width: 560px; margin: 0 auto; padding: 12px; border-radius: 14px; text-align: center;
+  max-width: 560px; margin: 0 auto; padding: 12px; border-radius: var(--r-lg); text-align: center;
   background: var(--app-accent-deep); color: var(--app-accent-deep-contrast); font: 700 15px 'Tajawal', sans-serif;
 }
 
 /* تقدير التكلفة في مربّعات (CostEstimate) والأسعار بعلامة $ (ImportPrices) — لا يتجاوز عرض الشاشة */
 .cost-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.cost-tile { min-width: 0; padding: 10px 8px; border-radius: 12px; background: var(--app-surface-2); text-align: center; }
-.cost-tile small { display: block; font-size: 12.5px; color: var(--app-muted); }
-.cost-tile b { display: block; font-size: 19px; color: var(--app-accent-ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cost-tile { min-width: 0; padding: 10px 8px; border-radius: var(--r-md); background: var(--app-surface-2); text-align: center; }
+.cost-tile small { display: block; font-size: var(--fs-sm); color: var(--app-muted); }
+.cost-tile b { display: block; font-size: var(--fs-2xl); color: var(--app-accent-ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .cost-tile.is-wide, .cost-tile.is-total { grid-column: 1 / -1; }
 .cost-tile.is-total { background: var(--app-accent-deep); }
 .cost-tile.is-total small, .cost-tile.is-total b { color: var(--app-accent-deep-contrast, #fff); }
-.cost-tile.is-total b { font-size: 22px; }
-.price-model { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 12px; border: 1px solid var(--app-accent-border); border-radius: 12px; }
-.price-model > span { flex: none; font-size: 12.5px; color: var(--app-muted); }
+.cost-tile.is-total b { font-size: var(--fs-3xl); }
+.price-model { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 12px; border: 1px solid var(--app-accent-border); border-radius: var(--r-md); }
+.price-model > span { flex: none; font-size: var(--fs-sm); color: var(--app-muted); }
 .price-model select { flex: 1; min-width: 0; width: 100%; height: 40px; border: 0; background: none; color: var(--app-text); font: 500 14px 'Tajawal', sans-serif; text-overflow: ellipsis; }
-.cost-note { grid-column: 1 / -1; margin: 0; text-align: center; font-size: 12.5px; color: var(--app-muted); }
+.cost-note { grid-column: 1 / -1; margin: 0; text-align: center; font-size: var(--fs-sm); color: var(--app-muted); }

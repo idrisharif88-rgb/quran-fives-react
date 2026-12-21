@@ -10,11 +10,11 @@
   height: 40px;
   box-sizing: border-box;
   border: 1.5px solid var(--app-accent-ink);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--app-surface);
   color: var(--app-text);
   font-family: inherit;
-  font-size: 18px;
+  font-size: var(--fs-xl);
   font-weight: 900;
   text-align: center;
   outline: none;

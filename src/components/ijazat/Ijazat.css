@@ -26,7 +26,7 @@
 .ijazat-header h2 {
   margin: 0;
   text-align: center;
-  font-size: 21px;
+  font-size: var(--fs-2xl);
   font-weight: 900;
   color: var(--app-text-strong);
 }
@@ -37,7 +37,7 @@
   border: none;
   background: none;
   color: var(--app-muted);
-  font-size: 30px;
+  font-size: var(--fs-4xl);
   line-height: 1;
   cursor: pointer;
 }
@@ -70,27 +70,27 @@
   gap: 4px;
   padding: 14px 16px;
   border: 1px solid var(--app-border);
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   background: var(--app-surface);
   color: var(--app-text);
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--fs-md);
   text-align: right;
   cursor: pointer;
 }
 
 .ijazat-item strong {
-  font-size: 17px;
+  font-size: var(--fs-xl);
   color: var(--app-accent-ink);
 }
 
 .ijazat-item-meta {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--app-muted);
 }
 
 .ijaza-label {
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 700;
   color: var(--app-text-strong);
 }
@@ -107,11 +107,11 @@
   box-sizing: border-box;
   padding: 12px 14px;
   border: 1.5px solid var(--app-border-strong, var(--app-border));
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--app-input-bg);
   color: var(--app-input-text);
   font-family: inherit;
-  font-size: 17px;
+  font-size: var(--fs-xl);
 }
 
 .ijaza-input:focus {
@@ -121,13 +121,13 @@
 
 .ijaza-count {
   text-align: center;
-  font-size: 24px;
+  font-size: var(--fs-3xl);
   font-weight: 800;
 }
 
 .ijaza-progress {
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--app-surface-3);
   overflow: hidden;
 }
@@ -151,11 +151,11 @@
 .ijaza-btn {
   padding: 12px 16px;
   border: 1.5px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--app-surface);
   color: var(--app-text);
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 700;
   cursor: pointer;
 }
@@ -185,12 +185,12 @@
 
 .ijaza-sanad-head h3 {
   margin: 0 0 4px;
-  font-size: 19px;
+  font-size: var(--fs-2xl);
   color: var(--app-accent-ink);
 }
 
 .ijaza-sanad-head span {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--app-muted);
 }
 
@@ -198,18 +198,18 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   padding: 4px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--app-surface-3);
 }
 
 .ijaza-mode button {
   padding: 9px 0;
   border: none;
-  border-radius: 9px;
+  border-radius: var(--r-sm);
   background: none;
   color: var(--app-muted);
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 800;
   cursor: pointer;
 }
@@ -217,7 +217,7 @@
 .ijaza-mode button.on {
   background: var(--app-surface);
   color: var(--app-accent-ink);
-  box-shadow: 0 1px 4px var(--app-shadow);
+  box-shadow: var(--shadow-1);
 }
 
 /* أرقام الخماسيات 5، 10، 15…: أيقونات كأيقونات العدّاد */
@@ -237,7 +237,7 @@
   background: var(--app-surface);
   color: var(--app-accent-ink);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 800;
   cursor: pointer;
   transition: transform 0.15s ease;
@@ -264,9 +264,9 @@
   justify-content: center;
   padding: 20px 64px;
   border: 2px solid var(--app-accent);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--app-surface-2);
-  box-shadow: 0 4px 10px var(--app-shadow);
+  box-shadow: var(--shadow-2);
   animation: fadeIn 0.4s ease-out;
 }
 
@@ -282,7 +282,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   font-weight: 900;
 }
 
@@ -293,7 +293,7 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: 24px;
+  font-size: var(--fs-3xl);
   font-weight: 800;
   line-height: 1.6;
   color: var(--app-text-strong);
@@ -302,7 +302,7 @@
 .ijaza-nav-pos {
   align-self: center;
   text-align: center;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--app-muted);
 }
 
@@ -328,14 +328,14 @@
 }
 
 .ijaza-note strong {
-  font-size: 17px;
+  font-size: var(--fs-xl);
   color: var(--app-accent-ink);
 }
 
 .ijaza-note-input {
   resize: vertical;
   min-height: 96px;
-  font-size: 16px;
+  font-size: var(--fs-lg);
   line-height: 1.6;
   text-align: right;
 }
@@ -343,11 +343,11 @@
 .ijaza-note-text {
   padding: 8px;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: none;
   color: var(--app-text);
   font-family: inherit;
-  font-size: 17px;
+  font-size: var(--fs-xl);
   line-height: 1.8;
   white-space: pre-wrap;
   cursor: pointer;
@@ -357,7 +357,7 @@
 .ijaza-mojeez {
   margin: 4px 0 2px;
   font-family: 'Tajawal', sans-serif;
-  font-size: 26px;
+  font-size: var(--fs-3xl);
   font-weight: 900;
   line-height: 1.25;
   color: var(--app-text-strong);
@@ -371,12 +371,12 @@
 }
 
 .ijaza-file-name {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--app-muted);
   overflow-wrap: anywhere;
 }
 
 .ijaza-file-msg {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--app-danger);
 }

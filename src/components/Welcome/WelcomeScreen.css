@@ -19,7 +19,7 @@
 .welcome-hero {
   background: linear-gradient(160deg, #0e5340 0%, rgba(0, 0, 0, 0.25) 160%), #0e5340;
   color: #fff;
-  border-radius: 20px;
+  border-radius: var(--r-xl);
   padding: 20px 18px;
   text-align: center;
 }
@@ -27,7 +27,7 @@
   width: 56px;
   height: 56px;
   margin: 0 auto 8px;
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   background: rgba(255, 255, 255, 0.12);
   display: grid;
   place-items: center;
@@ -40,7 +40,7 @@
 .welcome-tile {
   background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   padding: 14px 6px 12px;
   text-align: center;
   display: flex;
@@ -51,7 +51,7 @@
 .welcome-tile__ic {
   width: 46px;
   height: 46px;
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   background: var(--app-accent-deep-soft);
   color: var(--app-accent-ink);
   display: grid;
@@ -66,7 +66,7 @@
   font-size: 1rem;
   font-weight: 800;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   border: 2px solid var(--app-accent-deep);
   background: var(--app-accent-deep);
   color: var(--app-accent-deep-contrast);
@@ -105,7 +105,7 @@
   display: grid;
   place-items: center;
   color: #fff;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--shadow-2);
 }
 .welcome-circ__ic svg { width: 26px; height: 26px; fill: currentColor; }
 .welcome-circ__whatsapp { background: #25d366; }

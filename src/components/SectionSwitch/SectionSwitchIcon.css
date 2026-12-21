@@ -25,7 +25,7 @@
 .section-switch-icon {
   width: 76px;
   height: 76px;
-  border-radius: 22px;
+  border-radius: var(--r-xl);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -43,7 +43,7 @@
 .section-switch:focus-visible {
   outline: 3px solid var(--app-accent-ink);
   outline-offset: 3px;
-  border-radius: 16px;
+  border-radius: var(--r-lg);
 }
 
 .section-switch svg,
@@ -61,7 +61,7 @@
 }
 
 .section-switch b {
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 900;
   color: var(--app-text-strong);
 }

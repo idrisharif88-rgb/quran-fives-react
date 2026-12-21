@@ -12,11 +12,11 @@
   margin-inline-end: auto;
   padding: 5px 14px;
   border: 1.5px solid var(--app-accent-ink);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--app-surface);
   color: var(--app-accent-ink);
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: var(--fs-base);
   font-weight: 800;
   white-space: nowrap;
   cursor: pointer;

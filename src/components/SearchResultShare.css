@@ -37,11 +37,11 @@
 .search-share-option {
   min-width: 64px;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   padding: 8px 14px;
   background: var(--app-accent);
   color: var(--app-accent-contrast);
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 700;
   font-family: inherit;
   cursor: pointer;

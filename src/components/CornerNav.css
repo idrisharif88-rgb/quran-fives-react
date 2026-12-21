@@ -13,11 +13,11 @@
   max-width: calc(60 * var(--vw));
   padding: 7px 9px 7px 16px;   /* الطرف الأيسر أضيق: شارة الرقم الدائرية تملؤه */
   border: 1.5px solid var(--app-accent);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--app-surface);
   color: var(--app-accent-ink);
   font-family: inherit;
-  font-size: 17px;
+  font-size: var(--fs-xl);
   font-weight: 800;
   line-height: 1;
   cursor: pointer;
@@ -42,10 +42,10 @@
   height: 26px;
   padding: 0 7px;
   box-sizing: border-box;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--app-accent-deep);
   color: var(--app-accent-deep-contrast, #ffffff);
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 800;
   line-height: 26px;
   text-align: center;
@@ -81,7 +81,7 @@
 }
 
 .corner-nav-step-caption {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 800;
   color: var(--app-muted);
   margin-top: 2px;
@@ -109,11 +109,11 @@
   width: 100%;
   border: 1px solid var(--app-border);
   background: var(--app-surface-2);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   padding: 12px 12px;
   cursor: pointer;
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--fs-md);
   color: var(--app-text);
   text-align: right;
 }
@@ -133,7 +133,7 @@
   border-radius: 50%;
   border: 1.5px solid currentColor;
   font-weight: 900;
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-variant-numeric: tabular-nums;
 }
 
@@ -144,12 +144,12 @@
   width: 100%;
   box-sizing: border-box;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   border: 1.5px solid var(--app-border);
   background: var(--app-surface-2);
   color: var(--app-text);
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--fs-md);
   outline: none;
   text-align: center;
 }
@@ -174,11 +174,11 @@
   gap: 8px;
   border: none;
   background: none;
-  border-radius: 9px;
+  border-radius: var(--r-sm);
   padding: 10px 8px;
   cursor: pointer;
   font-family: inherit;
-  font-size: 16px;
+  font-size: var(--fs-lg);
   color: var(--app-text);
   text-align: right;
 }
@@ -193,7 +193,7 @@
 
 .corner-nav-item-num {
   color: var(--app-muted);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -206,7 +206,7 @@
 
 .corner-nav-item-count {
   color: var(--app-muted);
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   font-variant-numeric: tabular-nums;
 }
 
@@ -214,12 +214,12 @@
   padding: 20px 8px;
   text-align: center;
   color: var(--app-muted);
-  font-size: 15px;
+  font-size: var(--fs-md);
 }
 
 @media (max-width: 600px) {
   .corner-nav-step-digit { font-size: 54px; }   /* يطابق رقم الآية على الجوال */
-  .corner-nav-surah-btn { font-size: 15.5px; padding: 6px 8px 6px 14px; max-width: calc(56 * var(--vw)); gap: 8px; }
-  .corner-nav-surah-number { min-width: 24px; height: 24px; line-height: 24px; font-size: 13px; }
-  .corner-nav-step-caption { font-size: 11px; }
+  .corner-nav-surah-btn { font-size: var(--fs-lg); padding: 6px 8px 6px 14px; max-width: calc(56 * var(--vw)); gap: 8px; }
+  .corner-nav-surah-number { min-width: 24px; height: 24px; line-height: 24px; font-size: var(--fs-sm); }
+  .corner-nav-step-caption { font-size: var(--fs-2xs); }
 }

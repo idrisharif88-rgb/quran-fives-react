@@ -12,7 +12,7 @@
   gap: 6px;
   padding: 8px 4px;
   border: 2px solid transparent;
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   background: none;
   color: var(--app-text);
   font-family: inherit;
@@ -25,13 +25,13 @@
 .splash-settings__swatch {
   width: 64px;
   height: 64px;
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   display: grid;
   place-items: center;
 }
 .splash-settings__swatch svg { width: 40px; height: 40px; }
 
-.splash-settings__name { font-size: 14px; font-weight: 800; }
+.splash-settings__name { font-size: var(--fs-base); font-weight: 800; }
 
 .splash-settings__recite {
   display: flex;
@@ -40,12 +40,12 @@
   margin-top: 16px;
   padding: 12px;
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   cursor: pointer;
 }
 .splash-settings__recite > span { flex: 1; display: flex; flex-direction: column; gap: 4px; }
-.splash-settings__recite strong { font-size: 16px; color: var(--app-text); }
-.splash-settings__recite small { font-size: 13px; color: var(--app-text-muted, var(--app-text)); opacity: 0.85; }
+.splash-settings__recite strong { font-size: var(--fs-lg); color: var(--app-text); }
+.splash-settings__recite small { font-size: var(--fs-sm); color: var(--app-text-muted, var(--app-text)); opacity: 0.85; }
 .splash-settings__recite input { width: 24px; height: 24px; accent-color: var(--app-accent-deep); flex: none; }
 
 .splash-settings__preview {
@@ -53,11 +53,11 @@
   width: 100%;
   padding: 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--app-accent-deep);
   color: var(--app-accent-deep-contrast);
   font-family: inherit;
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: 800;
   cursor: pointer;
 }

@@ -6,7 +6,7 @@
 
 .age-gate-child {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-base);
   line-height: 1.8;
   color: var(--app-text);
 }

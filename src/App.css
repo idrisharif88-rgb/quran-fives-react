@@ -172,9 +172,9 @@ body.night-mode #root {
 .session-card {
   width: min(100%, 420px);
   padding: 24px;
-  border-radius: 18px;
+  border-radius: var(--r-lg);
   background: linear-gradient(180deg, var(--app-surface) 0%, var(--app-surface-2) 100%);
-  box-shadow: 0 20px 60px var(--app-shadow);
+  box-shadow: var(--shadow-3);
   border: 1px solid var(--app-border);
   text-align: center;
 }
@@ -182,7 +182,7 @@ body.night-mode #root {
 .session-title {
   margin: 0 0 10px;
   color: var(--app-accent-ink);
-  font-size: 30px;
+  font-size: var(--fs-4xl);
   font-weight: 800;
 }
 
@@ -193,14 +193,14 @@ body.night-mode #root {
   margin: 0 auto;
   padding: 30px 70px;
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   max-width: 800px;
   width: 100%;
   background-color: var(--app-surface);
   line-height: 2.4;
   font-size: var(--app-font-size, 38px);
   font-family: var(--app-font-family, 'Tajawal', sans-serif);
-  box-shadow: 0 4px 10px var(--app-shadow);
+  box-shadow: var(--shadow-2);
   flex: 1;
   min-height: 0;
   box-sizing: border-box;
@@ -345,7 +345,7 @@ body.night-mode #root {
 .night-counter-btn,
 .nc-khitma-circle {
   border: 3px solid var(--app-icon-border);
-  box-shadow: 0 4px 8px var(--app-shadow);
+  box-shadow: var(--shadow-2);
   transition: all 0.2s ease;
 }
 
@@ -399,7 +399,7 @@ button.nc-khitma-circle {
 }
 
 .nc-khitma-label {
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: bold;
   direction: rtl;
 }
@@ -418,7 +418,7 @@ button.nc-khitma-circle {
   border-radius: 50%;
   width: 34px;
   height: 34px;
-  font-size: 24px;
+  font-size: var(--fs-3xl);
   line-height: 1;
   display: inline-flex;
   align-items: center;
@@ -568,7 +568,7 @@ button:focus-visible,
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 4px 8px var(--app-shadow);
+  box-shadow: var(--shadow-2);
   transition: all 0.2s ease;
   padding: 0;
 }
@@ -584,7 +584,7 @@ button:focus-visible,
   direction: ltr;
   gap: 14px;
   padding: 14px 20px;
-  border-radius: 18px;
+  border-radius: var(--r-lg);
   background: var(--app-timer-bg);
   border: 1px solid var(--app-accent-border);
   color: var(--app-timer-text);
@@ -605,13 +605,13 @@ button:focus-visible,
 
 .night-timer-btn {
   border: none;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   width: 52px;
   height: 52px;
   padding: 0;
   background: var(--app-accent);
   color: var(--app-accent-contrast);
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   font-weight: 800;
   cursor: pointer;
   display: inline-flex;
@@ -644,17 +644,17 @@ button:focus-visible,
 
 .night-counter-manager-title {
   color: var(--app-text-strong);
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 800;
 }
 
 .night-counter-manager-add {
   border: 1px solid var(--app-accent);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 7px 12px;
   background: var(--app-accent);
   color: var(--app-accent-contrast);
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;
@@ -670,7 +670,7 @@ button:focus-visible,
 
 .night-counter-manager-card {
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--app-surface-3);
   padding: 10px;
   display: flex;
@@ -693,16 +693,16 @@ button:focus-visible,
 
 .night-counter-manager-name {
   color: var(--app-text);
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 800;
 }
 
 .night-counter-manager-badge {
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   padding: 3px 8px;
   background: var(--app-accent-glow);
   color: var(--app-accent-ink);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 800;
 }
 
@@ -711,7 +711,7 @@ button:focus-visible,
   flex-wrap: wrap;
   gap: 12px;
   color: var(--app-muted);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 700;
 }
 
@@ -723,11 +723,11 @@ button:focus-visible,
 
 .night-counter-manager-btn {
   border: 1px solid var(--app-border-strong);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 8px 10px;
   background: var(--app-surface);
   color: var(--app-text);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;
@@ -760,7 +760,7 @@ button:focus-visible,
 
 .night-counter-editor-label {
   color: var(--app-muted);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 700;
 }
 
@@ -775,8 +775,8 @@ button:focus-visible,
   background: var(--app-surface-3);
   color: var(--app-text);
   padding: 6px 10px;
-  border-radius: 999px;
-  font-size: 14px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-base);
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;
@@ -798,15 +798,15 @@ button:focus-visible,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: var(--fs-2xl);
 }
 
 .night-counter-input {
   width: 100%;
   border: 1px solid var(--app-border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 8px 10px;
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: 700;
   font-family: inherit;
   background: var(--app-input-bg);
@@ -825,11 +825,11 @@ button:focus-visible,
 
 .night-counter-apply {
   border: none;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 10px 12px;
   background: var(--app-accent);
   color: var(--app-accent-contrast);
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;
@@ -885,7 +885,7 @@ button.nc-khitma-circle:active {
 .khmasiyat-page-display {
   color: var(--app-muted);
   font-weight: bold;
-  font-size: 22px;
+  font-size: var(--fs-3xl);
   font-family: inherit;
   display: flex;
   align-items: center;
@@ -935,12 +935,12 @@ button.nc-khitma-circle:active {
 .starred-rectangle {
   background-color: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   padding: 15px 20px;
   cursor: pointer;
   text-align: right;
   transition: all 0.2s ease;
-  box-shadow: 0 2px 5px var(--app-shadow);
+  box-shadow: var(--shadow-2);
 }
 
 .starred-rectangle:hover {
@@ -952,7 +952,7 @@ button.nc-khitma-circle:active {
 .starred-title {
   font-weight: bold;
   color: var(--app-accent-ink);
-  font-size: 18px;
+  font-size: var(--fs-xl);
   margin-bottom: 10px;
   border-bottom: 1px solid var(--app-border);
   padding-bottom: 8px;
@@ -961,7 +961,7 @@ button.nc-khitma-circle:active {
 
 .starred-preview {
   color: var(--app-text);
-  font-size: 24px;
+  font-size: var(--fs-3xl);
   line-height: 1.8;
   font-family: inherit;
 }
@@ -970,7 +970,7 @@ button.nc-khitma-circle:active {
   color: var(--app-accent-ink);
   font-weight: bold;
   margin: 0 5px;
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   font-family: inherit;
 }
 
@@ -1015,13 +1015,13 @@ button.nc-khitma-circle:active {
   background: #1B4332;
   color: #fff;
   border: none;
-  border-radius: 24px;
+  border-radius: var(--r-xl);
   padding: 10px 32px;
-  font-size: 18px;
+  font-size: var(--fs-xl);
   font-weight: bold;
   cursor: pointer;
   font-family: inherit;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-2);
   transition: opacity 0.15s;
   pointer-events: auto; /* re-enable only on the button itself */
 }
@@ -1034,7 +1034,7 @@ button.nc-khitma-circle:active {
 .empty-starred {
   text-align: center;
   color: var(--app-muted);
-  font-size: 24px;
+  font-size: var(--fs-3xl);
   margin-top: 40px;
   font-family: inherit;
 }
@@ -1053,11 +1053,11 @@ button.nc-khitma-circle:active {
   background-color: var(--app-tooltip-bg);
   color: var(--app-tooltip-text);
   padding: 6px 14px;
-  border-radius: 8px;
-  font-size: 16px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-lg);
   font-family: inherit;
   white-space: nowrap;
-  box-shadow: 0 4px 6px var(--app-shadow);
+  box-shadow: var(--shadow-2);
   z-index: 10;
   animation: fadeIn 0.2s ease;
 }
@@ -1086,8 +1086,8 @@ button.nc-khitma-circle:active {
   transform: translateX(-50%);
   background: var(--app-popover);
   border: 1px solid var(--app-border);
-  border-radius: 12px;
-  box-shadow: 0 8px 24px var(--app-shadow);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-3);
   padding: 15px;
   width: 240px;
   z-index: 100;
@@ -1133,8 +1133,8 @@ button.nc-khitma-circle:active {
   transform: translateX(-50%);
   background: var(--app-popover);
   border: 1px solid var(--app-border);
-  border-radius: 12px;
-  box-shadow: 0 8px 24px var(--app-shadow);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-3);
   padding: 0;
   width: max-content;
   min-width: 0;
@@ -1186,7 +1186,7 @@ button.nc-khitma-circle:active {
   border-bottom: 1px solid var(--app-accent-deep);
   background: transparent;
   color: var(--app-popover-text);
-  font-size: 18px;
+  font-size: var(--fs-xl);
   font-weight: 700;
   font-family: inherit;
   padding: 8px 12px;
@@ -1220,8 +1220,8 @@ button.nc-khitma-circle:active {
   margin: 0 auto 20px;
   background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 12px;
-  box-shadow: 0 6px 14px var(--app-shadow);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-2);
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -1232,7 +1232,7 @@ button.nc-khitma-circle:active {
   margin: 0;
   text-align: center;
   color: var(--app-accent-ink);
-  font-size: 30px;
+  font-size: var(--fs-4xl);
   font-family: inherit;
   font-weight: 700;
 }
@@ -1245,7 +1245,7 @@ button.nc-khitma-circle:active {
   font-size: calc(var(--app-font-size, 38px) * 0.8);
   line-height: 1.8;
   background: var(--app-surface-2);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 10px;
 }
 
@@ -1258,7 +1258,7 @@ button.nc-khitma-circle:active {
 }
 
 .khmasiyat-range-label {
-  font-size: 18px;
+  font-size: var(--fs-xl);
   font-weight: bold;
   color: var(--app-text);
   white-space: nowrap;
@@ -1271,7 +1271,7 @@ button.nc-khitma-circle:active {
 .khmasiyat-quiz-progress {
   text-align: center;
   color: var(--app-muted);
-  font-size: 18px;
+  font-size: var(--fs-xl);
   font-weight: 700;
   font-family: inherit;
 }
@@ -1316,7 +1316,7 @@ button.nc-khitma-circle:active {
 
 .khmasiyat-quiz-label {
   color: var(--app-text);
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: 700;
   font-family: inherit;
   text-align: right;
@@ -1327,9 +1327,9 @@ button.nc-khitma-circle:active {
   max-width: 100%;
   box-sizing: border-box;
   border: 2px solid var(--app-border-strong);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 10px 12px;
-  font-size: 18px;
+  font-size: var(--fs-xl);
   font-family: inherit;
   outline: none;
   background: var(--app-input-bg);
@@ -1354,13 +1354,13 @@ button.nc-khitma-circle:active {
   width: 60px; /* Fixed width for a small square look */
   height: 40px; /* Fixed height */
   padding: 5px; /* Smaller padding */
-  font-size: 16px; /* Smaller font size */
+  font-size: var(--fs-lg); /* Smaller font size */
   text-align: center; /* Center text */
 }
 
 /* Style for the separator between range inputs */
 .range-separator {
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   font-weight: bold;
   color: var(--app-muted);
 }
@@ -1380,7 +1380,7 @@ button.nc-khitma-circle:active {
 /* Adjust apply button for the new layout */
 .khmasiyat-range-apply {
   padding: 8px 15px; /* Slightly smaller padding for the button */
-  font-size: 16px; /* Smaller font size for the button */
+  font-size: var(--fs-lg); /* Smaller font size for the button */
 }
 
 /* Adjust khmasiyat-quiz-field to ensure input is centered if label is hidden */
@@ -1403,11 +1403,11 @@ button.nc-khitma-circle:active {
   .khmasiyat-quiz-input.khmasiyat-range-input {
     width: 50px;
     height: 35px;
-    font-size: 14px;
+    font-size: var(--fs-base);
   }
   .khmasiyat-range-apply {
     padding: 6px 12px;
-    font-size: 14px;
+    font-size: var(--fs-base);
   }
 }
 
@@ -1419,11 +1419,11 @@ button.nc-khitma-circle:active {
 
 .khmasiyat-quiz-btn {
   border: none;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 10px 16px;
   background: var(--app-accent);
   color: var(--app-accent-contrast);
-  font-size: 18px;
+  font-size: var(--fs-xl);
   font-family: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -1437,7 +1437,7 @@ button.nc-khitma-circle:active {
 
 .khmasiyat-quiz-result {
   text-align: center;
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   font-weight: 700;
   color: var(--app-text);
   font-family: inherit;
@@ -1488,11 +1488,11 @@ button.nc-khitma-circle:active {
 .font-size-ctrl button {
   width: 36px;
   height: 36px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   border: 1px solid var(--app-border);
   background: var(--app-surface-3);
   color: var(--app-accent-ink);
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   font-weight: bold;
   cursor: pointer;
   display: flex;
@@ -1500,15 +1500,15 @@ button.nc-khitma-circle:active {
   justify-content: center;
 }
 .font-size-ctrl button:hover { background: var(--app-popover-hover); }
-.font-size-ctrl span { font-size: 18px; font-weight: bold; font-family: inherit; }
+.font-size-ctrl span { font-size: var(--fs-xl); font-weight: bold; font-family: inherit; }
 
 .font-family-select {
   width: 100%;
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   border: 1px solid var(--app-border);
   font-family: inherit;
-  font-size: 16px;
+  font-size: var(--fs-lg);
   background: var(--app-surface-3);
   color: var(--app-text);
   cursor: pointer;
@@ -1519,7 +1519,7 @@ button.nc-khitma-circle:active {
   display: flex;
   width: 100%;
   background: var(--app-surface-3);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   padding: 4px;
 }
 .segmented-control button {
@@ -1527,8 +1527,8 @@ button.nc-khitma-circle:active {
   padding: 6px 0;
   border: none;
   background: transparent;
-  border-radius: 6px;
-  font-size: 16px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-lg);
   cursor: pointer;
   color: var(--app-muted);
   font-family: inherit;
@@ -1537,7 +1537,7 @@ button.nc-khitma-circle:active {
   background: var(--app-surface);
   color: var(--app-accent-ink);
   font-weight: bold;
-  box-shadow: 0 2px 4px var(--app-shadow);
+  box-shadow: var(--shadow-1);
 }
 
 .colors-row {
@@ -1559,7 +1559,7 @@ button.nc-khitma-circle:active {
 .color-btn.active {
   border-color: var(--app-text);
   transform: scale(1.15);
-  box-shadow: 0 2px 6px var(--app-shadow);
+  box-shadow: var(--shadow-2);
 }
 
 /* Jump To Section */
@@ -1578,7 +1578,7 @@ button.nc-khitma-circle:active {
   position: relative;
   flex-grow: 1;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   border: 1px solid var(--app-border);
   background-color: var(--app-input-bg);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -1598,7 +1598,7 @@ button.nc-khitma-circle:active {
   padding: 12px 15px;
   border: none;
   background: transparent;
-  font-size: 24px;
+  font-size: var(--fs-3xl);
   font-weight: bold;
   text-align: center;
   font-family: inherit;
@@ -1639,8 +1639,8 @@ button.nc-khitma-circle:active {
   max-height: var(--custom-keyboard-height);
   background: linear-gradient(180deg, var(--app-surface) 0%, var(--app-surface-2) 100%);
   border: 1px solid var(--app-border);
-  border-radius: 18px;
-  box-shadow: 0 18px 38px var(--app-shadow);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-3);
   padding: 12px;
   pointer-events: auto;
   animation: customKeyboardSlideUp 0.22s ease-out;
@@ -1663,10 +1663,10 @@ button.nc-khitma-circle:active {
   gap: 6px;
   padding: 0 12px;
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--app-input-bg);
   color: var(--app-input-text);
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   font-weight: 800;
   box-shadow: inset 0 1px 3px var(--app-shadow);
   font-variant-numeric: tabular-nums;
@@ -1696,11 +1696,11 @@ button.nc-khitma-circle:active {
   min-width: 90px;
   min-height: 44px;
   border: 1px solid var(--app-accent);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--app-accent);
   color: var(--app-accent-contrast);
   font-family: inherit;
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 8px 18px var(--app-accent-shadow);
@@ -1715,11 +1715,11 @@ button.nc-khitma-circle:active {
   min-width: 72px;
   min-height: 44px;
   border: 1px solid #e67e22;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: #f39c12;
   color: #fff;
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 6px 16px rgba(230, 126, 34, 0.35);
@@ -1744,11 +1744,11 @@ button.nc-khitma-circle:active {
 .custom-keyboard-key {
   min-height: 46px;
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--app-surface);
   color: var(--app-text);
   font-family: inherit;
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   font-weight: 900;
   cursor: pointer;
   transition: transform 0.12s ease, background-color 0.12s ease, color 0.12s ease;
@@ -1801,9 +1801,9 @@ button.nc-khitma-circle:active {
   background-color: var(--app-accent);
   color: var(--app-accent-contrast);
   font-family: inherit;
-  font-size: 22px;
+  font-size: var(--fs-3xl);
   font-weight: bold;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
@@ -1819,7 +1819,7 @@ button.nc-khitma-circle:active {
 
 .jump-error-message {
   color: var(--app-danger);
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: bold;
   margin: 0;
   line-height: 24px;
@@ -1849,7 +1849,7 @@ button.nc-khitma-circle:active {
   flex-grow: 1; /* Allow the bar to take available space */
   height: 8px;
   background-color: var(--app-border);
-  border-radius: 4px;
+  border-radius: var(--r-xs);
   overflow: hidden;
   min-width: 100px; /* Ensure it has a minimum width */
 }
@@ -1861,7 +1861,7 @@ button.nc-khitma-circle:active {
 }
 
 .progress-text {
-  font-size: 18px; /* Made the font smaller to fit next to the bar */
+  font-size: var(--fs-xl); /* Made the font smaller to fit next to the bar */
   font-weight: bold;
   color: var(--app-muted);
   margin-top: 0; /* Remove top margin as it's now horizontal */
@@ -1870,11 +1870,11 @@ button.nc-khitma-circle:active {
 
 .big-progress .progress-container {
   height: 14px;
-  border-radius: 7px;
+  border-radius: var(--r-sm);
 }
 
 .big-progress .progress-text {
-  font-size: 26px;
+  font-size: var(--fs-3xl);
 }
 
 .page-starts-quiz-check {
@@ -1891,7 +1891,7 @@ button.nc-khitma-circle:active {
 
 .page-starts-quiz-check .jump-input {
   padding: 10px 12px;
-  font-size: 20px;
+  font-size: var(--fs-2xl);
 }
 
 /* Marquee Hint */
@@ -1909,7 +1909,7 @@ button.nc-khitma-circle:active {
   padding-inline: 24px;
   transform: translateX(calc(-100% - 48px));
   animation: marquee 18s linear infinite;
-  font-size: 22px;
+  font-size: var(--fs-3xl);
   font-weight: bold;
   color: var(--app-muted);
   z-index: 1;
@@ -1934,7 +1934,7 @@ button.nc-khitma-circle:active {
     padding: 20px 16px;
   }
   .session-title {
-    font-size: 24px;
+    font-size: var(--fs-3xl);
   }
   .nav-arrow {
     width: 40px;
@@ -1980,20 +1980,20 @@ button.nc-khitma-circle:active {
     gap: 10px;
   }
   .night-timer-display {
-    font-size: 24px;
+    font-size: var(--fs-3xl);
     min-width: 84px;
   }
   .night-timer-btn {
     width: 42px;
     height: 42px;
-    font-size: 16px;
+    font-size: var(--fs-lg);
   }
   .night-timer-btn svg {
     width: 20px;
     height: 20px;
   }
   .night-counter-limit {
-    font-size: 28px;
+    font-size: var(--fs-4xl);
   }
   .night-counter-actions {
   }
@@ -2014,17 +2014,17 @@ button.nc-khitma-circle:active {
     height: 26px;
   }
   .jump-input {
-    font-size: 20px;
+    font-size: var(--fs-2xl);
   }
   .jump-button {
-    font-size: 20px;
+    font-size: var(--fs-2xl);
   }
   .jump-to-container {
     margin-top: 20px; /* Adjust margin for better spacing */
     margin-bottom: 10px; /* Add bottom margin to separate from progress bar */
   }
   .marquee-text {
-    font-size: 18px;
+    font-size: var(--fs-xl);
   }
   .top-stars-container.inside-text-field {
     top: 8px;
@@ -2043,10 +2043,10 @@ button.nc-khitma-circle:active {
     padding: 12px 15px;
   }
   .starred-preview {
-    font-size: 20px;
+    font-size: var(--fs-2xl);
   }
   .khmasiyat-quiz-title {
-    font-size: 24px;
+    font-size: var(--fs-3xl);
   }
   .khmasiyat-quiz-range {
     flex-wrap: nowrap;
@@ -2055,17 +2055,17 @@ button.nc-khitma-circle:active {
     max-width: 100%;
   }
   .khmasiyat-range-label {
-    font-size: 16px;
+    font-size: var(--fs-lg);
     flex-basis: auto;
     white-space: nowrap;
   }
   .khmasiyat-quiz-input.khmasiyat-range-input {
     width: 50px;
     height: 35px;
-    font-size: 14px;
+    font-size: var(--fs-base);
   }
   .khmasiyat-quiz-progress {
-    font-size: 16px;
+    font-size: var(--fs-lg);
   }
   .khmasiyat-range-apply {
     width: auto;
@@ -2081,17 +2081,17 @@ button.nc-khitma-circle:active {
     grid-template-columns: minmax(0, 1fr);
   }
   .khmasiyat-quiz-inputs.khmasiyat-quiz-guess-row .khmasiyat-quiz-label {
-    font-size: 13px;
+    font-size: var(--fs-sm);
   }
   .khmasiyat-quiz-inputs.khmasiyat-quiz-guess-row .khmasiyat-quiz-input {
-    font-size: 15px;
+    font-size: var(--fs-md);
     padding: 8px 10px;
   }
   .surah-count-mode-switch {
     grid-template-columns: 1fr;
   }
   .khmasiyat-quiz-label {
-    font-size: 15px;
+    font-size: var(--fs-md);
   }
   .khmasiyat-quiz-actions {
     flex-direction: column;
@@ -2100,16 +2100,16 @@ button.nc-khitma-circle:active {
     width: 100%;
   }
   .khmasiyat-quiz-input {
-    font-size: 17px;
+    font-size: var(--fs-xl);
   }
   .custom-keyboard-sheet {
     width: 100%;
     padding: 10px;
-    border-radius: 16px;
+    border-radius: var(--r-lg);
   }
   .custom-keyboard-key {
     min-height: 44px;
-    font-size: 19px;
+    font-size: var(--fs-2xl);
   }
 }
 
@@ -2122,8 +2122,8 @@ button.nc-khitma-circle:active {
   margin: 20px auto;
   background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 12px;
-  box-shadow: 0 6px 14px var(--app-shadow);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-2);
   padding: 16px;
   flex-grow: 1; /* يسمح للمكون بأخذ المساحة المتاحة */
   overflow-y: auto; /* يسمح بالتمرير الداخلي إذا تجاوز المحتوى الارتفاع */
@@ -2139,7 +2139,7 @@ button.nc-khitma-circle:active {
 .quranic-wonders-title {
   margin: 0;
   color: var(--app-accent-ink);
-  font-size: 30px;
+  font-size: var(--fs-4xl);
   font-family: inherit;
   font-weight: 700;
 }
@@ -2171,7 +2171,7 @@ button.nc-khitma-circle:active {
 
 .quranic-wonders-empty {
   color: var(--app-muted);
-  font-size: 18px;
+  font-size: var(--fs-xl);
   text-align: center;
   margin-top: 20px;
 }
@@ -2179,7 +2179,7 @@ button.nc-khitma-circle:active {
 .quranic-wonders-note-item {
   background: var(--app-surface-2);
   border: 1px solid var(--app-border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 12px;
   text-align: right;
   display: flex;
@@ -2198,7 +2198,7 @@ button.nc-khitma-circle:active {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--app-muted);
   border-top: 1px solid var(--app-border-strong);
   padding-top: 8px;
@@ -2239,11 +2239,11 @@ button.nc-khitma-circle:active {
 
 .quranic-wonders-main-btn {
   border: none;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 10px 16px;
   background: var(--app-accent);
   color: var(--app-accent-contrast);
-  font-size: 18px;
+  font-size: var(--fs-xl);
   font-family: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -2261,34 +2261,34 @@ button.nc-khitma-circle:active {
     margin: 10px auto;
   }
   .quranic-wonders-title {
-    font-size: 24px;
+    font-size: var(--fs-3xl);
   }
   .quranic-wonders-note-text {
     font-size: calc(var(--app-font-size, 38px) * 0.7);
   }
   .quranic-wonders-note-meta {
-    font-size: 12px;
+    font-size: var(--fs-xs);
   }
   .quranic-wonders-main-btn {
-    font-size: 16px;
+    font-size: var(--fs-lg);
     padding: 8px 12px;
   }
 }
 
 @media (max-width: 600px) {
   .custom-keyboard-preview {
-    font-size: 18px;
+    font-size: var(--fs-xl);
     min-height: 42px;
   }
   .custom-keyboard-submit-top {
     min-height: 42px;
     min-width: 78px;
-    font-size: 14px;
+    font-size: var(--fs-base);
   }
   .custom-keyboard-close-top {
     min-height: 42px;
     min-width: 66px;
-    font-size: 13px;
+    font-size: var(--fs-sm);
   }
   .ayah-menu-popover {
     max-height: calc(60 * var(--vh)); /* تحديد أقصى ارتفاع للقائمة */
@@ -2305,13 +2305,13 @@ button.nc-khitma-circle:active {
   background-color: rgba(0, 0, 0, 0.85);
   color: #ffffff;
   padding: 12px 24px;
-  border-radius: 24px;
-  font-size: 16px;
+  border-radius: var(--r-xl);
+  font-size: var(--fs-lg);
   font-weight: bold;
   z-index: 9999;
   pointer-events: none;
   white-space: nowrap;
-  box-shadow: 0 4px 12px var(--app-shadow);
+  box-shadow: var(--shadow-2);
   animation: exitToastFade 2s ease forwards;
 }
 
@@ -2332,11 +2332,11 @@ button.nc-khitma-circle:active {
   align-items: center;
   gap: 11px;
   padding: 13px 32px;
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   border: 2.5px solid var(--app-accent-deep);
   background: var(--app-surface-2);
   color: var(--app-accent-deep);
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   font-weight: 900;
   font-family: inherit;
   cursor: pointer;
@@ -2380,10 +2380,10 @@ button.nc-khitma-circle:active {
   align-items: center;
   gap: 16px;
   padding: 28px 34px;
-  border-radius: 18px;
+  border-radius: var(--r-lg);
   background: var(--app-surface);
   border: 1px solid var(--app-border);
-  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-3);
 }
 .share-prep-spinner {
   width: 46px;
@@ -2394,7 +2394,7 @@ button.nc-khitma-circle:active {
   animation: sharePrepSpin 0.8s linear infinite;
 }
 .share-prep-text {
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 700;
   color: var(--app-text-strong);
   font-family: inherit;
@@ -2414,14 +2414,14 @@ button.nc-khitma-circle:active {
   align-items: center;
   gap: 9px;
   padding: 10px 20px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   border: 2px solid var(--app-accent-deep);
   background: var(--app-surface-2);
   color: var(--app-accent-deep);
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 800;
   font-family: inherit;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-2);
 }
 /* مثلّث فشل المزامنة: أصفر بعلامة تعجّب خضراء داكنة، الضغط يعيد المحاولة */
 .sync-status-warning {
@@ -2459,9 +2459,9 @@ button.nc-khitma-circle:active {
   gap: 6px;
   background: var(--app-surface-2);
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   padding: 11px 13px;
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
 }
 .manual-sync-status > div {
   display: flex;
@@ -2474,7 +2474,7 @@ button.nc-khitma-circle:active {
 .manual-sync-badge {
   margin-top: 2px;
   align-self: flex-start;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 800;
   color: var(--app-warn);
 }
@@ -2487,7 +2487,7 @@ button.nc-khitma-circle:active {
   gap: 11px;
   width: 100%;
   padding: 11px 13px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   border: 1.5px solid var(--app-accent);
   background: var(--app-surface);
   color: var(--app-text);
@@ -2505,7 +2505,7 @@ button.nc-khitma-circle:active {
   border-radius: 50%;
   background: var(--app-accent);
   color: var(--app-accent-contrast);
-  font-size: 18px;
+  font-size: var(--fs-xl);
   font-weight: 900;
   line-height: 1;
 }
@@ -2514,22 +2514,22 @@ button.nc-khitma-circle:active {
   color: var(--app-accent-ink);
   border: 1.5px solid var(--app-accent);
 }
-.manual-sync-btn-title { display: block; font-size: 14.5px; font-weight: 800; }
-.manual-sync-btn-sub { display: block; font-size: 11.5px; color: var(--app-muted); margin-top: 2px; }
+.manual-sync-btn-title { display: block; font-size: var(--fs-md); font-weight: 800; }
+.manual-sync-btn-sub { display: block; font-size: var(--fs-xs); color: var(--app-muted); margin-top: 2px; }
 
 .manual-sync-confirm {
   background: var(--app-surface-2);
   border: 1.5px solid var(--app-warn);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   padding: 12px;
 }
-.manual-sync-confirm-text { margin: 0 0 10px; font-size: 13.5px; font-weight: 700; color: var(--app-text); line-height: 1.6; }
+.manual-sync-confirm-text { margin: 0 0 10px; font-size: var(--fs-base); font-weight: 700; color: var(--app-text); line-height: 1.6; }
 .manual-sync-confirm-actions { display: flex; gap: 8px; }
 .manual-sync-confirm-actions .khmasiyat-quiz-btn { flex: 1; }
 
 .manual-sync-result {
   margin: 0;
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   font-weight: 800;
   color: var(--app-danger);
   text-align: center;
@@ -2567,20 +2567,20 @@ button.nc-khitma-circle:active {
 .prayer-panel-head span {
   font-weight: 800;
   color: var(--app-accent-ink);
-  font-size: 14px;
+  font-size: var(--fs-base);
 }
 .prayer-panel-head select {
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   padding: 3px 4px;
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   background: var(--app-surface);
   color: var(--app-text);
   max-width: 110px;
 }
 .prayer-next {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--app-muted);
   margin-bottom: 8px;
 }
@@ -2595,7 +2595,7 @@ button.nc-khitma-circle:active {
 .prayer-row {
   display: flex;
   justify-content: space-between;
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   color: var(--app-text);
   padding: 3px 0;
 }

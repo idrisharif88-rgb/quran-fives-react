@@ -2,7 +2,7 @@
 .sync-scope {
   margin: 0 0 14px;
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--app-surface-2);
   text-align: right;
 }
@@ -17,7 +17,7 @@
   background: none;
   color: var(--app-text-strong);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 800;
   cursor: pointer;
 }
@@ -28,7 +28,7 @@
 
 .sync-scope-body h4 {
   margin: 8px 0 4px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--app-muted);
 }
 
@@ -41,7 +41,7 @@
 .sync-scope-body li {
   position: relative;
   padding: 3px 18px 3px 0;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   line-height: 1.6;
   color: var(--app-text);
 }

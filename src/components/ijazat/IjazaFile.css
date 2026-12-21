@@ -9,7 +9,7 @@
 .ijaza-upload-bar {
   flex: 1;
   height: 10px;
-  border-radius: 5px;
+  border-radius: var(--r-xs);
   background: var(--app-border);
   overflow: hidden;
 }
@@ -17,14 +17,14 @@
 .ijaza-upload-bar span {
   display: block;
   height: 100%;
-  border-radius: 5px;
+  border-radius: var(--r-xs);
   background: var(--app-accent);
   transition: width 0.2s ease;
 }
 
 .ijaza-upload-pct {
   min-width: 40px;
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 900;
   color: var(--app-accent-ink);
   text-align: center;
@@ -37,7 +37,7 @@
   border: 1.5px solid var(--app-danger);
   background: var(--app-surface);
   color: var(--app-danger);
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 900;
   padding: 0;
   cursor: pointer;

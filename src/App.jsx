@@ -154,6 +154,7 @@ const HifzScreen = lazy(() => import('./components/hifz/HifzScreen'));
 import { shareElementAsImage } from './utils/shareImage';
 // الخطوط أوّلاً: ملفّات محلية داخل الحزمة، فلا شيء يُطلب من الشبكة
 import './styles/fonts.css';
+import './styles/tokens.css';
 import './App.css';
 // بعد App.css كي تعلو تشكيلة الذهبي على تعريفات الأخضر الافتراضية
 import './styles/themes.css';

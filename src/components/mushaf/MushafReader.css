@@ -57,7 +57,7 @@
 }
 
 .mushaf-title-surah {
-  font-size: 17px;
+  font-size: var(--fs-xl);
   font-weight: 800;
   color: var(--app-accent-ink);
   overflow: hidden;
@@ -67,7 +67,7 @@
 
 .mushaf-title-juz {
   flex-shrink: 0;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--app-muted);
 }
@@ -173,7 +173,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 700;
   color: var(--app-muted);
 }
@@ -184,7 +184,7 @@
   align-items: center;
   justify-content: center;
   color: var(--app-muted);
-  font-size: 15px;
+  font-size: var(--fs-md);
 }
 
 /* ── نافذة الانتقال ── */
@@ -197,11 +197,11 @@
   flex: 1;
   padding: 8px 0;
   border: 1px solid var(--app-border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--app-surface-2);
   color: var(--app-text);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 800;
   cursor: pointer;
 }
@@ -227,11 +227,11 @@
   gap: 10px;
   padding: 9px 10px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: transparent;
   color: var(--app-text);
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--fs-md);
   cursor: pointer;
   text-align: right;
 }
@@ -254,7 +254,7 @@
 }
 
 .mushaf-goto-page {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--app-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -268,11 +268,11 @@
 .mushaf-goto-cell {
   padding: 12px 0;
   border: 1px solid var(--app-border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--app-surface-2);
   color: var(--app-accent-ink);
   font-family: inherit;
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: 800;
   cursor: pointer;
 }
@@ -295,11 +295,11 @@
   min-width: 46px;
   padding: 8px 0;
   border: 1px solid var(--app-border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--app-surface-2);
   color: var(--app-accent-ink);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 800;
   cursor: pointer;
 }
@@ -310,7 +310,7 @@
   box-sizing: border-box;
   padding: 4px 0;
   border: 1.5px solid #0F6E56;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: #ffffff;
   color: #1f2937;
   -webkit-text-fill-color: #1f2937;
@@ -319,7 +319,7 @@
   -webkit-appearance: none;
   appearance: none;
   font-family: inherit;
-  font-size: 26px;
+  font-size: var(--fs-3xl);
   font-weight: 800;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -338,11 +338,11 @@
 .mushaf-goto-go {
   padding: 11px;
   border: none;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--app-accent-deep);
   color: var(--app-accent-deep-contrast, #ffffff);
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 800;
   cursor: pointer;
 }

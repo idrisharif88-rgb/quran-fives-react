@@ -22,10 +22,10 @@
   gap: 10px;
   padding: 10px 14px;
   border: none;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   color: #ffffff;
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 800;
   text-align: right;
   cursor: pointer;
@@ -50,7 +50,7 @@
   border-radius: 50%;
   background: var(--app-surface);
   color: var(--app-muted);
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   line-height: 1;
   cursor: pointer;
 }
@@ -58,10 +58,10 @@
 .hifz-waiting {
   margin: 0;
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   border: 1px solid var(--hifz-gold);
   background: var(--hifz-gold-soft);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   line-height: 1.7;
   color: var(--app-text-strong);
 }
@@ -83,10 +83,10 @@
   width: 100%;
   max-width: 480px;
   padding: 12px 14px 14px;
-  border-radius: 16px;
-  background: #ffffff;
-  color: #1f2937;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
+  border-radius: var(--r-lg);
+  background: var(--app-surface, #ffffff);
+  color: var(--app-text, #1f2937);
+  box-shadow: var(--shadow-3);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -96,9 +96,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: 800;
-  color: #0F6E56;
+  color: var(--app-accent-ink, #0F6E56);
 }
 
 .hifz-contact-form-actions {
@@ -106,13 +106,13 @@
   gap: 8px;
 }
 
-/* ألوان مصمتة صريحة (docs/fixes/android-webview-black-input.md) */
+/* الحقل وحده بألوان مصمتة فاتحة في كلّ الأوضاع؛ النموذج حوله يتبع الوضع (docs/fixes/android-webview-black-input.md) */
 .hifz-input {
   width: 100%;
   box-sizing: border-box;
   padding: 10px 12px;
   border: 1.5px solid #0F6E56;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: #ffffff;
   color: #1f2937;
   -webkit-text-fill-color: #1f2937;
@@ -121,7 +121,7 @@
   -webkit-appearance: none;
   appearance: none;
   font-family: inherit;
-  font-size: 17px;
+  font-size: var(--fs-xl);
 }
 
 .hifz-input::placeholder {
@@ -141,27 +141,27 @@
   justify-content: center;
   gap: 8px;
   padding: 9px 0;
-  border: 1.5px solid #d7e2dd;
-  border-radius: 10px;
-  background: #ffffff;
-  color: #374151;
+  border: 1.5px solid var(--app-border, #d7e2dd);
+  border-radius: var(--r-md);
+  background: var(--app-surface, #ffffff);
+  color: var(--app-text, #374151);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 800;
   cursor: pointer;
 }
 
 .hifz-contact-app.active {
-  border-color: #0F6E56;
-  background: #0F6E56;
-  color: #ffffff;
+  border-color: var(--app-accent-deep, #0F6E56);
+  background: var(--app-accent-deep, #0F6E56);
+  color: var(--app-accent-deep-contrast, #ffffff);
 }
 
 .hifz-contact-error {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   line-height: 1.6;
-  color: #b91c1c;
+  color: var(--app-danger, #b91c1c);
 }
 
 /* «من جهات الاتصال» في نموذج إضافة شيخ (أندرويد فقط) */
@@ -172,11 +172,11 @@
   gap: 8px;
   padding: 10px 0;
   border: 1.5px dashed var(--app-accent-ink);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: transparent;
   color: var(--app-accent-ink);
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 800;
   cursor: pointer;
 }
