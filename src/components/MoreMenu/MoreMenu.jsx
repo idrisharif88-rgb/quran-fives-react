@@ -1,4 +1,5 @@
 import MoreMenuItemContent from './MoreMenuItemContent';
+import './MoreMenu.css';
 
 // زرّ «المزيد» وقائمته، و«الخط» تحته (children). نُقلت من App.jsx (2026-12-21).
 // wrapperRef: App يغلق القائمة عند الضغط خارجها. isActive / labelOf: حالة الصفّ ونصّه من App.
@@ -9,7 +10,7 @@ export default function MoreMenu({ wrapperRef, open, onToggle, options, isActive
         className="action-icon"
         title="المزيد"
         onClick={onToggle}
-        style={{ backgroundColor: open ? 'var(--app-warn)' : '' }}
+        data-open={open || undefined}
       >
         <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
           <circle cx="12" cy="5" r="2.2" />
@@ -18,7 +19,7 @@ export default function MoreMenu({ wrapperRef, open, onToggle, options, isActive
         </svg>
       </button>
       {open && (
-        <div className="ayah-menu-popover more-menu-popover more-menu-list" dir="rtl" style={{ minWidth: '180px' }}>
+        <div className="ayah-menu-popover more-menu-popover more-menu-list" dir="rtl">
           {options.map(option => (
             <button
               key={`more-${option}`}

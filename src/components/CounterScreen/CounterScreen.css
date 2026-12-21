@@ -1,0 +1,4 @@
+/* شاشة العدّاد (CounterScreen) — ما كان أنماطاً مضمّنة في App.jsx */
+.action-icon.night-counter-top-btn[data-open] { background-color: var(--app-warn); }
+.night-counter-circle.cs-circle { background: none; border: none; }
+.nc-khitma-circle.cs-globe { flex-direction: column; line-height: 1.2; gap: 1px; }

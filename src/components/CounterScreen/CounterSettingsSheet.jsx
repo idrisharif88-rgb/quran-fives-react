@@ -1,4 +1,5 @@
 import CounterRangePicker from '../CounterRange/CounterRangePicker';
+import './CounterSettingsSheet.css';
 
 // «إعدادات العدادات»: هدف ساعة الحفظ، قائمة العدادات، وتعديل العدّاد النشط.
 // نُقلت من App.jsx كما هي (الخطوة 1 من تقسيمه، 2026-12-21).
@@ -24,15 +25,15 @@ export default function CounterSettingsSheet({
   setIsNightCounterSettingsOpen,
 }) {
   return (
-    <div className="session-overlay" dir="rtl" style={{ zIndex: 10000, backgroundColor: 'rgba(0, 0, 0, 0.6)' }}>
-      <div className="session-card" style={{ maxWidth: '420px', maxHeight: 'calc(90 * var(--vh))', overflowY: 'auto', padding: '24px', textAlign: 'right' }}>
-        <h2 className="session-title" style={{ textAlign: 'center', marginBottom: '20px', fontSize: '24px' }}>إعدادات العدادات</h2>
+    <div className="session-overlay cs-overlay" dir="rtl">
+      <div className="session-card cs-card">
+        <h2 className="session-title cs-title">إعدادات العدادات</h2>
 
-        <div style={{ background: 'var(--app-surface-3)', borderRadius: '12px', padding: '14px', border: '1px solid var(--app-border)', marginBottom: '18px' }}>
-          <label style={{ display: 'block', fontSize: '13px', color: 'var(--app-muted)', marginBottom: '6px' }}>
+        <div className="cs-box cs-box-target">
+          <label className="cs-label cs-label-target">
             الهدف لكل صفحة في ساعة الحفظ (بالثواني)
           </label>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="cs-inline">
             <input
               type="text"
               inputMode="numeric"
@@ -48,14 +49,14 @@ export default function CounterSettingsSheet({
               onKeyDown={(e) => { if (e.key === 'Enter') applyStopwatchTarget(); }}
               placeholder="60"
             />
-            <span style={{ fontSize: '13px', color: 'var(--app-muted)' }}>ثانية</span>
+            <span className="cs-unit">ثانية</span>
           </div>
-          <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'var(--app-muted)' }}>
+          <p className="cs-note">
             أخضر أقل من 80% من الهدف · برتقالي 80%–100% · أحمر فوق الهدف
           </p>
         </div>
     
-        <div className="night-counter-manager-header" style={{ marginBottom: '15px' }}>
+        <div className="night-counter-manager-header cs-gap-15">
           <div className="night-counter-manager-title">قائمة العدادات</div>
           <button
             type="button"
@@ -66,7 +67,7 @@ export default function CounterSettingsSheet({
           </button>
         </div>
     
-        <div className="night-counter-manager-list" style={{ marginBottom: '20px' }}>
+        <div className="night-counter-manager-list cs-gap-20">
           {nightCounters.map(counter => {
             const isActiveCounter = counter.id === activeNightCounterId;
             return (
@@ -124,15 +125,15 @@ export default function CounterSettingsSheet({
           })}
         </div>
     
-        <div style={{ background: 'var(--app-surface-3)', borderRadius: '12px', padding: '16px', border: '1px solid var(--app-border)' }}>
-          <div className="night-counter-editor-label" style={{ marginBottom: '10px' }}>
-            تعديل: <strong style={{ color: 'var(--app-text)' }}>{activeNightCounter?.name || 'عداد'}</strong>
+        <div className="cs-box cs-box-editor">
+          <div className="night-counter-editor-label cs-gap-10">
+            تعديل: <strong className="cs-strong">{activeNightCounter?.name || 'عداد'}</strong>
           </div>
           <CounterRangePicker key={activeNightCounterId} initial={counterRangeEdit.initial} onFill={counterRangeEdit.fill} />
       
-          <div className="settings-row" style={{ marginBottom: '10px' }}>
-            <div style={{ width: '100%' }}>
-              <label style={{ display: 'block', fontSize: '13px', color: 'var(--app-muted)', marginBottom: '5px' }}>الاسم</label>
+          <div className="settings-row cs-gap-10">
+            <div className="cs-full">
+              <label className="cs-label">الاسم</label>
               <input
                 type="text"
                 className="night-counter-input"
@@ -144,9 +145,9 @@ export default function CounterSettingsSheet({
             </div>
           </div>
       
-          <div className="settings-row night-counter-numbers" style={{ marginBottom: '15px' }}>
+          <div className="settings-row night-counter-numbers cs-gap-15">
             <div>
-              <label style={{ display: 'block', fontSize: '13px', color: 'var(--app-muted)', marginBottom: '5px' }}>العدد الحالي</label>
+              <label className="cs-label">العدد الحالي</label>
               <input
                 type="text"
                 placeholder="العدد"
@@ -155,7 +156,7 @@ export default function CounterSettingsSheet({
               />
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: '13px', color: 'var(--app-muted)', marginBottom: '5px' }}>الهدف (اختياري)</label>
+              <label className="cs-label">الهدف (اختياري)</label>
               <input
                 type="text"
                 placeholder="الحد"
@@ -167,23 +168,17 @@ export default function CounterSettingsSheet({
       
           <button
             type="button"
-            className="night-counter-apply"
-            style={{ width: '100%' }}
-            onClick={() => {
-              applyNightCounterInputs();
-              // optional: close after updating if desired
-              // setIsNightCounterSettingsOpen(false); 
-            }}
+            className="night-counter-apply cs-full"
+            onClick={applyNightCounterInputs}
           >
             حفظ التعديلات
           </button>
         </div>
 
-        <div style={{ marginTop: '20px' }}>
+        <div className="cs-close-row">
           <button
             type="button"
-            className="khmasiyat-quiz-btn secondary"
-            style={{ width: '100%', fontSize: '16px' }}
+            className="khmasiyat-quiz-btn secondary cs-close"
             onClick={() => setIsNightCounterSettingsOpen(false)}
           >
             إغلاق النافذة

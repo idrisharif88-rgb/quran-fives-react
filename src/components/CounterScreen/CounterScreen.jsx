@@ -9,6 +9,7 @@ import CounterSectionArrows from '../CounterSections/CounterSectionArrows';
 import CounterVerseSession from '../CounterSession/CounterVerseSession';
 import { lapStatus } from '../../hooks/useStopwatch';
 import { lastKhatmaTime } from '../../utils/khatmaPages';
+import './CounterScreen.css';
 
 // شاشة العدّاد (viewMode 'night-counter'): الشريط العلوي، ساعة الحفظ، الحلقة، وأزرار الختمة.
 // نُقلت من App.jsx كما هي (الخطوة 1 من تقسيمه، 2026-12-21): الحالة ما زالت في App وتصل هنا خصائص.
@@ -51,7 +52,7 @@ export default function CounterScreen({
             className="action-icon night-counter-top-btn"
             title="الإعدادات"
             onClick={() => setIsNightCounterSettingsOpen(prev => !prev)}
-            style={{ backgroundColor: isNightCounterSettingsOpen ? 'var(--app-warn)' : '' }}
+            data-open={isNightCounterSettingsOpen || undefined}
           >
             <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
               <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.42 7.42 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54a7.42 7.42 0 0 0-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.81 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.38 1.05.7 1.63.94l.36 2.54a.5.5 0 0 0 .5.42h3.84a.5.5 0 0 0 .5-.42l.36-2.54c.58-.24 1.13-.56 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/>
@@ -119,8 +120,7 @@ export default function CounterScreen({
         >
         <button
           type="button"
-          className="night-counter-circle"
-          style={{ background: 'none', border: 'none' }}
+          className="night-counter-circle cs-circle"
           {...counterUpHold}
           aria-label="night counter"
         >
@@ -186,8 +186,7 @@ export default function CounterScreen({
           type="button"
           aria-label={`${khatmaList.length} ختمة مسجلة — اعرض تقدّم الختمة`}
           title="تقدّم الختمة ومعدّل الختمات"
-          className="nc-khitma-circle nc-khitma-circle--globe"
-          style={{ flexDirection: 'column', lineHeight: '1.2', gap: '1px' }}
+          className="nc-khitma-circle nc-khitma-circle--globe cs-globe"
           onClick={() => {
             mainKeyboard.closeKeyboard();
             // التقدّم يُحسب من تاريخ آخر ختمة، والسجلّ خاص: الدخول أوّلاً
