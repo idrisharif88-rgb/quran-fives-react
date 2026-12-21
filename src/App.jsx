@@ -14,15 +14,12 @@ import CornerNav from './components/CornerNav';
 import { QURAN_VERSES } from './data/quranVerses';
 import { SURAH_METADATA } from './data/quranConstants';
 import { SURAH_PAGE_COUNTS } from './data/surahPageCounts';
-import CounterRing from './components/CounterRing';
-import StopwatchBar from './components/StopwatchBar';
-import CounterFivesMarks from './components/CounterFivesMarks';
 import IjazatScreen from './components/ijazat/IjazatScreen';
 import useIjazat from './hooks/useIjazat';
 import LapSheet from './components/LapSheet';
 import SavedSessionsSheet from './components/SavedSessionsSheet';
 import JuzResults from './components/JuzResults';
-import useStopwatch, { lapStatus } from './hooks/useStopwatch';
+import useStopwatch from './hooks/useStopwatch';
 import CustomKeyboard from './components/CustomKeyboard';
 import { useCustomKeyboard } from './hooks/useCustomKeyboard';
 import { PAGE_STARTS } from './data/pageStarts';
@@ -53,12 +50,9 @@ import {
   saveStoredState
 } from './utils/persistence';
 import SyncScopeList from './components/SyncScopeList';
-import CounterPageHead from './components/CounterPageHead';
-import KhatmaCountGlobe from './components/VerseGlobe/KhatmaCountGlobe';
 import SplashSettings from './components/SplashSettings/SplashSettings';
 import useSplashPrefs from './hooks/useSplashPrefs';
 import { splashBackRef, replaySplash } from './utils/splashPrefs';
-import ReviewRecorder from './components/ReviewRecorder/ReviewRecorder';
 import GoogleBackup from './components/GoogleBackup/GoogleBackup';
 import UpdatesNotebook from './components/UpdatesNotebook/UpdatesNotebook';
 import ErrorLogScreen from './components/ErrorLog/ErrorLogScreen';
@@ -101,8 +95,6 @@ import PullToRefresh from './components/PullToRefresh/PullToRefresh';
 import WebUpdateBar from './components/WebUpdateBar';
 import WebUpdateSheet from './components/WebUpdateSheet/WebUpdateSheet';
 import { openWebUpdateSheet } from './utils/webUpdate';
-import CounterSectionName from './components/CounterSections/CounterSectionName';
-import CounterSectionArrows from './components/CounterSections/CounterSectionArrows';
 import { dayKey } from './utils/hifzSchedule';
 import { hijriFromTable } from './utils/hijriDate';
 import useHijriToday from './hooks/useHijriToday';
@@ -115,8 +107,6 @@ import AccountBadge from './components/AccountBadge';
 import AccountDelete from './components/AccountDelete/AccountDelete';
 import AccountPending from './components/AccountPending';
 import AdminUsersPage from './components/AdminUsers/AdminUsersPage';
-import CounterVerseSession from './components/CounterSession/CounterVerseSession';
-import CounterRangePicker from './components/CounterRange/CounterRangePicker';
 import useCounterRangeEdit from './hooks/useCounterRangeEdit';
 import PageStartNumber from './components/PageStartNumber/PageStartNumber';
 import PageNumbersToggle from './components/PageStartNumber/PageNumbersToggle';
@@ -144,7 +134,12 @@ import SectionChoice from './components/SectionChoice/SectionChoice';
 import useHifzHome from './hooks/useHifzHome';
 import SectionSwitchIcon from './components/SectionSwitch/SectionSwitchIcon';
 import HomeFooter from './components/HomeFooter/HomeFooter';
-import MoreMenuItemContent from './components/MoreMenu/MoreMenuItemContent';
+import MoreMenu from './components/MoreMenu/MoreMenu';
+import FontMenu from './components/MoreMenu/FontMenu';
+import { moreMenuOptions } from './components/MoreMenu/moreMenuOptions';
+import { runMoreMenuOption } from './components/MoreMenu/moreMenuActions';
+import CounterScreen from './components/CounterScreen/CounterScreen';
+import CounterSettingsSheet from './components/CounterScreen/CounterSettingsSheet';
 import useAppSection from './hooks/useAppSection';
 import { SECTION } from './utils/appSection';
 
@@ -2786,6 +2781,16 @@ function App() {
     };
   }, []);
 
+  // «المزيد»: كلّ صفّ وما يفتحه (components/MoreMenu/moreMenuActions.js)
+  const pickMoreOption = (option) => runMoreMenuOption(option, {
+    closeKeyboard: mainKeyboard.closeKeyboard, setIsMoreMenuOpen, setIsFontMenuOpen, setViewMode, setIsMushafOpen,
+    setIsVersesReadOpen, setIsKhatmaListOpen, setIsIjazatOpen, setIsSavedSessionsOpen, setIsNotebookOpen, setIsErrorLogOpen,
+    setIsSecurityLogOpen, setIsVirtuesOpen, setIsAmuletsOpen, setIsDocsOpen, setIsLibraryOpen, setIsAgentOpen, setIsFiqhOpen,
+    setIsFalOpen, setIsSearchOpen, setSurahFivesIndex, setIsNightMode, setAccentTheme, nextAccentTheme, setIsAudioSettingsOpen,
+    setIsContactOpen, setIsSplashSettingsOpen, setIsScaleOpen, setActiveSurahNamesQuiz, setIsUserManualOpen, setIsQRSyncOpen,
+    setIsSyncPanelOpen, openWebUpdateSheet, setIsResetConfirmOpen,
+  });
+
   return (
     <div className={`app-container ${isNightMode ? 'night-mode' : ''}${showFloatingHome ? ' has-home-btn' : ''}`} data-accent={accentTheme} style={{
       '--app-font-size': `${fontSize}px`,
@@ -2962,106 +2967,22 @@ function App() {
         )}
         {!isPageStartsMode && !isPageEndsMode && !isNightCounterMode && !isSurahFivesMode && viewMode !== 'shared-verses' && viewMode !== 'surah-pages' && (
           <>
-            <div className="icon-wrapper" ref={moreMenuRef}>
-              <button
-                className="action-icon"
-                title="المزيد"
-                onClick={() => {
-                  setIsMoreMenuOpen(prev => !prev);
-                  setIsFontMenuOpen(false);
-                  setIsPageStartsMenuOpen(false);
-                  setIsAyahMenuOpen(false);
-                }}
-                style={{ backgroundColor: isMoreMenuOpen ? 'var(--app-warn)' : '' }}
-              >
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
-                  <circle cx="12" cy="5" r="2.2" />
-                  <circle cx="12" cy="12" r="2.2" />
-                  <circle cx="12" cy="19" r="2.2" />
-                </svg>
-              </button>
-              {isMoreMenuOpen && (
-                <div className="ayah-menu-popover more-menu-popover more-menu-list" dir="rtl" style={{ minWidth: '180px' }}>
-                  {['المصحف', 'العداد', 'ختماتي', 'الآيات المقروءة', 'المحفوظات', 'إجازاتي', ...(canFiqh ? ['فقهيات'] : []), ...(canNotebook ? ['دفتر التحديثات'] : []), ...(canDocs ? ['وثائقي'] : []), ...(isOwner ? ['سجل الأخطاء', 'سجل الأمان'] : []), ...(canLibrary ? ['المكتبة'] : []), ...(canAgent ? ['المساعد'] : []), ...(canVirtues ? ['خواص السور', 'الأحراز والتعاويذ'] : []), 'فأل القرآن', 'البحث في القرآن', 'الوضع الليلي', ACCENT_THEME_LABEL, 'الخط', 'حجم العرض', 'شاشة البداية', 'إعدادات الصوت', 'خماسيات - سور', 'اختبار سور', 'عجائب قرآنية', 'شرح البرنامج', 'تواصل معنا', 'مزامنة QR', 'المزامنة السحابية', 'السور المتشابهة في العدد', ...(Capacitor.isNativePlatform() ? [] : ['تحديث الموقع']), 'إعادة تعيين التطبيق'].map(option => (
-                    <button
-                      key={`more-${option}`}
-                      type="button"
-                      className={`ayah-menu-item more-menu-row ${(option === 'الوضع الليلي' && isNightMode) || (option === 'السور المتشابهة في العدد' && viewMode === 'shared-verses') ? 'active' : ''}`}
-                      onClick={() => {
-                        if (option === 'المصحف') { mainKeyboard.closeKeyboard(); setIsMushafOpen(true); setIsMoreMenuOpen(false); return; }
-                        if (option === 'العداد') { setViewMode('night-counter'); setIsMoreMenuOpen(false); return; }
-                        if (option === 'الآيات المقروءة') { mainKeyboard.closeKeyboard(); setIsVersesReadOpen(true); setIsMoreMenuOpen(false); return; }
-                        if (option === 'ختماتي') { mainKeyboard.closeKeyboard(); setIsKhatmaListOpen(true); setIsMoreMenuOpen(false); return; }
-                        if (option === 'إجازاتي') { mainKeyboard.closeKeyboard(); setIsIjazatOpen(true); setIsMoreMenuOpen(false); return; }
-                        if (option === 'المحفوظات') { setIsSavedSessionsOpen(true); setIsMoreMenuOpen(false); return; }
-                        if (option === 'دفتر التحديثات') { mainKeyboard.closeKeyboard(); setIsNotebookOpen(true); setIsMoreMenuOpen(false); return; }
-                        if (option === 'سجل الأخطاء') { setIsErrorLogOpen(true); setIsMoreMenuOpen(false); return; }
-                        if (option === 'سجل الأمان') { setIsSecurityLogOpen(true); setIsMoreMenuOpen(false); return; }
-                        if (option === 'خواص السور') { mainKeyboard.closeKeyboard(); setIsVirtuesOpen(true); setIsMoreMenuOpen(false); return; }
-                        if (option === 'الأحراز والتعاويذ') { mainKeyboard.closeKeyboard(); setIsAmuletsOpen(true); setIsMoreMenuOpen(false); return; }
-                        if (option === 'وثائقي') { mainKeyboard.closeKeyboard(); setIsDocsOpen(true); setIsMoreMenuOpen(false); return; }
-                        if (option === 'المكتبة') { mainKeyboard.closeKeyboard(); setIsLibraryOpen(true); setIsMoreMenuOpen(false); return; }
-                        if (option === 'المساعد') { mainKeyboard.closeKeyboard(); setIsAgentOpen(true); setIsMoreMenuOpen(false); return; }
-                        if (option === 'فقهيات') { mainKeyboard.closeKeyboard(); setIsFiqhOpen(true); setIsMoreMenuOpen(false); return; }
-                        if (option === 'فأل القرآن') { mainKeyboard.closeKeyboard(); setIsFalOpen(true); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
-                        if (option === 'البحث في القرآن') { mainKeyboard.closeKeyboard(); setIsSearchOpen(true); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
-                        if (option === 'خماسيات - سور') { mainKeyboard.closeKeyboard(); setSurahFivesIndex(0); setViewMode('surah-fives'); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
-                        if (option === 'الوضع الليلي') { setIsNightMode(prev => !prev); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
-                        if (option === ACCENT_THEME_LABEL) { setAccentTheme(nextAccentTheme); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
-                        if (option === 'إعدادات الصوت') { mainKeyboard.closeKeyboard(); setIsAudioSettingsOpen(true); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
-                        if (option === 'تواصل معنا') { mainKeyboard.closeKeyboard(); setIsContactOpen(true); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
-                        if (option === 'شاشة البداية') { mainKeyboard.closeKeyboard(); setIsSplashSettingsOpen(true); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
-                        if (option === 'حجم العرض') { mainKeyboard.closeKeyboard(); setIsScaleOpen(true); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
-                        if (option === 'الخط') { mainKeyboard.closeKeyboard(); setIsMoreMenuOpen(false); setIsFontMenuOpen(true); return; }
-                        if (option === 'عجائب قرآنية') { mainKeyboard.closeKeyboard(); setViewMode('quranic-wonders'); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
-                        if (option === 'اختبار سور') { mainKeyboard.closeKeyboard(); setActiveSurahNamesQuiz(true); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
-                        if (option === 'شرح البرنامج') { mainKeyboard.closeKeyboard(); setIsUserManualOpen(true); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
-                        if (option === 'مزامنة QR') { mainKeyboard.closeKeyboard(); setIsQRSyncOpen(true); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
-                        if (option === 'المزامنة السحابية') { mainKeyboard.closeKeyboard(); setIsSyncPanelOpen(true); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
-                        if (option === 'السور المتشابهة في العدد') { setViewMode(prev => prev === 'shared-verses' ? 'khmasiyat' : 'shared-verses'); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); return; }
-                        if (option === 'تحديث الموقع') { mainKeyboard.closeKeyboard(); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); openWebUpdateSheet(); return; }
-                        if (option === 'إعادة تعيين التطبيق') { mainKeyboard.closeKeyboard(); setIsMoreMenuOpen(false); setIsFontMenuOpen(false); setIsResetConfirmOpen(true); return; }
-                        setIsMoreMenuOpen(false);
-                      }}
-                    >
-                      <MoreMenuItemContent option={option} label={option === ACCENT_THEME_LABEL ? `${option}: ${ACCENT_THEME_NAMES[accentTheme]}` : option} />
-                    </button>
-                  ))}
-                </div>
-              )}
-              {isFontMenuOpen && (
-                <div className="settings-popover more-menu-settings">
-                  <div className="settings-row font-size-ctrl">
-                    <button type="button" onClick={() => setFontSize(s => Math.max(16, s - 2))}>-</button>
-                    <span>{fontSize}</span>
-                    <button type="button" onClick={() => setFontSize(s => Math.min(100, s + 2))}>+</button>
-                  </div>
-                  <div className="settings-row">
-                    <select className="font-family-select" value={fontFamily} onChange={(e) => setFontFamily(e.target.value)}>
-                      <option value="'Tajawal', sans-serif">تجوال</option>
-                      <option value="'Amiri Quran', serif">أميري قرآني</option>
-                      <option value="'Scheherazade New', serif">شهرزاد</option>
-                      <option value="'Noto Naskh Arabic', serif">نوتو نسخ</option>
-                      <option value="'Amiri', serif">أميري (عادي)</option>
-                    </select>
-                  </div>
-                  <div className="segmented-control">
-                    <button type="button" className={fontWeight === 'normal' ? 'active' : ''} onClick={() => setFontWeight('normal')}>عادي</button>
-                    <button type="button" className={fontWeight === 'bold' ? 'active' : ''} onClick={() => setFontWeight('bold')}>عريض</button>
-                  </div>
-                  <div className="settings-row colors-row">
-                    {['#000000', 'darkgreen', '#d9534f', '#007bff', '#ffffff', '#be185d', '#b45309'].map(c => (
-                      <button
-                        key={c}
-                        style={{ backgroundColor: c, border: c === '#ffffff' && fontColor !== '#ffffff' ? '1px solid #ccc' : '' }}
-                        className={`color-btn ${fontColor === c ? 'active' : ''}`}
-                        onClick={() => setFontColor(c)}
-                      />
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+            <MoreMenu
+              wrapperRef={moreMenuRef}
+              open={isMoreMenuOpen}
+              onToggle={() => {
+                setIsMoreMenuOpen(prev => !prev);
+                setIsFontMenuOpen(false);
+                setIsPageStartsMenuOpen(false);
+                setIsAyahMenuOpen(false);
+              }}
+              options={moreMenuOptions({ canFiqh, canNotebook, canDocs, isOwner, canLibrary, canAgent, canVirtues, isNative: Capacitor.isNativePlatform() })}
+              isActive={(option) => (option === 'الوضع الليلي' && isNightMode) || (option === 'السور المتشابهة في العدد' && viewMode === 'shared-verses')}
+              labelOf={(option) => (option === ACCENT_THEME_LABEL ? `${option}: ${ACCENT_THEME_NAMES[accentTheme]}` : option)}
+              onPick={pickMoreOption}
+            >
+              {isFontMenuOpen && <FontMenu {...{ fontSize, setFontSize, fontFamily, setFontFamily, fontWeight, setFontWeight, fontColor, setFontColor }} />}
+            </MoreMenu>
             <div className="icon-wrapper" ref={pageStartsMenuRef}>
               <button
                 className="action-icon menu-main-btn"
@@ -3381,168 +3302,13 @@ function App() {
           )}
           
           {viewMode === 'night-counter' ? (
-            <div className="night-counter-mode">
-              <div className="night-counter-toolbar">
-                <div className="night-counter-toolbar-side night-counter-toolbar-left">
-                  <button
-                    className="action-icon night-counter-top-btn"
-                    title="الإعدادات"
-                    onClick={() => setIsNightCounterSettingsOpen(prev => !prev)}
-                    style={{ backgroundColor: isNightCounterSettingsOpen ? 'var(--app-warn)' : '' }}
-                  >
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
-                      <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.42 7.42 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54a7.42 7.42 0 0 0-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.81 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.38 1.05.7 1.63.94l.36 2.54a.5.5 0 0 0 .5.42h3.84a.5.5 0 0 0 .5-.42l.36-2.54c.58-.24 1.13-.56 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/>
-                    </svg>
-                  </button>
-                </div>
-
-                <div className="night-counter-toolbar-side night-counter-toolbar-center">
-                  <button
-                    className="action-icon night-counter-top-btn"
-                    title="الشاشة الرئيسية"
-                    onClick={goHome}
-                  >
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M3.5 10.7 12 4.2l8.5 6.5" />
-                      <path d="M5.9 9.7v9.5c0 .7.5 1.2 1.2 1.2h9.8c.7 0 1.2-.5 1.2-1.2V9.7" />
-                      <path d="M9.9 20.4v-4.7h4.2v4.7" />
-                    </svg>
-                  </button>
-                </div>
-
-                <div className="night-counter-toolbar-side night-counter-toolbar-right">
-                  <button
-                    className="action-icon night-counter-top-btn"
-                    title="العودة للقراءة"
-                    onClick={() => {
-                      if (counterSessionBackRef.current) { counterSessionBackRef.current(); return; }
-                      stopwatch.leaveScreen(); setViewMode('khmasiyat');
-                    }}
-                  >
-                    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-                      <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-
-              <StopwatchBar
-                totalMs={stopwatch.totalMs}
-                currentLapMs={stopwatch.currentLapMs}
-                isRunning={stopwatch.isRunning}
-                targetMs={targetMs}
-                onToggle={stopwatch.toggle}
-                onReset={stopwatch.reset}
-                onOpenLapSheet={() => setIsLapSheetOpen(true)}
-                onOpenResults={handleOpenResults}
-                keepLap={stopwatch.keepLap}
-                onToggleKeepLap={stopwatch.toggleKeepLap}
-              />
-
-              <ReviewRecorder page={activeNightCounter?.value ?? 0} backRef={reviewRecordingsBackRef} />
-              <CounterVerseSession
-                page={activeNightCounter?.value ?? 0}
-                backRef={counterSessionBackRef}
-                switchRef={counterSwitchRef}
-                readSinceAt={lastKhatmaTime(khatmaList)}
-                onLeave={() => { stopwatch.leaveScreen(); setViewMode('khmasiyat'); }}
-              />
-              <CounterPageHead page={activeNightCounter?.value ?? 0} onOpen={openVerseFromCounter} />
-              <div className="night-counter-screen">
-                <CounterFivesMarks
-                  page={activeNightCounter?.value ?? 0}
-                  onOpen={openFivesFromCounter}
-                  backRef={counterMarksBackRef}
-                >
-                <button
-                  type="button"
-                  className="night-counter-circle"
-                  style={{ background: 'none', border: 'none' }}
-                  {...counterUpHold}
-                  aria-label="night counter"
-                >
-                  <CounterRing value={activeNightCounter?.value ?? 0} status={lapStatus(stopwatch.currentLapMs, targetMs)} />
-                </button>
-                <CounterSectionName counters={nightCounters} activeId={activeNightCounterId} />
-                </CounterFivesMarks>
-                <CounterSectionArrows
-                  counters={nightCounters}
-                  activeId={activeNightCounterId}
-                  onSelect={(id) => (counterSwitchRef.current
-                    ? counterSwitchRef.current(() => setActiveNightCounterId(id), nightCounters.find((c) => c.id === id)?.name)
-                    : setActiveNightCounterId(id))}
-                />
-              </div>
-
-              {Number.isInteger(activeNightCounter?.limit) && (
-                <div className="night-counter-limit" dir="ltr">
-                  <span className="night-counter-pagination">{activeNightCounter?.limit}</span>
-                  <span className="night-counter-separator">/</span>
-                  <span className="night-counter-pagination">{activeNightCounter?.value ?? 0}</span>
-                </div>
-              )}
-
-              <div className="night-counter-actions">
-                <button
-                  type="button"
-                  className="night-counter-btn"
-                  onClick={() => {
-                    if (!activeNightCounter) return;
-                    setCounterConfirm({ type: 'reset', id: activeNightCounterId });
-                  }}
-                  aria-label="تصفير"
-                >
-                  <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
-                    <path d="M12 5V2L7 7l5 5V8c2.97 0 5.44 2.16 5.91 5h2.02A8.004 8.004 0 0 0 12 5zm-5.91 6H4.07A8.004 8.004 0 0 0 12 19v3l5-5-5-5v3c-2.97 0-5.44-2.16-5.91-5z"/>
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    mainKeyboard.closeKeyboard();
-                    // السجلّ خاص: لا نسجّل ختمة قبل الدخول حتى لا نكتب فوق سجلّ الخادم بقائمة فارغة
-                    if (!khitmaUnlocked) { setIsKhatmaListOpen(true); return; }
-                    setPendingKhatmaTime(Date.now());
-                    setKhatmaIntentionInput('');
-                    setShowKhatmaInput(true);
-                  }}
-                  title="سجِّل ختمة جديدة"
-                  className="nc-khitma-circle"
-                >
-                  {/* علامة صحّ: حلقة مفتوحة من أعلى اليمين وذيل العلامة يخرج منها */}
-                  <svg
-                    viewBox="0 0 24 24" width="72" height="72" aria-hidden="true"
-                    fill="none" stroke="currentColor"
-                    strokeLinecap="round" strokeLinejoin="round"
-                  >
-                    <path d="M15.25 5.14A8.5 8.5 0 1 0 19.47 11.76" strokeWidth="2" />
-                    <path d="M6.5 12.5 10 16.5 20 4" strokeWidth="3.2" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  aria-label={`${khatmaList.length} ختمة مسجلة — اعرض تقدّم الختمة`}
-                  title="تقدّم الختمة ومعدّل الختمات"
-                  className="nc-khitma-circle nc-khitma-circle--globe"
-                  style={{ flexDirection: 'column', lineHeight: '1.2', gap: '1px' }}
-                  onClick={() => {
-                    mainKeyboard.closeKeyboard();
-                    // التقدّم يُحسب من تاريخ آخر ختمة، والسجلّ خاص: الدخول أوّلاً
-                    if (!khitmaUnlocked) { setIsKhatmaListOpen(true); return; }
-                    setIsKhatmaProgressOpen(true);
-                  }}
-                >
-                  <KhatmaCountGlobe count={khatmaList.length} />
-                </button>
-                <button
-                  type="button"
-                  className="night-counter-btn night-counter-minus-btn"
-                  {...counterDownHold}
-                >
-                  -
-                </button>
-              </div>
-            </div>
+            <CounterScreen {...{
+              isNightCounterSettingsOpen, setIsNightCounterSettingsOpen, goHome, counterSessionBackRef, stopwatch, setViewMode,
+              targetMs, setIsLapSheetOpen, handleOpenResults, reviewRecordingsBackRef, activeNightCounter, counterSwitchRef,
+              khatmaList, openVerseFromCounter, openFivesFromCounter, counterMarksBackRef, counterUpHold, nightCounters,
+              activeNightCounterId, setActiveNightCounterId, setCounterConfirm, mainKeyboard, khitmaUnlocked, setIsKhatmaListOpen,
+              setPendingKhatmaTime, setKhatmaIntentionInput, setShowKhatmaInput, setIsKhatmaProgressOpen, counterDownHold,
+            }} />
           ) : viewMode === 'shared-verses' ? (
             <div className="verse-container" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
               <div style={{ color: fontColor, fontWeight: fontWeight, fontSize: '48px', marginBottom: '20px' }}>
@@ -3890,173 +3656,12 @@ function App() {
         />
       )}
       {isNightCounterSettingsOpen && (
-        <div className="session-overlay" dir="rtl" style={{ zIndex: 10000, backgroundColor: 'rgba(0, 0, 0, 0.6)' }}>
-          <div className="session-card" style={{ maxWidth: '420px', maxHeight: 'calc(90 * var(--vh))', overflowY: 'auto', padding: '24px', textAlign: 'right' }}>
-            <h2 className="session-title" style={{ textAlign: 'center', marginBottom: '20px', fontSize: '24px' }}>إعدادات العدادات</h2>
-
-            <div style={{ background: 'var(--app-surface-3)', borderRadius: '12px', padding: '14px', border: '1px solid var(--app-border)', marginBottom: '18px' }}>
-              <label style={{ display: 'block', fontSize: '13px', color: 'var(--app-muted)', marginBottom: '6px' }}>
-                الهدف لكل صفحة في ساعة الحفظ (بالثواني)
-              </label>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  className="night-counter-input"
-                  value={stopwatchTargetInput}
-                  onChange={(e) => {
-                    const raw = e.target.value.replace(/[^0-9]/g, '');
-                    setStopwatchTargetInput(raw);
-                    const n = parseInt(raw, 10);
-                    if (Number.isFinite(n) && n >= 1) setStopwatchTargetSeconds(Math.min(n, 600));
-                  }}
-                  onBlur={applyStopwatchTarget}
-                  onKeyDown={(e) => { if (e.key === 'Enter') applyStopwatchTarget(); }}
-                  placeholder="60"
-                />
-                <span style={{ fontSize: '13px', color: 'var(--app-muted)' }}>ثانية</span>
-              </div>
-              <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'var(--app-muted)' }}>
-                أخضر أقل من 80% من الهدف · برتقالي 80%–100% · أحمر فوق الهدف
-              </p>
-            </div>
-            
-            <div className="night-counter-manager-header" style={{ marginBottom: '15px' }}>
-              <div className="night-counter-manager-title">قائمة العدادات</div>
-              <button
-                type="button"
-                className="night-counter-manager-add"
-                onClick={handleAddNightCounter}
-              >
-                إضافة عداد
-              </button>
-            </div>
-            
-            <div className="night-counter-manager-list" style={{ marginBottom: '20px' }}>
-              {nightCounters.map(counter => {
-                const isActiveCounter = counter.id === activeNightCounterId;
-                return (
-                  <div
-                    key={`manager-${counter.id}`}
-                    className={`night-counter-manager-card ${isActiveCounter ? 'active' : ''}`}
-                  >
-                    <div className="night-counter-manager-card-head">
-                      <div className="night-counter-manager-name">
-                        {counter.name || 'عداد'}
-                      </div>
-                      {isActiveCounter && (
-                        <span className="night-counter-manager-badge">نشط</span>
-                      )}
-                    </div>
-                    <div className="night-counter-manager-meta">
-                      <span>العد الحالي: {counter.value}</span>
-                      <span>الحد: {Number.isInteger(counter.limit) ? counter.limit : '-'}</span>
-                    </div>
-                    <div className="night-counter-manager-actions">
-                      <button
-                        type="button"
-                        className="night-counter-manager-btn primary"
-                        onClick={() => handleEditNightCounter(counter.id)}
-                        title="تعديل وتنشيط"
-                      >
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm2.92 2.83H5v-.92l9.06-9.06.92.92L5.92 20.08zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.12 1.12 3.75 3.75 1.12-1.12z"/>
-                        </svg>
-                      </button>
-                      <button
-                        type="button"
-                        className="night-counter-manager-btn"
-                        onClick={() => handleResetNightCounter(counter.id)}
-                        title="تصفير"
-                      >
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M12 5V2L7 7l5 5V8c2.97 0 5.44 2.16 5.91 5h2.02A8.004 8.004 0 0 0 12 5zm-5.91 6H4.07A8.004 8.004 0 0 0 12 19v3l5-5-5-5v3c-2.97 0-5.44-2.16-5.91-5z"/>
-                        </svg>
-                      </button>
-                      <button
-                        type="button"
-                        className="night-counter-manager-btn danger"
-                        onClick={() => handleDeleteNightCounter(counter.id)}
-                        disabled={nightCounters.length <= 1}
-                        title="حذف"
-                      >
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M9 3h6l1 2h5v2H3V5h5l1-2zm1 6h2v9h-2V9zm4 0h2v9h-2V9zM7 9h2v9H7V9z"/>
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            
-            <div style={{ background: 'var(--app-surface-3)', borderRadius: '12px', padding: '16px', border: '1px solid var(--app-border)' }}>
-              <div className="night-counter-editor-label" style={{ marginBottom: '10px' }}>
-                تعديل: <strong style={{ color: 'var(--app-text)' }}>{activeNightCounter?.name || 'عداد'}</strong>
-              </div>
-              <CounterRangePicker key={activeNightCounterId} initial={counterRangeEdit.initial} onFill={counterRangeEdit.fill} />
-              
-              <div className="settings-row" style={{ marginBottom: '10px' }}>
-                <div style={{ width: '100%' }}>
-                  <label style={{ display: 'block', fontSize: '13px', color: 'var(--app-muted)', marginBottom: '5px' }}>الاسم</label>
-                  <input
-                    type="text"
-                    className="night-counter-input"
-                    value={nightCounterNameInput}
-                    onChange={(e) => setNightCounterNameInput(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && applyNightCounterInputs()}
-                    placeholder="اسم العداد"
-                  />
-                </div>
-              </div>
-              
-              <div className="settings-row night-counter-numbers" style={{ marginBottom: '15px' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', color: 'var(--app-muted)', marginBottom: '5px' }}>العدد الحالي</label>
-                  <input
-                    type="text"
-                    placeholder="العدد"
-                    value={nightCounterValueInput}
-                    {...mainKeyboard.getInputProps('counterValue', { className: 'night-counter-input' })}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', color: 'var(--app-muted)', marginBottom: '5px' }}>الهدف (اختياري)</label>
-                  <input
-                    type="text"
-                    placeholder="الحد"
-                    value={nightCounterLimitInput}
-                    {...mainKeyboard.getInputProps('counterLimit', { className: 'night-counter-input' })}
-                  />
-                </div>
-              </div>
-              
-              <button
-                type="button"
-                className="night-counter-apply"
-                style={{ width: '100%' }}
-                onClick={() => {
-                  applyNightCounterInputs();
-                  // optional: close after updating if desired
-                  // setIsNightCounterSettingsOpen(false); 
-                }}
-              >
-                حفظ التعديلات
-              </button>
-            </div>
-
-            <div style={{ marginTop: '20px' }}>
-              <button
-                type="button"
-                className="khmasiyat-quiz-btn secondary"
-                style={{ width: '100%', fontSize: '16px' }}
-                onClick={() => setIsNightCounterSettingsOpen(false)}
-              >
-                إغلاق النافذة
-              </button>
-            </div>
-          </div>
-        </div>
+        <CounterSettingsSheet {...{
+          stopwatchTargetInput, setStopwatchTargetInput, setStopwatchTargetSeconds, applyStopwatchTarget,
+          handleAddNightCounter, nightCounters, activeNightCounterId, handleEditNightCounter, handleResetNightCounter,
+          handleDeleteNightCounter, activeNightCounter, counterRangeEdit, nightCounterNameInput, setNightCounterNameInput,
+          applyNightCounterInputs, nightCounterValueInput, nightCounterLimitInput, mainKeyboard, setIsNightCounterSettingsOpen,
+        }} />
       )}
       {isLapSheetOpen && (
         <LapSheet

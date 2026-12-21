@@ -1,0 +1,19 @@
+/* «إعدادات العدادات» (CounterSettingsSheet). الصنفان المركّبان (.session-card.cs-card…) يغلبان قواعد App.css العامّة،
+   كما كانت الأنماط المضمّنة تغلبها قبل النقل. */
+.session-overlay.cs-overlay { z-index: 10000; background-color: rgba(0, 0, 0, 0.6); }
+.session-card.cs-card { max-width: 420px; max-height: calc(90 * var(--vh)); overflow-y: auto; padding: 24px; text-align: right; }
+.session-title.cs-title { margin-bottom: 20px; text-align: center; font-size: var(--fs-3xl); }
+.cs-box { padding: 16px; border: 1px solid var(--app-border); border-radius: var(--r-md); background: var(--app-surface-3); }
+.cs-box.cs-box-target { margin-bottom: 18px; padding: 14px; }
+.cs-label { display: block; margin-bottom: 5px; font-size: var(--fs-sm); color: var(--app-muted); }
+.cs-label.cs-label-target { margin-bottom: 6px; }
+.cs-inline { display: flex; align-items: center; gap: 8px; }
+.cs-unit { font-size: var(--fs-sm); color: var(--app-muted); }
+.cs-note { margin: 8px 0 0; font-size: var(--fs-xs); color: var(--app-muted); }
+.cs-strong { color: var(--app-text); }
+.cs-full.cs-full { width: 100%; }
+.cs-gap-10.cs-gap-10 { margin-bottom: 10px; }
+.cs-gap-15.cs-gap-15 { margin-bottom: 15px; }
+.cs-gap-20.cs-gap-20 { margin-bottom: 20px; }
+.cs-close-row { margin-top: 20px; }
+.khmasiyat-quiz-btn.cs-close { width: 100%; font-size: var(--fs-lg); }
