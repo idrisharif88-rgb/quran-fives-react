@@ -11,9 +11,9 @@
   width: 100%;
   box-sizing: border-box;
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background-color: var(--app-surface);
-  box-shadow: 0 4px 10px var(--app-shadow);
+  box-shadow: var(--shadow-2);
   overflow: hidden;          /* clips the scroll child cleanly at card edges */
   animation: fadeIn 0.4s ease-out;
 }
@@ -108,13 +108,13 @@
   border-radius: 50%;
   background: #a16207;
   color: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-1);
   pointer-events: none;
 }
 
 .verse-flip-i {
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 21px;
+  font-size: var(--fs-2xl);
   font-weight: bold;
   font-style: italic;
   line-height: 1;

@@ -35,7 +35,7 @@
   border: 2px solid var(--app-icon-border);
   background: var(--app-accent);
   color: var(--app-accent-contrast);
-  box-shadow: 0 4px 10px var(--app-shadow);
+  box-shadow: var(--shadow-2);
   transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
 }
 
@@ -45,7 +45,7 @@
 }
 
 .hifz-trial-label {
-  font-size: 11px;
+  font-size: var(--fs-2xs);
   font-weight: 800;
   color: var(--app-muted);
   transition: color 0.18s ease;
@@ -99,9 +99,9 @@
   margin: 0 auto;
   padding: 8px 10px;
   border: 1px solid var(--app-border);
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   background: var(--app-surface);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-3);
   animation: hifz-trial-drop 0.16s ease-out;
 }
 
@@ -111,7 +111,7 @@
 }
 
 .hifz-trial-jump label {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 800;
   color: var(--app-muted);
   white-space: nowrap;
@@ -123,11 +123,11 @@
   min-height: 36px;
   padding: 0 10px;
   border: 1.5px solid var(--app-border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--app-input-bg);
   color: var(--app-input-text);
   font-family: inherit;
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: 800;
   text-align: center;
 }
@@ -147,11 +147,11 @@
   min-width: 64px;
   min-height: 36px;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--app-accent-deep);
   color: var(--app-accent-deep-contrast);
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 900;
   cursor: pointer;
 }
@@ -168,11 +168,11 @@
   margin-top: 8px;
   padding: 5px 14px;
   border: 1.5px dashed var(--app-border-strong);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: transparent;
   color: var(--app-muted);
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   font-weight: 800;
   cursor: pointer;
 }

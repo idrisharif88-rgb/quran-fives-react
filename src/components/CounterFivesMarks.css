@@ -16,7 +16,7 @@
   background: var(--app-accent-deep);
   color: var(--app-accent-deep-contrast);
   font-family: 'Tajawal', sans-serif;
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 800;
   line-height: 1;
   display: inline-flex;

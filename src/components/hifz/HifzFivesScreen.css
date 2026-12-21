@@ -32,7 +32,7 @@
   border-radius: 50%;
   background: var(--app-surface);
   color: var(--app-accent-ink);
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   cursor: pointer;
 }
 
@@ -63,22 +63,22 @@
 /* الرسالة: ما يُطلب الآن، تُنطق كذلك */
 .hifz-fives-card {
   padding: 18px 16px;
-  border-radius: 18px;
+  border-radius: var(--r-lg);
   background: var(--app-accent-deep);
   color: var(--app-accent-deep-contrast);
   text-align: center;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--shadow-2);
 }
 
 .hifz-fives-card h2 {
   margin: 0 0 8px;
-  font-size: 30px;
+  font-size: var(--fs-4xl);
   font-weight: 900;
 }
 
 .hifz-fives-card p {
   margin: 0;
-  font-size: 23px;
+  font-size: var(--fs-3xl);
   font-weight: 800;
   line-height: 1.6;
 }
@@ -87,11 +87,11 @@
   margin-top: 10px;
   padding: 4px 14px;
   border: 1.5px solid currentColor;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: transparent;
   color: var(--app-accent-deep-contrast);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 700;
   cursor: pointer;
 }
@@ -104,7 +104,7 @@
 }
 
 .hifz-fives-refs {
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: 700;
   color: var(--app-muted);
 }
@@ -116,11 +116,11 @@
 .hifz-fives-peek {
   padding: 8px 20px;
   border: 2px solid var(--app-accent-ink);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: transparent;
   color: var(--app-accent-ink);
   font-family: inherit;
-  font-size: 17px;
+  font-size: var(--fs-xl);
   font-weight: 800;
   cursor: pointer;
 }
@@ -146,7 +146,7 @@
   border-radius: 50%;
   background: var(--app-accent);
   color: var(--app-accent-contrast);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  box-shadow: var(--shadow-3);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -187,11 +187,11 @@
 .hifz-fives-side button {
   padding: 8px 16px;
   border: 1.5px solid var(--app-accent-ink);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: transparent;
   color: var(--app-accent-ink);
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 800;
   cursor: pointer;
 }
@@ -212,9 +212,9 @@
 .hifz-fives-ask button,
 .hifz-fives-finish {
   padding: 20px 10px;
-  border-radius: 18px;
+  border-radius: var(--r-lg);
   font-family: inherit;
-  font-size: 28px;
+  font-size: var(--fs-4xl);
   font-weight: 900;
   cursor: pointer;
 }
@@ -234,7 +234,7 @@
 
 .hifz-fives-finish {
   margin-top: auto;
-  font-size: 22px;
+  font-size: var(--fs-3xl);
 }
 
 /* ▶ تلاوة المقطع بجانب «أرني الآية» (HifzSegmentAudio) */
@@ -276,6 +276,6 @@
 .hifz-fives-audio-error {
   flex-basis: 100%;
   text-align: center;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--app-danger);
 }

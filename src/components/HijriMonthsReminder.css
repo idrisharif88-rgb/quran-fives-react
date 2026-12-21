@@ -16,14 +16,14 @@
   box-sizing: border-box;
   padding: 7px 8px 7px 12px;
   border: 1px solid var(--app-border);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--app-surface);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--shadow-2);
   font-family: 'Tajawal', sans-serif;
 }
 
 .hijri-reminder-text {
-  font-size: 13.5px;
+  font-size: var(--fs-base);
   font-weight: 700;
   color: var(--app-text-strong);
   white-space: nowrap;
@@ -36,11 +36,11 @@
   flex: 0 0 auto;
   padding: 5px 11px;
   border: 1px solid var(--app-border);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--app-surface-2);
   color: var(--app-text);
   font-family: 'Tajawal', sans-serif;
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   cursor: pointer;
 }

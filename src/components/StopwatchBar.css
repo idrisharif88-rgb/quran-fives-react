@@ -62,7 +62,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 3px 8px var(--app-shadow);
+  box-shadow: var(--shadow-2);
   transition: background 0.15s ease, transform 0.1s ease;
 }
 

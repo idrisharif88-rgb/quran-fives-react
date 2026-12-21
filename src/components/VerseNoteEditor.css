@@ -18,13 +18,13 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--app-muted);
 }
 
 .verse-note-window-head strong {
   flex-shrink: 0;
-  font-size: 15px;
+  font-size: var(--fs-md);
   color: var(--app-accent-ink);
 }
 
@@ -42,7 +42,7 @@
   box-sizing: border-box;
   padding: 10px 12px;
   border: 1px solid var(--app-border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--app-surface);
   color: var(--app-text);
   -webkit-text-fill-color: var(--app-text);
@@ -63,5 +63,5 @@
 
 .verse-note-window-actions .verse-note-btn {
   min-height: 44px;
-  font-size: 15px;
+  font-size: var(--fs-md);
 }

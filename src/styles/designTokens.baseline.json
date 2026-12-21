@@ -1,0 +1,146 @@
+{
+  "App.css": {
+    "colour": 72
+  },
+  "components/AccountDelete/AccountDelete.css": {
+    "colour": 1
+  },
+  "components/AdminUsers/AdminUsersPage.css": {
+    "colour": 10
+  },
+  "components/Agent/Agent.css": {
+    "colour": 1
+  },
+  "components/AudioSettings.css": {
+    "colour": 2
+  },
+  "components/CelebrationDialog.css": {
+    "colour": 1
+  },
+  "components/ConfirmDialog.css": {
+    "colour": 3
+  },
+  "components/ContactUs/ContactUs.css": {
+    "colour": 1
+  },
+  "components/CounterFivesMarks.css": {
+    "colour": 2
+  },
+  "components/CounterSections/CounterSectionName.css": {
+    "colour": 1
+  },
+  "components/CounterSession/CounterSession.css": {
+    "colour": 9
+  },
+  "components/Docs/Docs.css": {
+    "colour": 16
+  },
+  "components/Docs/ImageZoom.css": {
+    "colour": 4
+  },
+  "components/DuaEditor.css": {
+    "colour": 7
+  },
+  "components/GoogleBackup/GoogleBackup.css": {
+    "colour": 1
+  },
+  "components/JuzResults.css": {
+    "colour": 1
+  },
+  "components/KhatmaProgressDialog.css": {
+    "colour": 7
+  },
+  "components/LapSheet.css": {
+    "colour": 8
+  },
+  "components/Library/AddBook/AddBook.css": {
+    "colour": 3
+  },
+  "components/PageNav/PageNavSettings.css": {
+    "colour": 1
+  },
+  "components/QRSync.css": {
+    "colour": 3
+  },
+  "components/QuranSearch.css": {
+    "colour": 14
+  },
+  "components/ReviewRecorder/ReviewRecorder.css": {
+    "colour": 9
+  },
+  "components/SavedRunsSheet.css": {
+    "colour": 4
+  },
+  "components/SavedSessionsSheet.css": {
+    "colour": 3
+  },
+  "components/SectionChoice/SectionChoice.css": {
+    "colour": 6
+  },
+  "components/SectionSwitch/SectionSwitchIcon.css": {
+    "colour": 6
+  },
+  "components/SignOut/ActionSheet.css": {
+    "colour": 3
+  },
+  "components/StopwatchBar.css": {
+    "colour": 2
+  },
+  "components/SurahTransitionToast.css": {
+    "colour": 1
+  },
+  "components/TextDisplay.css": {
+    "colour": 24
+  },
+  "components/UpdatesNotebook/UpdatesNotebook.css": {
+    "colour": 1
+  },
+  "components/UserManual.css": {
+    "colour": 1
+  },
+  "components/VerseGlobe/KhatmaCountGlobe.css": {
+    "colour": 1
+  },
+  "components/VerseGlobe/VerseGlobe.css": {
+    "colour": 1
+  },
+  "components/VerseNotesBack.css": {
+    "colour": 1
+  },
+  "components/VersesRead/VersesReadPage.css": {
+    "colour": 6
+  },
+  "components/WebUpdateSheet/WebUpdateSheet.css": {
+    "colour": 2
+  },
+  "components/Welcome/WelcomeScreen.css": {
+    "colour": 7
+  },
+  "components/WelcomeToast.css": {
+    "colour": 1
+  },
+  "components/hifz/HifzContacts.css": {
+    "colour": 10
+  },
+  "components/hifz/HifzRecorder.css": {
+    "colour": 3
+  },
+  "components/hifz/HifzReminderSettings.css": {
+    "colour": 1
+  },
+  "components/hifz/HifzScreen.css": {
+    "colour": 7
+  },
+  "components/hifz/HifzTrialBar.css": {
+    "colour": 1
+  },
+  "components/ijazat/Ijazat.css": {
+    "colour": 3
+  },
+  "components/mushaf/MushafReader.css": {
+    "colour": 7
+  },
+  "splash/splashScreen.css": {
+    "colour": 3
+  }
+}

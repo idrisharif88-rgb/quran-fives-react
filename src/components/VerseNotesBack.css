@@ -35,13 +35,13 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--app-muted);
 }
 
 .verse-note-ref strong {
   flex-shrink: 0;
-  font-size: 14px;
+  font-size: var(--fs-base);
   color: var(--app-accent-ink);
 }
 
@@ -70,7 +70,7 @@
 .verse-note-text.empty {
   font-family: inherit;
   font-weight: normal;
-  font-size: 14px;
+  font-size: var(--fs-base);
   color: var(--app-muted);
 }
 
@@ -102,12 +102,12 @@
 
 .verse-note-btn {
   border: 1px solid var(--app-border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 7px 14px;
   background: var(--app-surface);
   color: var(--app-accent-ink);
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 800;
   cursor: pointer;
 }
@@ -159,6 +159,6 @@
   flex: 1;
   min-width: 0;
   text-align: center;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--app-muted);
 }

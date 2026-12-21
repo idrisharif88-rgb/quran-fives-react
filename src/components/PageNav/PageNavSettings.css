@@ -2,7 +2,7 @@
   margin-top: 16px;
   padding: 12px;
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--app-surface-2);
   text-align: right;
 }
@@ -35,7 +35,7 @@
 
 .page-nav-text small {
   color: var(--app-muted);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 
 /* مفتاح تشغيل بسيط: مسار ومقبض، لون التفعيل من التوكن */
@@ -47,7 +47,7 @@
   width: 46px;
   height: 26px;
   margin: 0;
-  border-radius: 13px;
+  border-radius: var(--r-md);
   background: var(--app-border);
   cursor: pointer;
   transition: background 0.15s;
@@ -62,7 +62,7 @@
   height: 20px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-1);
   transition: right 0.15s;
 }
 

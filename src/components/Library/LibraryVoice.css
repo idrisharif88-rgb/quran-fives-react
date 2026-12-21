@@ -6,9 +6,9 @@
   background: var(--app-surface);
   border-top: 1px solid var(--app-accent-border);
 }
-.library-voice-bar { height: 5px; margin: 0 4px 6px; border-radius: 3px; background: var(--app-accent-border); overflow: hidden; }
+.library-voice-bar { height: 5px; margin: 0 4px 6px; border-radius: var(--r-xs); background: var(--app-accent-border); overflow: hidden; }
 .library-voice-bar i { display: block; height: 100%; background: var(--app-accent-ink); transition: width 0.3s linear; }
-.library-voice-state { min-height: 20px; font-size: 13px; text-align: center; color: var(--app-muted); }
+.library-voice-state { min-height: 20px; font-size: var(--fs-sm); text-align: center; color: var(--app-muted); }
 .library-voice-row { display: flex; align-items: center; justify-content: space-between; }
 .library-voice-main { width: 56px; height: 56px; }
 .library-voice-opts { display: flex; flex-direction: column; align-items: center; }
@@ -22,7 +22,7 @@
   color: var(--app-accent-ink);
   cursor: pointer;
 }
-.library-chunk { border-radius: 8px; transition: background 0.3s; }
+.library-chunk { border-radius: var(--r-sm); transition: background 0.3s; }
 .library-chunk.on { background: var(--app-accent-glow); }
 @media (prefers-reduced-motion: reduce) {
   .library-voice-bar i, .library-chunk { transition: none; }

@@ -1,0 +1,7 @@
+/* دليل الاستخدام (UserGuide) */
+.user-guide { font-size: 1.1rem; }
+.user-guide hr { margin: 20px 0; border-color: var(--app-border); }
+.user-guide h3 { color: var(--app-accent-ink); }
+.user-guide h3:first-child { margin-top: 0; }
+.user-guide ol { margin: 10px 0; padding-right: 20px; }
+.user-guide li { margin-bottom: 8px; }

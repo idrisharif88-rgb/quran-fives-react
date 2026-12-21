@@ -16,7 +16,7 @@
 
 .web-update-sheet__btn {
   min-height: 48px;
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   border: 0;
   background: var(--app-accent-deep);
   color: #fff;
@@ -42,12 +42,12 @@
 
 .web-update-sheet__status {
   margin: 0;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   padding: 10px 12px;
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 15px;
+  font-size: var(--fs-md);
 }
 
 .web-update-sheet__status--ok {
@@ -65,7 +65,7 @@
 
 .web-update-sheet__note {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   text-align: center;
   opacity: 0.75;
 }

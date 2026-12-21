@@ -28,13 +28,13 @@ import { useCustomKeyboard } from './hooks/useCustomKeyboard';
 import { PAGE_STARTS } from './data/pageStarts';
 import { PAGE_ENDS } from './data/pageEnds';
 import menuMainIcon from './assets/menu-main-icon.png';
-import KhmasiyatQuiz from './utils/KhmasiyatQuiz';
-import RandomAyahQuiz from './utils/RandomAyahQuiz';
+import KhmasiyatQuiz from './components/Quizzes/KhmasiyatQuiz';
+import RandomAyahQuiz from './components/Quizzes/RandomAyahQuiz';
 import QuranicWonders from './components/QuranicWonders'; // استيراد المكون الجديد
-import SurahCountQuiz from './utils/SurahCountQuiz';
-import SurahNamesQuiz from './utils/SurahNamesQuiz';
+import SurahCountQuiz from './components/Quizzes/SurahCountQuiz';
+import SurahNamesQuiz from './components/Quizzes/SurahNamesQuiz';
 import UserManual from './components/UserManual';
-import PageStartsQuiz from './utils/PageStartsQuiz';
+import PageStartsQuiz from './components/Quizzes/PageStartsQuiz';
 import AudioSettings from './components/AudioSettings';
 import QRSync from './components/QRSync';
 import SurahTransitionToast from './components/SurahTransitionToast';
@@ -154,6 +154,7 @@ const HifzScreen = lazy(() => import('./components/hifz/HifzScreen'));
 import { shareElementAsImage } from './utils/shareImage';
 // الخطوط أوّلاً: ملفّات محلية داخل الحزمة، فلا شيء يُطلب من الشبكة
 import './styles/fonts.css';
+import './styles/tokens.css';
 import './App.css';
 // بعد App.css كي تعلو تشكيلة الذهبي على تعريفات الأخضر الافتراضية
 import './styles/themes.css';

@@ -44,7 +44,7 @@ button.page-start-number-btn:focus-visible { outline: 3px solid var(--app-accent
 /* ارتفاع ثابت: النصّ لا يتحرّك حين يظهر اسم السورة */
 .page-start-number-surah {
   height: 26px;
-  font-size: 17px;
+  font-size: var(--fs-xl);
   font-weight: 700;
   line-height: 26px;
   color: var(--app-muted);
@@ -64,7 +64,7 @@ button.page-start-number-btn:focus-visible { outline: 3px solid var(--app-accent
 @media (max-height: 700px) {
   .page-start-number { padding-top: 40px; }
   .page-start-number-btn { width: 60px; height: 60px; }
-  .page-start-number-surah { height: 22px; font-size: 15px; line-height: 22px; }
+  .page-start-number-surah { height: 22px; font-size: var(--fs-md); line-height: 22px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

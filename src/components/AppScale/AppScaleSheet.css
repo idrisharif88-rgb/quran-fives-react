@@ -9,14 +9,14 @@
 .app-scale-preview {
   padding: 14px;
   border: 1px solid var(--app-border);
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   background: var(--app-bg);
 }
 
 .app-scale-verse {
   margin: 0 0 10px;
   font-family: 'Amiri Quran', 'Amiri', serif;
-  font-size: 22px;
+  font-size: var(--fs-3xl);
   line-height: 1.9;
   text-align: center;
   color: var(--app-text);
@@ -29,7 +29,7 @@
 }
 
 .app-scale-chip {
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 800;
   color: var(--app-accent-ink);
 }
@@ -67,8 +67,8 @@
   cursor: pointer;
 }
 
-.app-scale-end.small { font-size: 14px; }
-.app-scale-end.large { font-size: 24px; }
+.app-scale-end.small { font-size: var(--fs-base); }
+.app-scale-end.large { font-size: var(--fs-3xl); }
 .app-scale-end:disabled { opacity: 0.35; cursor: default; }
 .app-scale-end:not(:disabled):active { transform: scale(0.94); }
 
@@ -109,7 +109,7 @@
 
 .app-scale-track input[type='range']::-webkit-slider-runnable-track {
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--r-xs);
   background: linear-gradient(to right, var(--app-accent) var(--fill), var(--app-border-strong) var(--fill));
 }
 
@@ -123,7 +123,7 @@
   border-radius: 50%;
   border: 3px solid var(--app-surface);
   background: var(--app-accent);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-1);
 }
 
 .app-scale-foot {
@@ -133,7 +133,7 @@
 }
 
 .app-scale-value {
-  font-size: 18px;
+  font-size: var(--fs-xl);
   font-weight: 900;
   color: var(--app-text);
 }
@@ -143,7 +143,7 @@
   background: none;
   color: var(--app-accent-ink);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 800;
   padding: 6px 4px;
   cursor: pointer;

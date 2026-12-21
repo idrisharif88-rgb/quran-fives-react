@@ -16,7 +16,7 @@
   margin-inline-start: auto;
   flex: none;
   color: var(--app-accent-ink);
-  font-size: 13.5px;
+  font-size: var(--fs-base);
   font-weight: 800;
   white-space: nowrap;
 }

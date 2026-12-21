@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from 'react';
 import { QURAN_VERSES } from '../data/quranVerses';
 import { SURAH_METADATA } from '../data/quranConstants';
 import { getSecureRandomIntInclusive } from '../utils/quizUtils';
+import './QuranFal.css';
 
 const TOTAL = QURAN_VERSES.length; // 6236
 const CX = 100, CY = 100, R = 86; // مركز ونصف قطر الحلقة
@@ -63,28 +64,19 @@ export default function QuranFal({ onClose }) {
   const knob = pointOnRing(pointer);
 
   return (
-    <div className="audio-settings-overlay" dir="rtl" style={{ zIndex: 10000 }}>
-      <div className="audio-settings-card" style={{ maxWidth: '420px', maxHeight: 'calc(92 * var(--vh))', overflowY: 'auto', textAlign: 'center' }}>
+    <div className="audio-settings-overlay fal-overlay" dir="rtl">
+      <div className="audio-settings-card fal-card">
         <h2 className="audio-settings-title">فأل القرآن</h2>
-        <p style={{ fontSize: '14px', color: 'var(--app-muted)', margin: '0 0 16px', lineHeight: 1.7 }}>
+        <p className="fal-hint">
           اضغط في أيّ موضع لتدور الحلقة، فتظهر لك آية من كتاب الله — وتفاءل خيراً.
         </p>
 
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
+        <div className="fal-ring">
           <svg
             viewBox="0 0 200 200"
             width="280"
             height="280"
-            style={{
-              maxWidth: 'calc(78 * var(--vw))',
-              cursor: spinning ? 'default' : 'pointer',
-              touchAction: 'manipulation',
-              WebkitTapHighlightColor: 'transparent',
-              WebkitUserSelect: 'none',
-              userSelect: 'none',
-              WebkitTouchCallout: 'none',
-              outline: 'none',
-            }}
+            className={`fal-svg${spinning ? ' spinning' : ''}`}
             onClick={pick}
             onContextMenu={(e) => e.preventDefault()}
           >
@@ -100,32 +92,25 @@ export default function QuranFal({ onClose }) {
             <text x={CX} y={CY - 6} textAnchor="middle" fontSize="13" fill="var(--app-muted)" fontFamily="inherit">
               {verse ? 'سورة' : 'اضغط'}
             </text>
-            <text x={CX} y={CY + 16} textAnchor="middle" fontSize="17" fontWeight="800" fill="var(--app-accent)" fontFamily="inherit">
+            <text x={CX} y={CY + 16} textAnchor="middle" fontSize="17" fontWeight="800" fill="var(--app-accent-ink)" fontFamily="inherit">
               {verse ? surahName : `${toArabic(TOTAL)} آية`}
             </text>
           </svg>
         </div>
 
         {verse && (
-          <div style={{
-            marginTop: '18px', padding: '18px', borderRadius: '14px',
-            border: '2px solid var(--app-accent)', background: 'var(--app-surface-2)',
-            textAlign: 'center',
-          }}>
-            <div style={{ fontSize: '14px', fontWeight: 800, color: 'var(--app-accent)', marginBottom: '12px' }}>
+          <div className="fal-verse">
+            <div className="fal-verse-ref">
               سورة {surahName} — آية {toArabic(verse.a)}
             </div>
-            <div style={{
-              fontSize: '24px', lineHeight: 2, color: 'var(--app-text)',
-              fontFamily: "'Amiri', serif", maxHeight: 'calc(34 * var(--vh))', overflowY: 'auto',
-            }}>
+            <div className="fal-verse-text">
               {verse.t}
             </div>
           </div>
         )}
 
-        <div className="audio-settings-actions" style={{ marginTop: '20px' }}>
-          <button type="button" className="khmasiyat-quiz-btn secondary" onClick={onClose} style={{ width: '100%' }}>
+        <div className="audio-settings-actions fal-actions">
+          <button type="button" className="khmasiyat-quiz-btn secondary fal-close" onClick={onClose}>
             إغلاق
           </button>
         </div>

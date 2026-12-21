@@ -1,0 +1,17 @@
+/* فأل القرآن (QuranFal) */
+.audio-settings-overlay.fal-overlay { z-index: 10000; }
+.audio-settings-card.fal-card { max-width: 420px; max-height: calc(92 * var(--vh)); overflow-y: auto; text-align: center; }
+.fal-hint { margin: 0 0 16px; font-size: var(--fs-base); line-height: 1.7; color: var(--app-muted); }
+.fal-ring { display: flex; justify-content: center; }
+.fal-svg {
+  max-width: calc(78 * var(--vw)); cursor: pointer; outline: none;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.fal-svg.spinning { cursor: default; }
+.fal-verse { margin-top: 18px; padding: 18px; border: 2px solid var(--app-accent); border-radius: var(--r-lg); background: var(--app-surface-2); text-align: center; }
+/* لون التطبيق نصّاً: accent-ink */
+.fal-verse-ref { margin-bottom: 12px; font-size: var(--fs-base); font-weight: 800; color: var(--app-accent-ink); }
+.fal-verse-text { max-height: calc(34 * var(--vh)); overflow-y: auto; font-family: 'Amiri', serif; font-size: var(--fs-3xl); line-height: 2; color: var(--app-text); }
+.audio-settings-actions.fal-actions { margin-top: 20px; }
+.khmasiyat-quiz-btn.fal-close { width: 100%; }

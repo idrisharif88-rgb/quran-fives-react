@@ -4,7 +4,7 @@
   flex-shrink: 0;
   margin-top: 12px;
   border: 1px solid var(--app-border);
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   background: var(--app-surface);
   overflow: hidden;
 }
@@ -28,13 +28,13 @@
 }
 
 .hifz-set-label strong {
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 900;
   color: var(--app-text);
 }
 
 .hifz-set-label span {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--app-muted);
 }
 
@@ -57,7 +57,7 @@
   background: var(--app-surface);
   color: var(--app-accent-ink);
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 900;
   padding: 0;
   cursor: pointer;
@@ -73,11 +73,11 @@
   min-width: 72px;
   height: 36px;
   border: 1.5px solid var(--app-accent-ink);
-  border-radius: 18px;
+  border-radius: var(--r-lg);
   background: var(--app-surface);
   color: var(--app-accent-ink);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 800;
   padding: 0 14px;
   cursor: pointer;

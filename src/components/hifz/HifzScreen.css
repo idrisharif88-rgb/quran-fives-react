@@ -27,7 +27,7 @@
 
 .hifz-header h2 {
   margin: 0;
-  font-size: 19px;
+  font-size: var(--fs-2xl);
   font-weight: 900;
   color: var(--app-text-strong);
 }
@@ -84,7 +84,7 @@
 
 .hifz-start h3 {
   margin: 0 0 4px;
-  font-size: 18px;
+  font-size: var(--fs-xl);
   text-align: center;
   color: var(--app-text-strong);
 }
@@ -95,7 +95,7 @@
   gap: 6px;
   padding: 16px;
   border: 2px solid var(--hifz-gold);
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   background: var(--app-surface);
   color: var(--app-text);
   font-family: inherit;
@@ -115,11 +115,11 @@
   max-width: 76px;
   padding: 12px 0;
   border: 2px solid var(--app-border);
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   background: var(--app-surface);
   color: var(--app-text-strong);
   font-family: inherit;
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   font-weight: 800;
   cursor: pointer;
 }
@@ -145,11 +145,11 @@
   min-width: 0;
   padding: 10px;
   border: 1.5px solid var(--app-border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--app-input-bg);
   color: var(--app-input-text);
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--fs-md);
 }
 
 .hifz-start-ayah {
@@ -158,13 +158,13 @@
 }
 
 .hifz-start-option strong {
-  font-size: 18px;
+  font-size: var(--fs-xl);
   color: var(--app-text-strong);
 }
 
 .hifz-start-option span,
 .hifz-start-note {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--app-muted);
 }
 
@@ -183,7 +183,7 @@
 .hifz-section {
   padding: 14px;
   border: 1px solid var(--app-border);
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   background: var(--app-surface);
 }
 
@@ -193,13 +193,13 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: 900;
   color: var(--app-text-strong);
 }
 
 .hifz-section-title span {
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 800;
   color: var(--app-accent-ink);
 }
@@ -207,11 +207,11 @@
 .hifz-verse {
   margin: 0 0 14px;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--app-surface-2);
   border: 1px solid var(--app-border);
   font-family: 'Amiri Quran', 'Amiri', serif;
-  font-size: 24px;
+  font-size: var(--fs-3xl);
   line-height: 2.1;
   color: var(--app-text-strong);
   text-align: center;
@@ -226,12 +226,12 @@
 
 .hifz-mushaf .mushaf-page-message {
   min-height: 48px;
-  font-size: 14px;
+  font-size: var(--fs-base);
 }
 
 .hifz-verse.hidden {
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-base);
   line-height: 1.8;
   color: var(--app-muted);
   border-style: dashed;
@@ -255,7 +255,7 @@
 
 .hifz-done-note {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-base);
   color: var(--app-muted);
   text-align: center;
 }
@@ -309,7 +309,7 @@
   border: 2px solid var(--app-border);
   background: var(--app-surface);
   color: var(--app-muted);
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 900;
 }
 
@@ -335,22 +335,22 @@
 }
 
 .hifz-item-title {
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: 800;
   color: var(--app-text-strong);
 }
 
 .hifz-item-hint {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   line-height: 1.6;
   color: var(--app-text);
 }
 
 .hifz-ranges {
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--app-surface-2);
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 700;
   line-height: 1.8;
   color: var(--app-text-strong);
@@ -361,11 +361,11 @@
   align-self: flex-start;
   padding: 9px 16px;
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--app-surface);
   color: var(--app-accent-ink);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 800;
   cursor: pointer;
 }
@@ -396,7 +396,7 @@
 }
 
 .hifz-tool-count {
-  font-size: 18px;
+  font-size: var(--fs-xl);
   font-weight: 900;
   color: var(--app-text-strong);
   font-variant-numeric: tabular-nums;
@@ -404,7 +404,7 @@
 
 /* أثناء سماع المقرئ: التلاوة الجارية من العدد، وكم بقي */
 .hifz-listen-count {
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 800;
   color: var(--app-text-strong);
   font-variant-numeric: tabular-nums;
@@ -412,7 +412,7 @@
 
 .hifz-tool-note,
 .hifz-tool-error {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--app-muted);
 }
 
@@ -438,7 +438,7 @@
   justify-content: center;
   gap: 2px;
   border: 2px solid var(--hifz-gold);
-  border-radius: 18px;
+  border-radius: var(--r-lg);
   background: var(--hifz-gold-soft);
   color: var(--app-text-strong);
   font-family: inherit;
@@ -461,7 +461,7 @@
   align-self: stretch;
   margin-top: 4px;
   padding: 12px;
-  font-size: 16px;
+  font-size: var(--fs-lg);
 }
 
 .hifz-counter-tap strong {
@@ -471,7 +471,7 @@
 }
 
 .hifz-counter-tap span {
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 700;
   color: var(--app-muted);
 }
@@ -495,7 +495,7 @@
   justify-content: center;
   gap: 8px;
   padding-top: 4px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--app-muted);
 }
 
@@ -504,7 +504,7 @@
   background: transparent;
   color: var(--app-muted);
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -527,7 +527,7 @@
   width: min(340px, 100%);
   padding: 26px 22px 22px;
   border: 2px solid var(--hifz-gold);
-  border-radius: 24px;
+  border-radius: var(--r-xl);
   background: var(--app-surface);
   text-align: center;
   display: flex;
@@ -541,7 +541,7 @@
   align-self: center;
   margin-top: 8px;
   padding: 11px 28px;
-  font-size: 16px;
+  font-size: var(--fs-lg);
 }
 
 .hifz-celebration-star {
@@ -551,26 +551,26 @@
 
 .hifz-celebration-card h2 {
   margin: 0;
-  font-size: 26px;
+  font-size: var(--fs-3xl);
   font-weight: 900;
   color: var(--app-text-strong);
 }
 
 .hifz-celebration-count {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--fs-lg);
   color: var(--app-text);
 }
 
 .hifz-celebration-count strong {
-  font-size: 30px;
+  font-size: var(--fs-4xl);
   color: var(--app-accent-ink);
   font-variant-numeric: tabular-nums;
 }
 
 .hifz-celebration-note {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-base);
   color: var(--app-muted);
 }
 
@@ -581,7 +581,7 @@
   left: 50%;
   width: 10px;
   height: 10px;
-  border-radius: 2px;
+  border-radius: var(--r-xs);
   background: var(--hifz-gold);
   opacity: 0;
   transform: rotate(calc(var(--i) * 20deg)) translateY(0);
@@ -619,11 +619,11 @@
   width: 100%;
   padding: 10px 12px;
   border: 1.5px solid var(--app-border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--app-surface-2);
   color: var(--app-text);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-base);
 }
 
 
@@ -646,7 +646,7 @@
   border-radius: 50%;
   background: var(--app-surface);
   color: var(--app-accent-ink);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-2);
   cursor: pointer;
   transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }

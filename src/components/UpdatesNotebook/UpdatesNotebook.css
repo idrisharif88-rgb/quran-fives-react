@@ -24,7 +24,7 @@
 
 .notebook-head h2 {
   margin: 0;
-  font-size: 22px;
+  font-size: var(--fs-3xl);
   font-weight: 900;
   color: var(--app-accent-ink);
 }
@@ -33,18 +33,18 @@
   border: none;
   background: transparent;
   color: var(--app-text);
-  font-size: 22px;
+  font-size: var(--fs-3xl);
   padding: 4px 8px;
   cursor: pointer;
 }
 
 .notebook-btn {
   border: 1.5px solid var(--app-accent-ink);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--app-surface);
   color: var(--app-accent-ink);
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 800;
   padding: 9px 16px;
   cursor: pointer;
@@ -79,11 +79,11 @@
   width: 100%;
   box-sizing: border-box;
   border: 1px solid var(--app-border-strong);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--app-surface);
   color: var(--app-text);
   font-family: inherit;
-  font-size: 16px;
+  font-size: var(--fs-lg);
   padding: 10px 12px;
   outline: none;
 }
@@ -128,7 +128,7 @@
   gap: 10px;
   padding: 10px 12px;
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--app-surface);
 }
 
@@ -169,19 +169,19 @@
 }
 
 .notebook-note-body strong {
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: 900;
 }
 
 .notebook-note-text {
-  font-size: 14px;
+  font-size: var(--fs-base);
   line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .notebook-note-date {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--app-muted);
 }
 
@@ -196,7 +196,7 @@
   background: none;
   color: var(--app-muted);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 800;
   padding: 6px 0;
   cursor: pointer;
@@ -222,7 +222,7 @@
 }
 
 .notebook-check.pick {
-  border-radius: 8px;
+  border-radius: var(--r-sm);
 }
 
 .notebook-note.picked .notebook-check.pick {
@@ -237,9 +237,9 @@
   margin: 12px auto 0;
   padding: 10px 12px;
   border: 1px solid var(--app-border);
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   background: var(--app-surface);
-  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-2);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -262,7 +262,7 @@
 }
 
 .notebook-share-count {
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 800;
   color: var(--app-muted);
 }

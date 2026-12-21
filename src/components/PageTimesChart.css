@@ -18,12 +18,12 @@
   gap: 4px 14px;
   min-height: 20px;
   margin-top: 4px;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--app-muted);
 }
 
 .ptc-pick {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--app-text);
 }
 

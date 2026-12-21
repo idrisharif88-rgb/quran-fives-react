@@ -33,7 +33,7 @@
 .hifz-record-btn.recording i {
   width: 26px;
   height: 26px;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   animation: hifz-record-pulse 1.2s ease-in-out infinite;
 }
 
@@ -48,13 +48,13 @@
 }
 
 .hifz-recorder-info strong {
-  font-size: 18px;
+  font-size: var(--fs-xl);
   color: var(--app-text-strong);
   font-variant-numeric: tabular-nums;
 }
 
 .hifz-recorder-info span {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--app-muted);
 }
 
@@ -69,13 +69,13 @@
   background: transparent;
   color: var(--app-text-strong);
   font-family: inherit;
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: 900;
   cursor: pointer;
 }
 
 .hifz-recordings-toggle span:last-child {
-  font-size: 11px;
+  font-size: var(--fs-2xs);
   color: var(--app-muted);
 }
 
@@ -94,7 +94,7 @@
   gap: 8px;
   padding: 8px 10px;
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--app-surface-2);
 }
 
@@ -107,12 +107,12 @@
 }
 
 .hifz-recording-info strong {
-  font-size: 15px;
+  font-size: var(--fs-md);
   color: var(--app-text-strong);
 }
 
 .hifz-recording-info span {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--app-muted);
 }
 
@@ -127,7 +127,7 @@
   height: 38px;
   padding: 0;
   border: 1px solid var(--app-border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--app-surface);
   color: var(--app-accent-ink);
   display: flex;
@@ -172,12 +172,12 @@
 }
 
 .hifz-listen-title strong {
-  font-size: 17px;
+  font-size: var(--fs-xl);
   color: var(--app-accent-ink);
 }
 
 .hifz-listen-title span {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--app-muted);
 }
 
@@ -204,11 +204,11 @@
   min-width: 52px;
   padding: 6px 10px;
   border: 1.5px solid var(--app-border);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--app-surface-2);
   color: var(--app-text-strong);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 900;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
@@ -220,7 +220,7 @@
   justify-content: space-between;
   gap: 8px;
   margin: 8px 0 4px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--app-muted);
 }
 
@@ -276,7 +276,7 @@
 .hifz-listen-track {
   flex: 1;
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--r-xs);
   background: var(--app-border);
   overflow: hidden;
 }
@@ -287,7 +287,7 @@
 }
 
 .hifz-listen-time {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--app-muted);
   font-variant-numeric: tabular-nums;
@@ -304,7 +304,7 @@
 
 .hifz-verdict p {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: 800;
   color: var(--app-text-strong);
 }
@@ -327,14 +327,14 @@
   justify-content: space-between;
   gap: 8px;
   padding: 6px 14px 0;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--app-muted);
 }
 
 .hifz-listen-note {
   margin: 0;
   padding: 2px 14px 0;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   text-align: center;
   color: var(--app-muted);
 }

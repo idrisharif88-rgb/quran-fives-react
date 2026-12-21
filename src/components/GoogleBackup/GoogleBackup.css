@@ -1,7 +1,7 @@
 /* «نسخة في جوجل درايف» داخل لوحة المزامنة (GoogleBackup) */
 .google-backup {
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--app-surface);
   padding: 12px;
   margin-bottom: 10px;
@@ -13,12 +13,12 @@
   align-items: center;
   gap: 8px;
   color: var(--app-accent-ink);
-  font-size: 16px;
+  font-size: var(--fs-lg);
 }
 
 .google-backup-info {
   margin: 8px 0 10px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   line-height: 1.7;
   color: var(--app-muted);
 }
@@ -37,11 +37,11 @@
 
 .google-backup-btn {
   border: 1.5px solid var(--app-accent-ink);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--app-surface);
   color: var(--app-accent-ink);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 800;
   padding: 8px 14px;
   cursor: pointer;
@@ -70,7 +70,7 @@
   background: none;
   color: var(--app-muted);
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   text-decoration: underline;
   cursor: pointer;
   margin-inline-start: auto;
@@ -78,13 +78,13 @@
 
 .google-backup-confirm p {
   margin: 0 0 8px;
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 700;
 }
 
 .google-backup-msg {
   margin: 8px 0 0;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--app-danger);
 }

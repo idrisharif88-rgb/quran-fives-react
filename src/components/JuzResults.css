@@ -18,9 +18,9 @@
   overflow-y: auto;
   background: var(--app-surface);
   color: var(--app-text);
-  border-radius: 20px;
+  border-radius: var(--r-xl);
   padding: 18px 18px 20px;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-3);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -35,7 +35,7 @@
   background: transparent;
 }
 .jz-card::-webkit-scrollbar-thumb {
-  border-radius: 3px;
+  border-radius: var(--r-xs);
   background: var(--app-muted);
 }
 
@@ -46,19 +46,19 @@
   padding-bottom: 12px;
 }
 .jz-juz {
-  font-size: 24px;
+  font-size: var(--fs-3xl);
   font-weight: 900;
   color: var(--app-accent-ink);
 }
 .jz-range {
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: 700;
   color: var(--app-text);
 }
 /* الفرق عن البطاقة السابقة، تحت الزمن الكلّي. الأسرع بلون السمة والأبطأ بلون الخطر، والسهم يقول الاتجاه بلا لون */
 .jz-delta {
   margin-top: 2px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--app-muted);
 }
@@ -69,7 +69,7 @@
   color: var(--app-danger);
 }
 .jz-total {
-  font-size: 30px;
+  font-size: var(--fs-4xl);
   font-weight: 900;
   font-variant-numeric: tabular-nums;
   color: var(--app-accent-ink);
@@ -85,7 +85,7 @@
   flex: 1;
   background: var(--app-bg);
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   padding: 10px 8px;
   text-align: center;
   display: flex;
@@ -93,11 +93,11 @@
   gap: 4px;
 }
 .jz-stat span {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--app-muted);
 }
 .jz-stat strong {
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: var(--app-accent-ink);
@@ -114,7 +114,7 @@
   max-width: 96px;
   height: 48px;
   border: none;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--app-accent-deep);
   color: var(--app-accent-deep-contrast);
   cursor: pointer;
@@ -136,16 +136,16 @@
   justify-content: center;
   gap: 8px;
   margin-top: 6px;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--app-muted);
 }
 .jz-city select {
   border: 1px solid var(--app-border-strong);
   background: var(--app-input-bg);
   color: var(--app-accent-ink);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   padding: 4px 8px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 700;
 }

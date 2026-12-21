@@ -5,7 +5,7 @@
   background: none;
   border: 0;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--app-danger);
   text-decoration: underline;
   cursor: pointer;
@@ -17,14 +17,14 @@
 
 .account-delete-note {
   margin: 0 0 10px;
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   color: var(--app-muted);
   line-height: 1.6;
 }
 
 .account-delete-error {
   margin: 8px 0 0;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--app-danger);
 }

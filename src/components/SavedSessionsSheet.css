@@ -5,7 +5,7 @@
   gap: 8px;
   background: var(--app-surface-2);
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   padding: 4px 8px 4px 6px;
 }
 
@@ -26,7 +26,7 @@
 }
 
 .saved-session-juz {
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 800;
 }
 
@@ -35,13 +35,13 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 10px;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--app-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .saved-session-sub strong {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--app-accent-ink);
 }
 
@@ -55,7 +55,7 @@
 .saved-session-icon {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   border: 1px solid var(--app-border);
   background: var(--app-surface);
   color: var(--app-accent-ink);
@@ -73,12 +73,12 @@
 .saved-session-confirm {
   height: 36px;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 0 12px;
   background: #b91c1c;
   color: #ffffff;
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 800;
   cursor: pointer;
 }

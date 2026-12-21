@@ -1,7 +1,7 @@
 /* «تذكير يومي» في شاشة الحفظ (HifzReminderSettings) */
 .hifz-reminder {
   border: 1px solid var(--app-border);
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   background: var(--app-surface);
   padding: 10px 14px;
   margin-top: 12px;
@@ -18,7 +18,7 @@
 }
 
 .hifz-reminder-label {
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 800;
   color: var(--app-text);
 }
@@ -27,7 +27,7 @@
   position: relative;
   width: 50px;
   height: 28px;
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   border: none;
   background: var(--app-border-strong);
   padding: 0;
@@ -70,11 +70,11 @@
   height: 38px;
   box-sizing: border-box;
   border: 1.5px solid var(--app-accent-ink);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--app-surface);
   color: var(--app-accent-ink);
   font-family: inherit;
-  font-size: 18px;
+  font-size: var(--fs-xl);
   font-weight: 900;
   text-align: center;
   outline: none;
@@ -90,7 +90,7 @@
 }
 
 .hifz-reminder-colon {
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   font-weight: 900;
   color: var(--app-accent-ink);
 }
@@ -99,7 +99,7 @@
   display: flex;
   margin-inline-start: 6px;
   border: 1.5px solid var(--app-accent-ink);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   overflow: hidden;
 }
 
@@ -110,7 +110,7 @@
   background: var(--app-surface);
   color: var(--app-accent-ink);
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 900;
   padding: 0;
   cursor: pointer;
@@ -123,7 +123,7 @@
 
 .hifz-reminder-msg {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--app-muted);
 }
 
@@ -132,11 +132,11 @@
   align-items: center;
   gap: 5px;
   border: 1.5px solid var(--app-accent-ink);
-  border-radius: 18px;
+  border-radius: var(--r-lg);
   background: var(--app-surface);
   color: var(--app-accent-ink);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 800;
   padding: 7px 12px;
   cursor: pointer;
