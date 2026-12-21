@@ -2294,7 +2294,13 @@ function App() {
       setViewMode('night-counter');
       return true;
     }
-    if (viewMode === 'starred' || viewMode === 'shared-verses' || viewMode === 'night-counter' || viewMode === 'page-starts' || viewMode === 'page-ends' || viewMode === 'surah-fives' || viewMode === 'surah-pages') {
+    // بدايات/نهايات الصفحات فُتحت من «القائمة»: الرجوع يعيد القائمة مفتوحة (المالك، 2026-12-21)
+    if (viewMode === 'page-starts' || viewMode === 'page-ends') {
+      setViewMode('khmasiyat');
+      setIsPageStartsMenuOpen(true);
+      return true;
+    }
+    if (viewMode === 'starred' || viewMode === 'shared-verses' || viewMode === 'night-counter' || viewMode === 'surah-fives' || viewMode === 'surah-pages') {
       // مغادرة العدّاد: إيقاف مؤقت + تصفير الجولة الحالية فقط — تبقى الجولات المحفوظة
       if (viewMode === 'night-counter') stopwatch.leaveScreen();
       setViewMode('khmasiyat');
