@@ -33,18 +33,14 @@ import PageStartsQuiz from './components/Quizzes/PageStartsQuiz';
 import AudioSettings from './components/AudioSettings';
 import QRSync from './components/QRSync';
 import SurahTransitionToast from './components/SurahTransitionToast';
-import { RECITERS, DEFAULT_RECITER } from './data/reciters';
 import { FIQH_DATA } from './data/fiqhData';
 import { playNightCounterSound } from './utils/tapSounds';
 import useNavSound from './hooks/useNavSound';
 import useCardAudio from './hooks/useCardAudio';
 import {
   APP_STORAGE_KEY,
-  LOCAL_SYNC_EVENT,
   loadStoredState,
-  readSyncedLocal,
-  removeStoredState,
-  saveStoredState
+  removeStoredState
 } from './utils/persistence';
 import SplashSettings from './components/SplashSettings/SplashSettings';
 import useSplashPrefs from './hooks/useSplashPrefs';
@@ -69,8 +65,10 @@ import useKhitmaRecord from './hooks/useKhitmaRecord';
 import useKhatmaEditing from './hooks/useKhatmaEditing';
 import useCloudSync from './hooks/useCloudSync';
 import SyncPanel from './components/SyncPanel/SyncPanel';
-import { SYNC_ENABLED } from './utils/syncConfig';
-import { noteLocalEdit, lastLocalEdit, getSyncBase, setSyncBase } from './utils/syncMeta';
+import { initialAppState } from './utils/initialAppState';
+import { SHARED_VERSE_GROUPS } from './utils/surahGroups';
+import useAppSnapshot from './hooks/useAppSnapshot';
+import useLocalSyncTick from './hooks/useLocalSyncTick';
 import { readAccountStatus } from './utils/syncAccount';
 import { SESSION_STORAGE_KEYS } from './utils/deviceData';
 
@@ -179,123 +177,44 @@ const getPageNumberForVerse = (surah, ayah) => {
   return 1; // Default to page 1 if not found (e.g., for Surah Al-Fatiha)
 };
 
-// حساب مجاميع السور التي تشترك في نفس عدد الآيات تلقائياً
-const surahVerseCounts = {};
-QURAN_VERSES.forEach(v => {
-  if (!surahVerseCounts[v.s] || v.a > surahVerseCounts[v.s]) {
-    surahVerseCounts[v.s] = v.a;
-  }
-});
-
-const countGroups = {};
-Object.keys(surahVerseCounts).forEach(s => {
-  const count = surahVerseCounts[s];
-  if (!countGroups[count]) countGroups[count] = [];
-  countGroups[count].push(Number(s));
-});
-
-const SHARED_VERSE_GROUPS = Object.keys(countGroups)
-  .map(Number)
-  .filter(count => countGroups[count].length > 1) // نأخذ فقط من يشتركون
-  .sort((a, b) => a - b)
-  .map(count => ({ count, surahs: countGroups[count] }));
-
 // الشاشات التي تقلّبها الضغطة المطوّلة وأزرار الصوت
 const PAGE_NAV_VIEWS = ['khmasiyat', 'surah-fives', 'page-starts', 'page-ends', 'night-counter'];
 
 function App() {
+  // ما حُفظ آخر مرّة: الخام للأقسام التي تتحقّق بنفسها، وinitial بعد التحقّق (initialAppState.js)
   const [persistedAppState] = useState(() => loadStoredState(APP_STORAGE_KEY) || {});
+  const [initial] = useState(() => initialAppState(persistedAppState));
 
-  // قارئ محفوظ حُذف من القائمة (مثل أصوات المرتّل القديمة) يعود للافتراضي
-  const [activeReciter, setActiveReciter] = useState(() => (
-    RECITERS.some(r => r.id === persistedAppState.activeReciter) ? persistedAppState.activeReciter : DEFAULT_RECITER
-  ));
+  const [activeReciter, setActiveReciter] = useState(initial.activeReciter);
   const [isAudioSettingsOpen, setIsAudioSettingsOpen] = useState(false);
 
   // State Management: This holds our current Khmasiyat index (starts at 0)
-  const [currentIndex, setCurrentIndex] = useState(() => (
-    Number.isInteger(persistedAppState.currentIndex) ? persistedAppState.currentIndex : 0
-  ));
-  const [viewMode, setViewMode] = useState(() => (
-    typeof persistedAppState.viewMode === 'string' ? persistedAppState.viewMode : 'khmasiyat'
-  )); // 'khmasiyat', 'shared-verses', 'starred', 'surah-pages'
-  const [surahFivesIndex, setSurahFivesIndex] = useState(() => (
-    Number.isInteger(persistedAppState.surahFivesIndex) ? persistedAppState.surahFivesIndex : 0
-  ));
-  const [sharedGroupIndex, setSharedGroupIndex] = useState(() => {
-    const saved = persistedAppState.sharedGroupIndex;
-    return Number.isInteger(saved) && saved >= 0 && saved < SHARED_VERSE_GROUPS.length ? saved : 0;
-  });
+  const [currentIndex, setCurrentIndex] = useState(initial.currentIndex);
+  const [viewMode, setViewMode] = useState(initial.viewMode); // 'khmasiyat', 'shared-verses', 'starred', 'surah-pages'
+  const [surahFivesIndex, setSurahFivesIndex] = useState(initial.surahFivesIndex);
+  const [sharedGroupIndex, setSharedGroupIndex] = useState(initial.sharedGroupIndex);
   // خطوة التنقّل: 1 آية بعد آية، 2 كل آيتين، 3، 5 (الخماسيات، الافتراض)، 7
-  const [stepSize, setStepSize] = useState(() => normalizeStep(persistedAppState.stepSize));
+  const [stepSize, setStepSize] = useState(initial.stepSize);
   // المثبّتات لكل خطوة على حدة: المثبّت رقم ٧ في الخماسيات ليس آية المثبّت رقم ٧
   // في السباعيات. المفتاح رقم الخطوة، والقيمة مصفوفة فهارس.
   // ترحيل: starredIndices القديمة (خماسيات دائماً) تصير المفتاح 5.
-  const [starredByStep, setStarredByStep] = useState(() => {
-    const saved = persistedAppState.starredByStep;
-    const migrated = { [DEFAULT_STEP]: new Set(Array.isArray(persistedAppState.starredIndices) ? persistedAppState.starredIndices : []) };
-    if (saved && typeof saved === 'object') {
-      Object.keys(saved).forEach((key) => {
-        const step = normalizeStep(Number(key));
-        const existing = migrated[step] || new Set();
-        (Array.isArray(saved[key]) ? saved[key] : []).forEach(i => existing.add(i));
-        migrated[step] = existing;
-      });
-    }
-    return migrated;
-  });
+  const [starredByStep, setStarredByStep] = useState(initial.starredByStep);
   const [activeTooltip, setActiveTooltip] = useState(null);
-  const [jumpInput, setJumpInput] = useState(() => (
-    typeof persistedAppState.jumpInput === 'string' ? persistedAppState.jumpInput : ''
-  ));
+  const [jumpInput, setJumpInput] = useState(initial.jumpInput);
   const [jumpError, setJumpError] = useState('');
-  const [pageJumpInput, setPageJumpInput] = useState(() => (
-    typeof persistedAppState.pageJumpInput === 'string' ? persistedAppState.pageJumpInput : ''
-  ));
+  const [pageJumpInput, setPageJumpInput] = useState(initial.pageJumpInput);
   const [pageJumpError, setPageJumpError] = useState('');
-  const [nightCounters, setNightCounters] = useState(() => {
-    if (Array.isArray(persistedAppState.nightCounters) && persistedAppState.nightCounters.length > 0) {
-      return persistedAppState.nightCounters;
-    }
-    const initialValue = Number.isInteger(persistedAppState.nightCounterValue)
-      ? persistedAppState.nightCounterValue
-      : 0;
-    return [
-      {
-        id: 'counter-1',
-        name: 'العداد',
-        value: initialValue,
-        limit: null
-      }
-    ];
-  });
-  const [activeNightCounterId, setActiveNightCounterId] = useState(() => {
-    if (typeof persistedAppState.activeNightCounterId === 'string') {
-      return persistedAppState.activeNightCounterId;
-    }
-    if (Array.isArray(persistedAppState.nightCounters) && persistedAppState.nightCounters[0]?.id) {
-      return persistedAppState.nightCounters[0].id;
-    }
-    return 'counter-1';
-  });
+  const [nightCounters, setNightCounters] = useState(initial.nightCounters);
+  const [activeNightCounterId, setActiveNightCounterId] = useState(initial.activeNightCounterId);
   const [isNightCounterSettingsOpen, setIsNightCounterSettingsOpen] = useState(false);
   const [nightCounterNameInput, setNightCounterNameInput] = useState('');
   const [nightCounterValueInput, setNightCounterValueInput] = useState('0');
   const [nightCounterLimitInput, setNightCounterLimitInput] = useState('');
   // إعدادات ساعة الحفظ: الهدف لكل صفحة (ثانية) والأفضلان الشخصيان (متوسط الصفحة + زمن الجزء)
-  const [stopwatchTargetSeconds, setStopwatchTargetSeconds] = useState(() => (
-    Number.isFinite(persistedAppState.stopwatchTargetSeconds) ? persistedAppState.stopwatchTargetSeconds : 60
-  ));
-  const [stopwatchBestAvgMs, setStopwatchBestAvgMs] = useState(() => (
-    Number.isFinite(persistedAppState.stopwatchBestAvgMs) ? persistedAppState.stopwatchBestAvgMs : null
-  ));
-  const [stopwatchBestJuzMs, setStopwatchBestJuzMs] = useState(() => (
-    Number.isFinite(persistedAppState.stopwatchBestJuzMs) ? persistedAppState.stopwatchBestJuzMs : null
-  ));
-  const [stopwatchTargetInput, setStopwatchTargetInput] = useState(() => {
-    const v = persistedAppState.stopwatchTargetSeconds;
-    return Number.isFinite(v) && v >= 1 ? String(v) : '60';
-  });
+  const [stopwatchTargetSeconds, setStopwatchTargetSeconds] = useState(initial.stopwatchTargetSeconds);
+  const [stopwatchBestAvgMs, setStopwatchBestAvgMs] = useState(initial.stopwatchBestAvgMs);
+  const [stopwatchBestJuzMs, setStopwatchBestJuzMs] = useState(initial.stopwatchBestJuzMs);
+  const [stopwatchTargetInput, setStopwatchTargetInput] = useState(initial.stopwatchTargetInput);
   const [isLapSheetOpen, setIsLapSheetOpen] = useState(false);
   // التاريخ الهجري للمشهد الرئيسي: من جدول الأهلّة المعتمد محلياً، ويتجدّد كل يوم وحده
   const hijriData = useHijriToday(calcHijriOffline);
@@ -340,45 +259,25 @@ function App() {
 
   // إعدادات الخط
   const [isAyahMenuOpen, setIsAyahMenuOpen] = useState(false);
-  const [activeAyahTest, setActiveAyahTest] = useState(() => (
-    typeof persistedAppState.activeAyahTest === 'string' ? persistedAppState.activeAyahTest : null
-  ));
-  const [activePageStartsTest, setActivePageStartsTest] = useState(() => (
-    typeof persistedAppState.activePageStartsTest === 'string' ? persistedAppState.activePageStartsTest : null
-  ));
+  const [activeAyahTest, setActiveAyahTest] = useState(initial.activeAyahTest);
+  const [activePageStartsTest, setActivePageStartsTest] = useState(initial.activePageStartsTest);
   const [isPageStartsMenuOpen, setIsPageStartsMenuOpen] = useState(false);
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
   const [pageStartsData, setPageStartsData] = useState([]);
   const [isPageStartsLoading, setIsPageStartsLoading] = useState(false);
   const [pageStartsError, setPageStartsError] = useState('');
-  const [currentPageIndex, setCurrentPageIndex] = useState(() => (
-    Number.isInteger(persistedAppState.currentPageIndex) ? persistedAppState.currentPageIndex : 0
-  ));
+  const [currentPageIndex, setCurrentPageIndex] = useState(initial.currentPageIndex);
   const [pageEndsData, setPageEndsData] = useState([]);
   const [isPageEndsLoading, setIsPageEndsLoading] = useState(false);
   const [pageEndsError, setPageEndsError] = useState('');
-  const [currentPageEndIndex, setCurrentPageEndIndex] = useState(() => (
-    Number.isInteger(persistedAppState.currentPageEndIndex) ? persistedAppState.currentPageEndIndex : 0
-  ));
-  const [starredPages, setStarredPages] = useState(() => (
-    new Set(Array.isArray(persistedAppState.starredPages) ? persistedAppState.starredPages : [])
-  ));
-  const [starredPageEnds, setStarredPageEnds] = useState(() => (
-    new Set(Array.isArray(persistedAppState.starredPageEnds) ? persistedAppState.starredPageEnds : [])
-  ));
+  const [currentPageEndIndex, setCurrentPageEndIndex] = useState(initial.currentPageEndIndex);
+  const [starredPages, setStarredPages] = useState(initial.starredPages);
+  const [starredPageEnds, setStarredPageEnds] = useState(initial.starredPageEnds);
   const [isFontMenuOpen, setIsFontMenuOpen] = useState(false);
-  const [fontSize, setFontSize] = useState(() => (
-    Number.isInteger(persistedAppState.fontSize) ? persistedAppState.fontSize : 38
-  ));
-  const [fontFamily, setFontFamily] = useState(() => (
-    typeof persistedAppState.fontFamily === 'string' ? persistedAppState.fontFamily : "'Tajawal', sans-serif"
-  ));
-  const [fontWeight, setFontWeight] = useState(() => (
-    typeof persistedAppState.fontWeight === 'string' ? persistedAppState.fontWeight : 'bold'
-  ));
-  const [fontColor, setFontColor] = useState(() => (
-    typeof persistedAppState.fontColor === 'string' ? persistedAppState.fontColor : 'darkgreen'
-  ));
+  const [fontSize, setFontSize] = useState(initial.fontSize);
+  const [fontFamily, setFontFamily] = useState(initial.fontFamily);
+  const [fontWeight, setFontWeight] = useState(initial.fontWeight);
+  const [fontColor, setFontColor] = useState(initial.fontColor);
   // يتبع الوضع الليلي وضع النظام الداكن تلقائياً؛ وزرّ «الوضع الليلي» يقلبه يدوياً
   const [isNightMode, setIsNightMode] = useState(() => {
     if (typeof window !== 'undefined' && window.matchMedia) {
@@ -397,27 +296,18 @@ function App() {
   const closeLibrary = useCallback(() => { setIsLibraryOpen(false); setIsMoreMenuOpen(true); }, []);
   const closeDocs = useCallback(() => { setIsDocsOpen(false); setIsMoreMenuOpen(true); }, []);
   // جلسات الجزء (المصدر: محلي، append-only، تُرفع مع المزامنة)
-  const [sessions, setSessions] = useState(() => (
-    Array.isArray(persistedAppState.sessions) ? persistedAppState.sessions : []
-  ));
+  const [sessions, setSessions] = useState(initial.sessions);
   const [activeResultSession, setActiveResultSession] = useState(null);
   const [isResultsOpen, setIsResultsOpen] = useState(false);
   const liveCardLinkRef = useRef(null);  // بطاقة الجزء الجارية في العداد ↔ نسختها في المحفوظات (وقت الانتهاء + أوّل صفحة)
   // المصحف: آخر صفحة مقروءة تُحفظ وتُستعاد
   const [isMushafOpen, setIsMushafOpen] = useState(false);
-  const [mushafPage, setMushafPage] = useState(() => (
-    Number.isInteger(persistedAppState.mushafPage) && persistedAppState.mushafPage >= 1 ? persistedAppState.mushafPage : 1
-  ));
+  const [mushafPage, setMushafPage] = useState(initial.mushafPage);
   const mushafBackRef = useRef(null);    // يضعه MushafReader حين تكون نافذة الانتقال مفتوحة
   // برنامج الحفظ: حالته تُحفظ وتُزامن مع بقية التطبيق
   const hifz = useHifz(persistedAppState.hifz);
   // حفظٌ لما يُزامَن خارج حالة التطبيق (اختبار، سرعة تشغيل) يعيد اللقطة والرفع
-  const [localSyncTick, setLocalSyncTick] = useState(0);
-  useEffect(() => {
-    const bump = () => setLocalSyncTick((n) => n + 1);
-    window.addEventListener(LOCAL_SYNC_EVENT, bump);
-    return () => window.removeEventListener(LOCAL_SYNC_EVENT, bump);
-  }, []);
+  const localSyncTick = useLocalSyncTick();
   const hifzTrial = useHifzTrial();   // وضع التجربة للمشرف: برنامج منفصل على الجهاز، لا يُزامَن
   const hifzContacts = useHifzContacts(persistedAppState.hifzContacts);
   const webUpdateBackRef = useRef(null); // نافذة «تحديث الموقع»
@@ -430,9 +320,7 @@ function App() {
   const reviewRecordingsBackRef = useRef(null); // يضعه ReviewRecorder حين تكون «تسجيلات المراجعة» مفتوحة
   const returnToCounterRef = useRef(false); // خماسية فُتحت من أيقونات العدّاد: الرجوع يعيد إليه
   const resumeStopwatchRef = useRef(false); // والساعة كانت تعمل عند فتحها: تُستأنف مع الرجوع
-  const [quranicWondersNotes, setQuranicWondersNotes] = useState(() => (
-    Array.isArray(persistedAppState.quranicWondersNotes) ? persistedAppState.quranicWondersNotes : []
-  ));
+  const [quranicWondersNotes, setQuranicWondersNotes] = useState(initial.quranicWondersNotes);
   // ملاحظات الآيات المكتوبة باليد (ظهر البطاقة) — مفتاحها سورة:آية
   const pageStartNumbers = usePageStartNumbers();   // «بدايات الصفحات»: رقم الآية ظاهر دائماً أو باللمس
   const verseStyle = useVerseStyle();   // بطاقة الآيات: نصّ أو مصحف مدني
@@ -789,140 +677,14 @@ function App() {
     account, auth, signOut, setAccountStatus, lastSnapshotRef, cloudSyncReadyRef, cloudPushBusyRef,
   });
 
-  // لا إعادة محاولة تلقائية عند الفشل — إعادة المحاولة يدوية فقط بالضغط على زر المؤشّر
-
-  useEffect(() => {
-    const appStateSnapshot = {
-      activeReciter,
-      currentIndex,
-      viewMode,
-      surahFivesIndex,
-      sharedGroupIndex,
-      stepSize,
-      // مثبّتات كل خطوة على حدة. starredIndices تبقى محفوظة للتوافق مع النسخ
-      // الأقدم من التطبيق التي تقرأ الخماسيات من هذا المفتاح.
-      starredByStep: Object.fromEntries(
-        Object.entries(starredByStep).map(([step, set]) => [step, Array.from(set)])
-      ),
-      starredIndices: Array.from(starredByStep[DEFAULT_STEP] || EMPTY_STARRED),
-      jumpInput,
-      pageJumpInput,
-      nightCounters,
-      activeNightCounterId,
-      stopwatchTargetSeconds,
-      stopwatchBestAvgMs,
-      stopwatchBestJuzMs,
-      activeAyahTest,
-      activePageStartsTest,
-      currentPageIndex,
-      currentPageEndIndex,
-      starredPages: Array.from(starredPages),
-      starredPageEnds: Array.from(starredPageEnds),
-      fontSize,
-      fontFamily,
-      fontWeight,
-      fontColor,
-      quranicWondersNotes, // إضافة الملاحظات للحفظ
-      verseNotes,
-      mushafPage,
-      hifz: hifz.program,
-      hifzContacts: hifzContacts.state,
-      ijazat: ijazatStore.ijazat,
-      isNightMode,
-      accentTheme,
-      sessions,
-      // ملاحظة: khatmaList لم يعد ضمن الحالة المشتركة — صار خاصاً على الخادم خلف بيانات دخول
-      // تقدّم الاختبارات وسرعة التشغيل: محفوظة خارج هذه الحالة، وتُزامَن معها (SYNCED_LOCAL_KEYS)
-      localStores: readSyncedLocal(),
-    };
-    saveStoredState(APP_STORAGE_KEY, appStateSnapshot);
-    if (lastSnapshotRef.current) noteLocalEdit();
-    // اللقطة الأولى تحميلٌ لا تعديل: إن لم يُعدَّل شيء منذ آخر مزامنة صارت هي الأساس، فما يضيفه
-    // التحميل من قيم افتراضية لا يُعدّ تغييراً يُرفع (وإلا تبادل جهازان الرفع وإعادة التحميل بلا نهاية)
-    else if (!lastLocalEdit() && getSyncBase()) setSyncBase(appStateSnapshot);
-    lastSnapshotRef.current = appStateSnapshot;
-  }, [
-    activeReciter,
-    activeAyahTest,
-    activePageStartsTest,
-    currentIndex,
-    currentPageIndex,
-    currentPageEndIndex,
-    fontColor,
-    fontFamily,
-    fontSize,
-    fontWeight,
-    isNightMode,
-    accentTheme,
-    jumpInput,
-    pageJumpInput,
-    nightCounters,
-    activeNightCounterId,
-    stopwatchTargetSeconds,
-    stopwatchBestAvgMs,
-    stopwatchBestJuzMs,
-    sessions,
-    sharedGroupIndex,
-    quranicWondersNotes, // إضافة الملاحظات إلى مصفوفة التبعيات
-    verseNotes,
-    mushafPage,
-    hifz.program,
-    hifzContacts.state,
-    ijazatStore.ijazat,
-    starredByStep,
-    starredPages,
-    starredPageEnds,
-    stepSize,
-    surahFivesIndex,
-    viewMode,
-    localSyncTick,
-  ]);
-
-  // رفع فوري للسحابة عند كل تغيير حقيقي — دون دقّات ساعة الحفظ عمداً:
-  // دقّات المؤقّت (زمن الجولة/الإجمالي كل ~33ms) كانت ستعيد ضبط مهلة الرفع إلى
-  // الأبد فلا يُرفع شيء ما دامت الساعة تعمل. الجولات جلسةٌ محلية وحدها، والأفضلان
-  // الشخصيان (stopwatchBestAvgMs/JuzMs) والهدف يركبان مع أول رفعة تالية،
-  // وحارس cloudPushBusyRef يجمع التغييرات المتتابعة في رفعة واحدة.
-  useEffect(() => {
-    if (SYNC_ENABLED && cloudSyncReadyRef.current) {
-      runCloudPush(lastSnapshotRef.current);
-    }
-  }, [ // eslint-disable-line react-hooks/exhaustive-deps
-    activeReciter,
-    activeAyahTest,
-    activePageStartsTest,
-    currentIndex,
-    currentPageIndex,
-    currentPageEndIndex,
-    fontColor,
-    fontFamily,
-    fontSize,
-    fontWeight,
-    isNightMode,
-    accentTheme,
-    jumpInput,
-    pageJumpInput,
-    nightCounters,
-    activeNightCounterId,
-    stopwatchTargetSeconds,
-    stopwatchBestAvgMs,
-    stopwatchBestJuzMs,
-    sessions,
-    sharedGroupIndex,
-    quranicWondersNotes,
-    verseNotes,
-    mushafPage,
-    hifz.program,
-    hifzContacts.state,
-    ijazatStore.ijazat,
-    starredByStep,
-    starredPages,
-    starredPageEnds,
-    stepSize,
-    surahFivesIndex,
-    viewMode,
-    localSyncTick,
-  ]);
+  // حفظ الحالة على الجهاز ورفعها عند كل تغيير (appSnapshot.js: ما يُحفظ وما لا يُطلق الرفع)
+  useAppSnapshot({
+    activeReciter, currentIndex, viewMode, surahFivesIndex, sharedGroupIndex, stepSize, starredByStep, jumpInput, pageJumpInput,
+    nightCounters, activeNightCounterId, stopwatchTargetSeconds, stopwatchBestAvgMs, stopwatchBestJuzMs,
+    activeAyahTest, activePageStartsTest, currentPageIndex, currentPageEndIndex, starredPages, starredPageEnds,
+    fontSize, fontFamily, fontWeight, fontColor, quranicWondersNotes, verseNotes, mushafPage,
+    hifz: hifz.program, hifzContacts: hifzContacts.state, ijazat: ijazatStore.ijazat, isNightMode, accentTheme, sessions,
+  }, { localSyncTick, lastSnapshotRef, cloudSyncReadyRef, runCloudPush });
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
