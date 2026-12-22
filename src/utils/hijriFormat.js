@@ -41,3 +41,10 @@ export function formatHijriTimestamp(ms) {
   const hour12 = hours % 12 || 12;
   return `${dayName} ${day} ${month} ${year} — ${hour12}:${minutes} ${period}`;
 }
+
+/** «الأحد 12 رجب 1448» */
+export function formatHijriDay(ms) {
+  const d = new Date(ms);
+  const [, day, month, year] = calcHijriOffline(d);
+  return `${HIJRI_WEEKDAYS_AR[d.getDay()]} ${day} ${month} ${year}`;
+}

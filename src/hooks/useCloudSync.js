@@ -7,6 +7,7 @@ import { saveAccountStatus } from '../utils/syncAccount';
 import { logError } from '../utils/errorLog';
 import { APP_STORAGE_KEY, loadStoredState, removeStoredState } from '../utils/persistence';
 import { REOPEN_SYNC_PANEL_KEY } from './useSignOut';
+import useSyncRecovery from './useSyncRecovery';
 import useResumeSync from './useResumeSync';
 
 /**
@@ -35,6 +36,7 @@ export default function useCloudSync({ account, auth, signOut, setAccountStatus,
   const [startupSyncChoice, setStartupSyncChoice] = useState(null); // { remoteUpdatedAt, localUpdatedAt }
   const [startupSyncBusy, setStartupSyncBusy] = useState(null);     // 'push' | 'pull' | null
   const [startupSyncError, setStartupSyncError] = useState('');
+  const [syncDeferred, setSyncDeferred] = useState(false);          // «لاحقاً»: لا نعيد السؤال من أنفسنا
   const cloudPushSeqRef = useRef(0);
   const cloudPushPendingRef = useRef(null); // آخر لقطة وصلت أثناء الانشغال، تُرفع بعده
 
@@ -47,6 +49,7 @@ export default function useCloudSync({ account, auth, signOut, setAccountStatus,
     // رفعة جارية: ننتظرها، فعمليّتان معاً تصطدمان بـ409
     for (let i = 0; i < 50 && cloudPushBusyRef.current; i++) await new Promise(r => setTimeout(r, 200));
     cloudPushBusyRef.current = true;
+    setSyncDeferred(false);
     setIsSyncing(true);
     try {
       const me = await fetchMe();
@@ -134,6 +137,7 @@ export default function useCloudSync({ account, auth, signOut, setAccountStatus,
   const handleStartupLater = () => {
     setStartupSyncChoice(null);
     setStartupSyncError('');
+    setSyncDeferred(true);
     setSyncFailed(true);
   };
 
@@ -176,6 +180,9 @@ export default function useCloudSync({ account, auth, signOut, setAccountStatus,
     if (isSyncing || startupSyncBusy) return;
     await runSyncCheck();
   };
+
+  // عاد الاتصال بعد فشل: تُزامن وحدها بلا ضغط على المثلّث
+  useSyncRecovery(syncFailed && syncUnlocked && !syncDeferred && !startupSyncChoice, handleSyncRetry);
 
   // بعد الدخول تُغلق لوحة المزامنة ليظهر الترحيب (WelcomeToast) على الشاشة الرئيسية
   const wasSignedInRef = useRef(Boolean(account));

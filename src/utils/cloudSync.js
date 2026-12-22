@@ -1,6 +1,7 @@
 import { SYNC_URL, SYNC_ENABLED } from './syncConfig';
 import { readAccount, authHeaders } from './syncAccount';
 import { getSyncMeta, setSyncMeta, setSyncBase, getSyncBase } from './syncMeta';
+import { serverReachable } from './serverReachable';
 import { diffState, hashState } from './statePatch';
 
 // creds: حساب الطلب. الافتراضي هو الحساب المحفوظ على الجهاز؛ null يرسل بلا دخول.
@@ -81,6 +82,8 @@ export async function pushLocal(state) {
       lastErr = e;
       // التعارض وأخطاء الطلب لا تُصلحها إعادة المحاولة — الفشل يُعلن فوراً
       if (e.status && e.status < 500) break;
+      // الخادم لا يُبلَغ (وضع الطيران): لا انتظار، وuseSyncRecovery يزامن حين يعود الاتصال
+      if (!e.status && !(await serverReachable())) break;
       if (attempt < 2) await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
     }
   }

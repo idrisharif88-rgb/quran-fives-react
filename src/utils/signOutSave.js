@@ -2,6 +2,8 @@ import { SYNC_ENABLED } from './syncConfig';
 import { pushLocal, fetchRemoteInfo } from './cloudSync';
 import { deviceDataIsForeign } from './syncMeta';
 import { isPristineState } from './deviceData';
+import { readAccount } from './syncAccount';
+import { flushKhitma } from './khitmaSync';
 import { GOOGLE_ENABLED } from './googleDrive';
 import { backupNow } from './googleBackup';
 import { FAILURE, classifyFailure } from './signOutFlow';
@@ -43,6 +45,7 @@ async function saveToServer({ snapshot, isServerReady, isPushBusy }) {
   // رفعة واحدة في كل لحظة: ننتظر الجارية كي لا تتصادما بـ409
   for (let i = 0; i < 40 && isPushBusy(); i++) await wait(150);
   await pushLocal(snapshot);
+  await flushKhitma(readAccount());   // ختمة سُجّلت بلا شبكة: تُرفع قبل المسح
 }
 
 /**

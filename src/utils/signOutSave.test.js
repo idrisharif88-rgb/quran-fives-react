@@ -1,13 +1,14 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
-  sync: true, google: true, push: null, info: null, backup: null, foreign: false,
+  sync: true, google: true, push: null, flush: null, info: null, backup: null, foreign: false,
 }));
 vi.mock('./syncConfig', () => ({ get SYNC_ENABLED() { return mocks.sync; } }));
 vi.mock('./googleDrive', () => ({ get GOOGLE_ENABLED() { return mocks.google; } }));
 vi.mock('./cloudSync', () => ({ pushLocal: (...a) => mocks.push(...a), fetchRemoteInfo: () => mocks.info() }));
 vi.mock('./syncMeta', () => ({ deviceDataIsForeign: () => mocks.foreign, clearSyncMeta: () => {} }));
-vi.mock('./syncAccount', () => ({ saveAccountStatus: () => {} }));
+vi.mock('./syncAccount', () => ({ saveAccountStatus: () => {}, readAccount: () => ({ user: 'a@b.c' }) }));
+vi.mock('./khitmaSync', () => ({ flushKhitma: (...a) => mocks.flush(...a) }));
 vi.mock('./googleBackup', () => ({ backupNow: (...a) => mocks.backup(...a) }));
 
 const { saveBeforeSignOut, linkDriveAndSave, destinationName } = await import('./signOutSave');
@@ -24,6 +25,7 @@ beforeEach(() => {
   Object.assign(mocks, {
     sync: true, google: true, foreign: false,
     push: vi.fn(async () => {}),
+    flush: vi.fn(async () => {}),
     info: vi.fn(async () => ({ hasState: true, inSync: true, updatedAt: 5 })),
     backup: vi.fn(async () => ({ savedAt: 1, failed: 0 })),
   });
@@ -40,6 +42,12 @@ describe('saveBeforeSignOut', () => {
     expect(await save()).toEqual({ ok: true });
     expect(mocks.push).toHaveBeenCalledWith(content);
     expect(mocks.backup).not.toHaveBeenCalled();
+  });
+
+  it('a khitma that cannot reach the server stops the sign-out', async () => {
+    mocks.google = false;
+    mocks.flush = vi.fn(async () => { throw http(500); });
+    expect((await save()).ok).toBe(false);
   });
 
   it('a Drive-only account saves to Drive without touching the server', async () => {

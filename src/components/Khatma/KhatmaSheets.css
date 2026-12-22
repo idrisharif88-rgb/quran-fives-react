@@ -1,0 +1,40 @@
+/* ورقتا «مشاركة الختمة» و«تعديل الختمة» داخل ActionSheet */
+.khatma-sheet-head { display: flex; align-items: center; justify-content: space-between; margin-top: -8px; }
+.action-sheet .khatma-sheet-head h4 { margin: 0; }
+.khatma-sheet-close {
+  width: 48px; height: 48px; margin-inline-end: -10px; border: 0; background: none;
+  color: var(--app-text); font-family: inherit; font-size: var(--fs-2xl); font-weight: 700; cursor: pointer;
+}
+/* الارتفاع أوّلاً: الورقة كلّها تظهر بلا تمرير على هاتف قصير */
+.khatma-sheet-card { height: min(320px, calc(40 * var(--dvh))); aspect-ratio: 4 / 5; margin: 4px auto 0; border-radius: var(--r-md); overflow: hidden; background: var(--app-surface-3); box-shadow: var(--shadow-2); }
+.khatma-sheet-card img { display: block; width: 100%; height: 100%; }
+.khatma-sheet-styles { display: flex; gap: 10px; margin: 14px 0 8px; }
+.khatma-sheet-styles button {
+  flex: 1; min-height: 48px; border: 2px solid var(--app-border); border-radius: var(--r-md); background: var(--app-surface-2);
+  color: var(--app-text); font-family: inherit; font-size: var(--fs-lg); font-weight: 700; cursor: pointer;
+}
+.khatma-sheet-styles button[aria-pressed="true"] { border-color: var(--app-accent-ink); background: var(--app-surface); color: var(--app-accent-ink); }
+.khatma-sheet-row {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 0; border: 0;
+  border-top: 1px solid var(--app-border); background: none; color: var(--app-text); font-family: inherit; font-size: var(--fs-lg); cursor: pointer;
+}
+.khatma-sheet-switch { display: flex; width: 48px; height: 28px; padding: 3px; box-sizing: border-box; border-radius: var(--r-pill); background: var(--app-muted); }
+.khatma-sheet-switch span { width: 22px; height: 22px; border-radius: 50%; background: var(--app-surface); }
+.khatma-sheet-row[aria-checked="true"] .khatma-sheet-switch { justify-content: flex-end; background: var(--app-accent-ink); }
+.khatma-sheet-error { padding: 6px 0; color: var(--app-danger); font-size: var(--fs-base); font-weight: 700; }
+.khatma-sheet-go { margin-top: 10px; }
+.khatma-sheet-label { display: block; margin: 12px 0 6px; font-size: var(--fs-base); color: var(--app-muted); }
+.khatma-sheet-field {
+  width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1.5px solid var(--app-border-strong); border-radius: var(--r-md);
+  font-family: inherit; font-size: var(--fs-lg); resize: none;
+}
+.khatma-sheet-step { display: flex; align-items: center; gap: 8px; }
+.khatma-sheet-step b { flex: 1; text-align: center; font-size: var(--fs-xl); color: var(--app-text-strong); }
+.khatma-sheet-step button {
+  display: grid; place-items: center; width: 52px; height: 48px; border: 1px solid var(--app-border); border-radius: var(--r-md);
+  background: var(--app-surface-2); color: var(--app-accent-ink); cursor: pointer;
+}
+.khatma-sheet-step button:disabled { opacity: 0.35; cursor: default; }
+.khatma-sheet-actions { display: flex; gap: 10px; margin-top: 18px; }
+.khatma-sheet-close:focus-visible, .khatma-sheet-styles button:focus-visible, .khatma-sheet-row:focus-visible,
+.khatma-sheet-step button:focus-visible { outline: 2px solid var(--app-accent-ink); outline-offset: 2px; }

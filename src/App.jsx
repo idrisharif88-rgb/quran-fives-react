@@ -67,7 +67,6 @@ import DriveRestoreOffer from './components/GoogleBackup/DriveRestoreOffer';
 import useHifzReminder from './hooks/useHifzReminder';
 import useKhitmaRecord from './hooks/useKhitmaRecord';
 import useKhatmaEditing from './hooks/useKhatmaEditing';
-import { shareKhatmaCard } from './utils/shareKhatmaCard';
 import useCloudSync from './hooks/useCloudSync';
 import SyncPanel from './components/SyncPanel/SyncPanel';
 import { SYNC_ENABLED } from './utils/syncConfig';
@@ -443,7 +442,6 @@ function App() {
   // مرساة الموضع قبل دخول مراجعة المثبتات { mode, index } للعودة إليه لاحقاً
   const [reviewAnchor, setReviewAnchor] = useState(null);
   // مؤشّر تحميل أثناء توليد صورة الختمة (PNG) قبل المشاركة
-  const [isPreparingShare, setIsPreparingShare] = useState(false);
   const [isQRSyncOpen, setIsQRSyncOpen] = useState(false);
   const [isFalOpen, setIsFalOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -1540,9 +1538,9 @@ function App() {
     useKhitmaRecord({ account, signOut, isKhatmaListOpen });
   const {
     showKhatmaInput, setShowKhatmaInput, khatmaIntentionInput, setKhatmaIntentionInput, pendingKhatmaTime, setPendingKhatmaTime,
-    editingKhatmaId, setEditingKhatmaId, editKhatmaIntention, setEditKhatmaIntention,
+    editingKhatmaId, setEditingKhatmaId, sharingKhatmaId, setSharingKhatmaId,
     deletingKhatmaId, deleteKhatmaPassword, setDeleteKhatmaPassword, deleteKhatmaError, setDeleteKhatmaError,
-    handleSaveKhatma, handleCancelKhatmaInput, startEditKhatma, saveEditKhatma, cancelEditKhatma,
+    handleSaveKhatma, handleCancelKhatmaInput, saveEditKhatma,
     requestDeleteKhatma, cancelDeleteKhatma, confirmDeleteKhatma,
   } = useKhatmaEditing({ setKhatmaList, closeKeyboard: () => mainKeyboard.closeKeyboard() });
 
@@ -1728,6 +1726,10 @@ function App() {
       setShowKhatmaInput(false);
       setPendingKhatmaTime(null);
       setKhatmaIntentionInput('');
+      return true;
+    }
+    if (sharingKhatmaId !== null) {
+      setSharingKhatmaId(null);
       return true;
     }
     if (editingKhatmaId !== null) {
@@ -1928,9 +1930,6 @@ function App() {
     stopwatch.leaveScreen();
     setViewMode('khmasiyat');
   };
-
-
-  const handleShareKhatma = (k) => shareKhatmaCard(k, khatmaList, setIsPreparingShare);
 
   // تجهيز الدالة ليتم استدعاؤها من كود الجافا في أندرويد ستوديو
   useEffect(() => {
@@ -2497,14 +2496,6 @@ function App() {
         isSyncPanelOpen, isHifzOpen, closeSyncPanel, syncUnlocked, account, accountStatus, setSyncCheckNonce,
         remoteSyncInfo, isSyncing, handleSyncNow, syncNowResult, setIsAdminUsersOpen, accountSignOut, auth,
       }} />
-      {isPreparingShare && (
-        <div className="share-prep-overlay" dir="rtl">
-          <div className="share-prep-card">
-            <div className="share-prep-spinner" aria-hidden="true"></div>
-            <div className="share-prep-text">جارٍ تجهيز صورة الختمة…</div>
-          </div>
-        </div>
-      )}
       <SyncStatusIndicator failed={syncFailed} syncing={isSyncing} onRetry={handleSyncRetry} />
       <SignOutSheet signOut={accountSignOut} status={accountStatus} />
       <DriveRestoreOffer status={accountStatus} user={account?.user} backRef={driveOfferBackRef} />
@@ -2696,9 +2687,8 @@ function App() {
       {/* ─── قسم ختماتي ─── */}
       <KhatmaListScreen {...{
         isKhatmaListOpen, khitmaUnlocked, khatmaList, setIsKhatmaListOpen, setEditingKhatmaId, account, auth,
-        khitmaAuthError, khitmaLoading, loadKhitmaWithCreds, editingKhatmaId, editKhatmaIntention,
-        setEditKhatmaIntention, saveEditKhatma, cancelEditKhatma, handleShareKhatma, startEditKhatma,
-        requestDeleteKhatma,
+        khitmaAuthError, khitmaLoading, loadKhitmaWithCreds, editingKhatmaId, saveEditKhatma,
+        sharingKhatmaId, setSharingKhatmaId, requestDeleteKhatma,
       }} />
 
       {showFloatingHome && <HomeButton onClick={goHome} />}
