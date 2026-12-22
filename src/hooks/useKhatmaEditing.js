@@ -4,7 +4,7 @@ import { useState } from 'react';
 const KHATMA_DELETE_PASSWORD = '27956';
 
 /**
- * إضافة ختمة وتعديل نيّتها وحذفها. نُقل من App.jsx كما هو (الخطوة 9، 2026-12-22).
+ * إضافة ختمة وتعديل نيّتها وتاريخها ومشاركتها وحذفها. نُقل من App.jsx كما هو (الخطوة 9، 2026-12-22).
  * setKhatmaList من useKhitmaRecord، وهو يتولّى الرفع عند كل تغيير.
  */
 export default function useKhatmaEditing({ setKhatmaList, closeKeyboard }) {
@@ -12,7 +12,7 @@ export default function useKhatmaEditing({ setKhatmaList, closeKeyboard }) {
   const [khatmaIntentionInput, setKhatmaIntentionInput] = useState('');
   const [pendingKhatmaTime, setPendingKhatmaTime] = useState(null);
   const [editingKhatmaId, setEditingKhatmaId] = useState(null);
-  const [editKhatmaIntention, setEditKhatmaIntention] = useState('');
+  const [sharingKhatmaId, setSharingKhatmaId] = useState(null);
   const [deletingKhatmaId, setDeletingKhatmaId] = useState(null);
   const [deleteKhatmaPassword, setDeleteKhatmaPassword] = useState('');
   const [deleteKhatmaError, setDeleteKhatmaError] = useState(false);
@@ -38,17 +38,16 @@ export default function useKhatmaEditing({ setKhatmaList, closeKeyboard }) {
     setKhatmaIntentionInput('');
   };
 
-  const startEditKhatma = (khatma) => {
-    setEditingKhatmaId(khatma.id);
-    setEditKhatmaIntention(khatma.intention || '');
-  };
-
-  const saveEditKhatma = (id) => {
-    setKhatmaList(prev => prev.map(k => k.id === id ? { ...k, intention: editKhatmaIntention.trim() } : k));
+  // changes: { intention, timestamp }. تعديل التاريخ يعيد ترتيب السجلّ، ويحفظ وقت التسجيل الأصلي
+  // (recordedAt) لأن صفحات الختمة الجارية تُحسب منه (lastKhatmaTime).
+  const saveEditKhatma = (id, { intention, timestamp }) => {
+    setKhatmaList(prev => prev.map(k => {
+      if (k.id !== id) return k;
+      if (timestamp === k.timestamp) return { ...k, intention };
+      return { ...k, intention, timestamp, recordedAt: k.recordedAt ?? k.timestamp };
+    }).sort((a, b) => a.timestamp - b.timestamp));
     setEditingKhatmaId(null);
   };
-
-  const cancelEditKhatma = () => { setEditingKhatmaId(null); };
 
   // حذف ختمة محميّ بكلمة مرور لمنع الحذف العَرَضي
   const requestDeleteKhatma = (id) => {
@@ -76,9 +75,9 @@ export default function useKhatmaEditing({ setKhatmaList, closeKeyboard }) {
 
   return {
     showKhatmaInput, setShowKhatmaInput, khatmaIntentionInput, setKhatmaIntentionInput, pendingKhatmaTime, setPendingKhatmaTime,
-    editingKhatmaId, setEditingKhatmaId, editKhatmaIntention, setEditKhatmaIntention,
+    editingKhatmaId, setEditingKhatmaId, sharingKhatmaId, setSharingKhatmaId,
     deletingKhatmaId, deleteKhatmaPassword, setDeleteKhatmaPassword, deleteKhatmaError, setDeleteKhatmaError,
-    handleSaveKhatma, handleCancelKhatmaInput, startEditKhatma, saveEditKhatma, cancelEditKhatma,
+    handleSaveKhatma, handleCancelKhatmaInput, saveEditKhatma,
     requestDeleteKhatma, cancelDeleteKhatma, confirmDeleteKhatma,
   };
 }

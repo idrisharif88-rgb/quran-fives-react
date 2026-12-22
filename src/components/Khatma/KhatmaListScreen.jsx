@@ -1,5 +1,7 @@
 import { formatHijriTimestamp } from '../../utils/hijriFormat';
 import AccountPanel from '../../components/AccountPanel';
+import KhatmaEditSheet from './KhatmaEditSheet';
+import KhatmaShareSheet from './KhatmaShareSheet';
 
 // شاشة «ختماتي»: سجلّ الختمات، التعديل، المشاركة والحذف.
 // نُقل من App.jsx كما هو (تقسيم App، 2026-12-21): الحالة في App وتصل هنا خصائص.
@@ -15,14 +17,13 @@ export default function KhatmaListScreen({
   khitmaLoading,
   loadKhitmaWithCreds,
   editingKhatmaId,
-  editKhatmaIntention,
-  setEditKhatmaIntention,
   saveEditKhatma,
-  cancelEditKhatma,
-  handleShareKhatma,
-  startEditKhatma,
+  sharingKhatmaId,
+  setSharingKhatmaId,
   requestDeleteKhatma,
 }) {
+  const editing = khatmaList.find((k) => k.id === editingKhatmaId);
+  const sharingIndex = khatmaList.findIndex((k) => k.id === sharingKhatmaId);
   return (
     isKhatmaListOpen && (
       <div style={{
@@ -40,7 +41,8 @@ export default function KhatmaListScreen({
             </span>
           </div>
           <button
-            onClick={() => { setIsKhatmaListOpen(false); setEditingKhatmaId(null); }}
+            onClick={() => setIsKhatmaListOpen(false)}
+            aria-label="إغلاق"
             style={{
               background: 'none', border: 'none', cursor: 'pointer',
               color: 'var(--app-muted)', fontSize: '28px', lineHeight: 1, padding: '4px',
@@ -87,39 +89,6 @@ export default function KhatmaListScreen({
                 background: 'var(--app-surface)', borderRadius: '16px',
                 padding: '16px', marginBottom: '12px', border: '1px solid var(--app-border)',
               }}>
-                {editingKhatmaId === k.id ? (
-                  <div>
-                    <div style={{ marginBottom: '12px' }}>
-                      <label style={{ fontSize: '12px', color: 'var(--app-muted)', display: 'block', marginBottom: '4px' }}>النية</label>
-                      <textarea
-                        value={editKhatmaIntention}
-                        onChange={e => setEditKhatmaIntention(e.target.value)}
-                        dir="rtl"
-                        rows={2}
-                        style={{
-                          width: '100%', boxSizing: 'border-box', padding: '8px 11px',
-                          borderRadius: '9px', border: '1.5px solid var(--app-border)',
-                          background: 'var(--app-surface-2)', color: 'var(--app-text)',
-                          fontSize: '13px', fontFamily: 'inherit', outline: 'none', resize: 'none',
-                        }}
-                      />
-                    </div>
-                    <div style={{ display: 'flex', gap: '8px' }}>
-                      <button type="button" onClick={() => saveEditKhatma(k.id)} style={{
-                        flex: 1, padding: '9px', borderRadius: '9px', border: 'none',
-                        background: 'linear-gradient(145deg, var(--app-save-grad-from), var(--app-save-grad-to))',
-                        color: '#fff', fontSize: '13px', fontWeight: 'bold',
-                        cursor: 'pointer', fontFamily: 'inherit',
-                      }}>حفظ</button>
-                      <button type="button" onClick={cancelEditKhatma} style={{
-                        flex: 1, padding: '9px', borderRadius: '9px',
-                        border: '1.5px solid var(--app-border)',
-                        background: 'var(--app-surface-2)', color: 'var(--app-muted)',
-                        fontSize: '13px', cursor: 'pointer', fontFamily: 'inherit',
-                      }}>إلغاء</button>
-                    </div>
-                  </div>
-                ) : (
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '6px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -132,7 +101,7 @@ export default function KhatmaListScreen({
                         <span style={{ fontSize: '13px', color: 'var(--app-muted)' }}>{formatHijriTimestamp(k.timestamp)}</span>
                       </div>
                       <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
-                        <button type="button" onClick={() => handleShareKhatma(k)} title="مشاركة" style={{
+                        <button type="button" onClick={() => setSharingKhatmaId(k.id)} title="مشاركة" style={{
                           background: 'var(--app-surface-2)', border: '1px solid var(--app-border)',
                           borderRadius: '10px', cursor: 'pointer',
                           color: 'var(--app-accent)', padding: '10px',
@@ -141,7 +110,7 @@ export default function KhatmaListScreen({
                             <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/>
                           </svg>
                         </button>
-                        <button type="button" onClick={() => startEditKhatma(k)} title="تعديل" style={{
+                        <button type="button" onClick={() => setEditingKhatmaId(k.id)} title="تعديل" style={{
                           background: 'var(--app-surface-2)', border: '1px solid var(--app-border)',
                           borderRadius: '10px', cursor: 'pointer',
                           color: 'var(--app-accent)', padding: '10px',
@@ -170,11 +139,21 @@ export default function KhatmaListScreen({
                       {formatHijriTimestamp(k.timestamp)}
                     </p>
                   </div>
-                )}
               </div>
             ))
           )}
         </div>
+        {editing && (
+          <KhatmaEditSheet
+            key={editing.id}
+            khatma={editing}
+            onSave={(changes) => saveEditKhatma(editing.id, changes)}
+            onClose={() => setEditingKhatmaId(null)}
+          />
+        )}
+        {sharingIndex >= 0 && (
+          <KhatmaShareSheet khatma={khatmaList[sharingIndex]} number={sharingIndex + 1} onClose={() => setSharingKhatmaId(null)} />
+        )}
       </div>
     )
     );

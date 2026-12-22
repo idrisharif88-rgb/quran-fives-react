@@ -50,6 +50,7 @@ describe('completesKhatma', () => {
   });
   it('lastKhatmaTime', () => {
     expect(lastKhatmaTime([{ timestamp: 3 }, { timestamp: 9 }, {}])).toBe(9);
+    expect(lastKhatmaTime([{ timestamp: 3 }, { timestamp: 5, recordedAt: 9 }])).toBe(9);
     expect(lastKhatmaTime([])).toBe(null);
   });
 });

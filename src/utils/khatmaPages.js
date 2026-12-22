@@ -39,9 +39,9 @@ export function pagesReadSince(pages, since) {
   return read;
 }
 
-/** طابع آخر ختمة مسجّلة (ms)، أو null */
+/** متى سُجّلت آخر ختمة (ms)، أو null. recordedAt: وقت التسجيل الأصلي لختمة عُدّل تاريخها، فلا يتغيّر تقدّم الختمة الجارية */
 export function lastKhatmaTime(khatmas) {
-  const times = (khatmas || []).map((k) => k.timestamp).filter(Number.isFinite);
+  const times = (khatmas || []).map((k) => k.recordedAt ?? k.timestamp).filter(Number.isFinite);
   return times.length ? Math.max(...times) : null;
 }
 
