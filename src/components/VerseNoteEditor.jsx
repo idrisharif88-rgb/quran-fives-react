@@ -7,7 +7,7 @@ const stop = (e) => e.stopPropagation();
 /**
  * نافذة كتابة التفسير: تغطّي التطبيق كلّه فلا يتعلّق مربّع الكتابة بحجم البطاقة،
  * وبعد الحفظ أو الإلغاء تعود البطاقة كما كانت لأنّها لم تُغلق تحتها.
- * زرّ الرجوع يلغي عبر backRef (انظر handleHardwareBack).
+ * زرّ الرجوع يلغي عبر backRef (انظر backLayers.js).
  */
 export default function VerseNoteEditor({ title, verse, initialText, onSave, onCancel, backRef }) {
   const [draft, setDraft] = useState(initialText);

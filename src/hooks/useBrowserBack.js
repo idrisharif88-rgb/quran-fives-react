@@ -20,7 +20,7 @@ function fill() {
 }
 
 /**
- * زر الرجوع في المتصفح هو زر الهاتف نفسه: handleHardwareBack يغلق الطبقة العليا،
+ * زر الرجوع في المتصفح هو زر الهاتف نفسه: backLayers.js يغلق الطبقة العليا،
  * وعلى الشاشة الرئيسية يعرض تأكيد الخروج.
  */
 export default function useBrowserBack(backHandlerRef) {
