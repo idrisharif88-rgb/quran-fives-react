@@ -9,6 +9,7 @@ import CounterSectionArrows from '../CounterSections/CounterSectionArrows';
 import CounterVerseSession from '../CounterSession/CounterVerseSession';
 import { lapStatus } from '../../hooks/useStopwatch';
 import { lastKhatmaTime } from '../../utils/khatmaPages';
+import { nextCounterPage } from '../../utils/counterNextPage';
 import './CounterScreen.css';
 
 // شاشة العدّاد (viewMode 'night-counter'): الشريط العلوي، ساعة الحفظ، الحلقة، وأزرار الختمة.
@@ -43,6 +44,7 @@ export default function CounterScreen({
   setShowKhatmaInput,
   setIsKhatmaProgressOpen,
   counterDownHold,
+  skipReadPage,
 }) {
   return (
     <div className="night-counter-mode">
@@ -109,6 +111,8 @@ export default function CounterScreen({
         backRef={counterSessionBackRef}
         switchRef={counterSwitchRef}
         readSinceAt={lastKhatmaTime(khatmaList)}
+        nextPage={nextCounterPage(activeNightCounter)}
+        onNextPage={skipReadPage}
         onLeave={() => { stopwatch.leaveScreen(); setViewMode('khmasiyat'); }}
       />
       <CounterPageHead page={activeNightCounter?.value ?? 0} onOpen={openVerseFromCounter} />

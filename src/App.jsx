@@ -81,6 +81,7 @@ import KhatmaProgressDialog from './components/KhatmaProgressDialog';
 import useKhatmaPages from './hooks/useKhatmaPages';
 import { completesKhatma, lastKhatmaTime } from './utils/khatmaPages';
 import { clearReadRanges } from './utils/readRanges';
+import { nextCounterPage } from './utils/counterNextPage';
 import { khatmaDoneMessage, KHATMA_DONE_TITLE, KHATMA_DONE_BUTTON } from './utils/khatmaMessage';
 import usePageNavSettings from './hooks/usePageNavSettings';
 import useLongPressNav from './hooks/useLongPressNav';
@@ -1029,6 +1030,18 @@ function App() {
     playNightCounterSound('up');
   };
 
+  // صفحة قُرئت آياتها كلّها قبل فتح العدّاد: تُحسب ويُنتقل إلى التالية، بلا زمن ولا تشغيل للساعة
+  const skipReadPage = () => {
+    const nextPage = nextCounterPage(activeNightCounter);
+    if (!nextPage) return;
+    const { value: page } = activeNightCounter;
+    if (completesKhatma(khatmaPages.pages, page, lastKhatmaTime(khatmaList))) setIsKhatmaCongratsOpen(true);
+    khatmaPages.mark(page);
+    setNightCounters(prev => prev.map(counter => (
+      counter.id === activeNightCounterId ? { ...counter, value: nextPage } : counter
+    )));
+  };
+
   const counterStepDown = () => {
     if (!activeNightCounter) return;
     const nextValue = stepDownValue(activeNightCounter);
@@ -1764,7 +1777,7 @@ function App() {
               targetMs, setIsLapSheetOpen, handleOpenResults, reviewRecordingsBackRef, activeNightCounter, counterSwitchRef,
               khatmaList, openVerseFromCounter, openFivesFromCounter, counterMarksBackRef, counterUpHold, nightCounters,
               activeNightCounterId, setActiveNightCounterId, setCounterConfirm, mainKeyboard, khitmaUnlocked, setIsKhatmaListOpen,
-              setPendingKhatmaTime, setKhatmaIntentionInput, setShowKhatmaInput, setIsKhatmaProgressOpen, counterDownHold,
+              setPendingKhatmaTime, setKhatmaIntentionInput, setShowKhatmaInput, setIsKhatmaProgressOpen, counterDownHold, skipReadPage,
             }} />
           ) : (
           <VerseContent {...{
