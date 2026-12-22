@@ -1,9 +1,9 @@
+import { formatHijriTimestamp } from '../../utils/hijriFormat';
 import AccountPanel from '../../components/AccountPanel';
 
 // شاشة «ختماتي»: سجلّ الختمات، التعديل، المشاركة والحذف.
 // نُقل من App.jsx كما هو (تقسيم App، 2026-12-21): الحالة في App وتصل هنا خصائص.
 export default function KhatmaListScreen({
-  formatHijriTimestamp,
   isKhatmaListOpen,
   khitmaUnlocked,
   khatmaList,

@@ -1,7 +1,8 @@
+import { formatHijriTimestamp } from '../../utils/hijriFormat';
+
 // نافذة تسجيل ختمة جديدة (النيّة ثم الحفظ).
 // نُقل من App.jsx كما هو (تقسيم App، 2026-12-21): الحالة في App وتصل هنا خصائص.
 export default function KhatmaNewDialog({
-  formatHijriTimestamp,
   showKhatmaInput,
   pendingKhatmaTime,
   khatmaIntentionInput,
