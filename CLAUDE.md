@@ -219,6 +219,12 @@ The APK must work with no network. Only recitation audio may hit the internet �
 - **Every PR that changes what users see adds one short Arabic line to `docs/whats-new.md`** (owner, 2026-12-19), newest last, plain words, no technical terms. Owner-only and permission-only features get a comment instead (`<!-- #97: للمالك -->`), so the console does not warn. Never delete old lines.
 - **Console → «What's new»** (`scripts/console/whats_new.py`) shows the lines since the last version marked «Uploaded to Play», up to the latest version bump; lines merged after the bump wait for the next version. The mark is a commit id on the laptop (`~/.config/quran-fives-console/whats-new.json`), not in the repo. Test: `python3 scripts/console/test_whats_new.py`.
 
+# Merge Order Rules
+
+- **Pull requests merge oldest first** (owner, 2026-12-22): the console locks the newer ones and says which to merge first (`scripts/console/merge_order.py`, `merge_dialog.py`); `check_merge_order` in each app's `deploy.sh` refuses too.
+- **A PR that must wait is a GitHub draft** (`gh pr ready <n> --undo`): shown «On hold», not mergeable, and it does not block newer ones. Mark it so when telling the owner not to merge yet; `gh pr ready <n>` releases it.
+- Test: `python3 scripts/console/test_merge_order.py` (`DEPLOY_SH=<path>` for Daftar's script).
+
 # Hijri Calendar Rules
 
 - **The owner's moon table is the calendar for every user.** `src/constants/hijriMonths.js` holds each month's moon (date + time); `monthStart` in `src/utils/hijriDate.js` turns it into day 1 by the dawn rule: before 04:00 the same day, from 05:00 the next day, between 04:00 and 05:00 the owner decides (written as `start`). Every Hijri date in the app goes through `hijriFromTable` first; Umm al-Qura is only the fallback past the table's end.
