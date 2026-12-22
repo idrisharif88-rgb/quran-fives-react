@@ -39,7 +39,9 @@ import { Share } from '@capacitor/share';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { RECITERS, DEFAULT_RECITER } from './data/reciters';
 import { FIQH_DATA } from './data/fiqhData';
-import { getAudioUrl } from './utils/audioDownloader';
+import { playNightCounterSound } from './utils/tapSounds';
+import useNavSound from './hooks/useNavSound';
+import useCardAudio from './hooks/useCardAudio';
 import {
   APP_STORAGE_KEY,
   LOCAL_SYNC_EVENT,
@@ -352,7 +354,6 @@ function App() {
     return Number.isFinite(v) && v >= 1 ? String(v) : '60';
   });
   const [isLapSheetOpen, setIsLapSheetOpen] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
   // التاريخ الهجري للمشهد الرئيسي: من جدول الأهلّة المعتمد محلياً، ويتجدّد كل يوم وحده
   const hijriData = useHijriToday(calcHijriOffline);
   // سجلّ الختمات خاص الآن: لا يُحفظ في الحالة المشتركة بل يُحمَّل من الخادم بعد الدخول
@@ -575,15 +576,6 @@ function App() {
   const [isPageEndRevealed, setIsPageEndRevealed] = useState(false);
 
   const actionButtonsRef = useRef(null);
-  const audioRef = useRef(null);
-  const nightCounterAudioCtxRef = useRef(null);
-  const navAudioCtxRef = useRef(null);
-  const lastKhmasiyatIndexRef = useRef(currentIndex);
-  const skipKhmasiyatNavSoundRef = useRef(true);
-  const lastPageIndexRef = useRef(currentPageIndex);
-  const skipPageNavSoundRef = useRef(true);
-  const lastSurahFivesIndexRef = useRef(surahFivesIndex);
-  const skipSurahFivesNavSoundRef = useRef(true);
   const moreMenuRef = useRef(null);
   const pageStartsMenuRef = useRef(null);
   const ayahMenuRef = useRef(null);
@@ -1437,28 +1429,14 @@ function App() {
   }, [viewMode]);
 
 
-  // إيقاف الصوت تلقائياً عند الانتقال لخماسية أخرى أو تغيير وضع العرض
-  useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      setIsPlaying(false);
-    }
-  }, [currentIndex, currentPageIndex, viewMode]);
+  const { isPlaying, toggleAudio, stopAudio } = useCardAudio({
+    verse: currentVersesText[0], reciter: activeReciter, currentIndex, currentPageIndex, viewMode,
+  });
 
-  useEffect(() => {
-    if (viewMode !== 'khmasiyat') {
-      lastKhmasiyatIndexRef.current = currentIndex;
-      return;
-    }
-    if (skipKhmasiyatNavSoundRef.current) {
-      skipKhmasiyatNavSoundRef.current = false;
-      lastKhmasiyatIndexRef.current = currentIndex;
-      return;
-    }
-    if (currentIndex === lastKhmasiyatIndexRef.current) return;
-    playKhmasiyatNavSound();
-    lastKhmasiyatIndexRef.current = currentIndex;
-  }, [currentIndex, viewMode]);
+  // صوت التنقّل في كلّ وضع يقلب عناصره
+  useNavSound(viewMode === 'khmasiyat', currentIndex);
+  useNavSound(viewMode === 'page-starts', currentPageIndex);
+  useNavSound(viewMode === 'surah-fives', surahFivesIndex);
 
   // أمان: فهرس مستعاد (سحابة/رمز QR/حالة قديمة) قد يتجاوز مدى الخطوة النشطة
   useEffect(() => {
@@ -1494,86 +1472,6 @@ function App() {
     prevSurahRef.current = currentKhmasiyat.surah;
   }, [currentIndex, viewMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // تشغيل المؤثر الصوتي عند التنقل بين الصفحات
-  useEffect(() => {
-    if (viewMode !== 'page-starts') {
-      lastPageIndexRef.current = currentPageIndex;
-      return;
-    }
-    if (skipPageNavSoundRef.current) {
-      skipPageNavSoundRef.current = false;
-      lastPageIndexRef.current = currentPageIndex;
-      return;
-    }
-    if (currentPageIndex === lastPageIndexRef.current) return;
-    playKhmasiyatNavSound();
-    lastPageIndexRef.current = currentPageIndex;
-  }, [currentPageIndex, viewMode]);
-
-  // تشغيل المؤثر الصوتي عند التنقل في وضع خماسيات - سور
-  useEffect(() => {
-    if (viewMode !== 'surah-fives') {
-      lastSurahFivesIndexRef.current = surahFivesIndex;
-      return;
-    }
-    if (skipSurahFivesNavSoundRef.current) {
-      skipSurahFivesNavSoundRef.current = false;
-      lastSurahFivesIndexRef.current = surahFivesIndex;
-      return;
-    }
-    if (surahFivesIndex === lastSurahFivesIndexRef.current) return;
-    playKhmasiyatNavSound();
-    lastSurahFivesIndexRef.current = surahFivesIndex;
-  }, [surahFivesIndex, viewMode]);
-
-  const toggleAudio = async () => {
-    if (isPlaying) {
-      if (audioRef.current) audioRef.current.pause();
-      setIsPlaying(false);
-    } else {
-      const verse = currentVersesText[0];
-      if (verse) {
-        // تنسيق رقم السورة والآية ليكون من 3 خانات (مثال: السورة 1 الآية 2 تصبح 001002)
-        const surah = verse.s.toString().padStart(3, '0');
-        const ayah = verse.a.toString().padStart(3, '0');
-        const url = getAudioUrl(verse.s, verse.a, activeReciter);
-        
-        if (!audioRef.current) {
-          audioRef.current = new Audio();
-          audioRef.current.onended = () => setIsPlaying(false); // إعادة الأيقونة عند انتهاء التلاوة
-        }
-        
-        // استخدام Cache API لحفظ الصوتيات وتوفير الإنترنت
-        if ('caches' in window) {
-          try {
-            const cache = await caches.open('quran-audio-cache');
-            const cachedResponse = await cache.match(url);
-            
-            if (cachedResponse) {
-              // التشغيل من الذاكرة المحلية فوراً
-              const blob = await cachedResponse.blob();
-              audioRef.current.src = URL.createObjectURL(blob);
-            } else {
-              // التشغيل من الإنترنت مع الحفظ في الخلفية للمرات القادمة
-              if (!audioRef.current.src.includes(`${surah}${ayah}.mp3`)) audioRef.current.src = url;
-              fetch(url).then(response => {
-                if (response.ok) cache.put(url, response.clone());
-              }).catch(e => console.error("Error caching audio in background", e));
-            }
-          } catch (e) {
-            console.error("Cache error", e);
-            if (!audioRef.current.src.includes(`${surah}${ayah}.mp3`)) audioRef.current.src = url;
-          }
-        } else {
-          if (!audioRef.current.src.includes(`${surah}${ayah}.mp3`)) audioRef.current.src = url;
-        }
-
-        audioRef.current.play().catch(err => console.error("Error playing audio:", err));
-        setIsPlaying(true);
-      }
-    }
-  };
-
   const toggleStar = (index) => {
     setStarredIndices(prev => {
       const newSet = new Set(prev);
@@ -1605,76 +1503,6 @@ function App() {
       else newSet.add(index);
       return newSet;
     });
-  };
-
-  const playNightCounterSound = async (type) => {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-
-    try {
-      if (!nightCounterAudioCtxRef.current) {
-        nightCounterAudioCtxRef.current = new AudioCtx();
-      }
-      const ctx = nightCounterAudioCtxRef.current;
-      if (ctx.state === 'suspended') await ctx.resume();
-
-      const now = ctx.currentTime;
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(type === 'up' ? 0.5 : 0.3, now + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + (type === 'up' ? 0.06 : 0.12));
-      gain.connect(ctx.destination);
-
-      if (type === 'up') {
-        const osc = ctx.createOscillator();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(780, now);
-        osc.frequency.exponentialRampToValueAtTime(520, now + 0.06);
-        osc.connect(gain);
-        osc.start(now);
-        osc.stop(now + 0.08);
-      } else {
-        const osc = ctx.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(420, now);
-        osc.frequency.exponentialRampToValueAtTime(300, now + 0.08);
-        osc.connect(gain);
-        osc.start(now);
-        osc.stop(now + 0.12);
-      }
-    } catch {
-      // ignore
-    }
-  };
-
-  const playKhmasiyatNavSound = async () => {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-
-    try {
-      if (!navAudioCtxRef.current) {
-        navAudioCtxRef.current = new AudioCtx();
-      }
-      const ctx = navAudioCtxRef.current;
-      if (ctx.state === 'suspended') await ctx.resume();
-
-      const now = ctx.currentTime;
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.4, now + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
-      gain.connect(ctx.destination);
-
-      const osc = ctx.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(520, now);
-      osc.frequency.exponentialRampToValueAtTime(780, now + 0.06);
-      osc.connect(gain);
-      osc.start(now);
-      osc.stop(now + 0.14);
-    } catch {
-      // ignore
-    }
   };
 
   // نقرة دائرة العدّاد (ومثلها الضغط المطوّل وزرّ خفض الصوت): تُنهي الصفحة الجارية
@@ -1792,7 +1620,7 @@ function App() {
 
   const handleStartFresh = () => {
     clearSavedSession();
-    if (audioRef.current) audioRef.current.pause();
+    stopAudio();
     setCurrentIndex(0);
     setViewMode('khmasiyat');
     setSurahFivesIndex(0);
@@ -1817,7 +1645,6 @@ function App() {
     setIsNightCounterSettingsOpen(false);
     stopwatch.reset();
     liveCardLinkRef.current = null;
-    setIsPlaying(false);
     setIsAyahMenuOpen(false);
     setActiveAyahTest(null);
     setActivePageStartsTest(null);
