@@ -5,7 +5,8 @@ import time
 from gi.repository import Adw, Gio, Gtk
 
 import progress
-from dialogs import ask_flavor, ask_merge, ask_migrations, ask_version
+from dialogs import ask_flavor, ask_migrations, ask_version
+from merge_dialog import ask_merge
 from projects import all_projects, last_project, remember
 from run_panel import RunPanel
 from runner import Runner
