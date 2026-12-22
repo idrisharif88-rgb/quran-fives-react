@@ -33,9 +33,6 @@ import PageStartsQuiz from './components/Quizzes/PageStartsQuiz';
 import AudioSettings from './components/AudioSettings';
 import QRSync from './components/QRSync';
 import SurahTransitionToast from './components/SurahTransitionToast';
-import { Capacitor } from '@capacitor/core';
-import { Share } from '@capacitor/share';
-import { Filesystem, Directory } from '@capacitor/filesystem';
 import { RECITERS, DEFAULT_RECITER } from './data/reciters';
 import { FIQH_DATA } from './data/fiqhData';
 import { playNightCounterSound } from './utils/tapSounds';
@@ -68,7 +65,9 @@ import useSignOut from './hooks/useSignOut';
 import SignOutSheet from './components/SignOut/SignOutSheet';
 import DriveRestoreOffer from './components/GoogleBackup/DriveRestoreOffer';
 import useHifzReminder from './hooks/useHifzReminder';
-import { getKhitma, putKhitma } from './utils/cloudSync';
+import useKhitmaRecord from './hooks/useKhitmaRecord';
+import useKhatmaEditing from './hooks/useKhatmaEditing';
+import { shareKhatmaCard } from './utils/shareKhatmaCard';
 import useCloudSync from './hooks/useCloudSync';
 import SyncPanel from './components/SyncPanel/SyncPanel';
 import { SYNC_ENABLED } from './utils/syncConfig';
@@ -155,8 +154,6 @@ import './styles/upperActions.css';
 // الشاشات القصيرة (لوحيّ أفقي): بطاقة الآيات لا تنضغط إلى لا شيء
 import './styles/shortScreen.css';
 
-// كلمة مرور حذف الختمات (قفل بسيط لمنع الحذف العَرَضي، وليست حماية أمنية)
-const KHATMA_DELETE_PASSWORD = '27956';
 
 // كلمة سر تفعيل المزامنة السحابية — معطّلة افتراضياً للجميع، تُفعَّل يدوياً بهذه الكلمة فقط
 
@@ -303,20 +300,6 @@ function App() {
   const [isLapSheetOpen, setIsLapSheetOpen] = useState(false);
   // التاريخ الهجري للمشهد الرئيسي: من جدول الأهلّة المعتمد محلياً، ويتجدّد كل يوم وحده
   const hijriData = useHijriToday(calcHijriOffline);
-  // سجلّ الختمات خاص الآن: لا يُحفظ في الحالة المشتركة بل يُحمَّل من الخادم بعد الدخول
-  const [khatmaList, setKhatmaList] = useState([]);
-  // قفل الختمات: يُفتح بحساب المستخدم (useAccount) بعد تحميل سجلّه
-  const [khitmaUnlocked, setKhitmaUnlocked] = useState(false);
-  const [khitmaAuthError, setKhitmaAuthError] = useState('');
-  const [khitmaLoading, setKhitmaLoading] = useState(false);
-  const khitmaCredsRef = useRef(null);      // بيانات الدخول المعتمدة للجلسة
-  const khitmaSyncReadyRef = useRef(false);  // لتفادي رفع القائمة فور تحميلها
-  const khitmaBaseRef = useRef(0);           // طابع آخر نسخة سحبها الجهاز (أساس الرفع)
-  const khitmaBaseVerifiedRef = useRef(false); // هل تمّ سحب ناجح؟ لا رفع قبله
-  const khitmaPendingRef = useRef([]);       // تعديلات محلية بانتظار أوّل سحب ناجح
-  const [showKhatmaInput, setShowKhatmaInput] = useState(false);
-  const [khatmaIntentionInput, setKhatmaIntentionInput] = useState('');
-  const [pendingKhatmaTime, setPendingKhatmaTime] = useState(null);
   const [isKhatmaListOpen, setIsKhatmaListOpen] = useState(false);
   const [isFiqhOpen, setIsFiqhOpen] = useState(false);
   const [isNotebookOpen, setIsNotebookOpen] = useState(false);   // «دفتر التحديثات» للمالك
@@ -355,11 +338,6 @@ function App() {
   const [isIjazatOpen, setIsIjazatOpen] = useState(false);
   const ijazatBackRef = useRef(null); // يضعه IjazatScreen ما دام خارج قائمة الإجازات
   const [expandedFiqhId, setExpandedFiqhId] = useState(null);
-  const [editingKhatmaId, setEditingKhatmaId] = useState(null);
-  const [editKhatmaIntention, setEditKhatmaIntention] = useState('');
-  const [deletingKhatmaId, setDeletingKhatmaId] = useState(null);
-  const [deleteKhatmaPassword, setDeleteKhatmaPassword] = useState('');
-  const [deleteKhatmaError, setDeleteKhatmaError] = useState(false);
 
   // إعدادات الخط
   const [isAyahMenuOpen, setIsAyahMenuOpen] = useState(false);
@@ -1558,6 +1536,16 @@ function App() {
   const resolvedFontColor = isNightMode && fontColor === 'darkgreen'
     ? 'var(--app-accent)'
     : fontColor;
+  const { khatmaList, setKhatmaList, khitmaUnlocked, khitmaAuthError, khitmaLoading, loadKhitmaWithCreds } =
+    useKhitmaRecord({ account, signOut, isKhatmaListOpen });
+  const {
+    showKhatmaInput, setShowKhatmaInput, khatmaIntentionInput, setKhatmaIntentionInput, pendingKhatmaTime, setPendingKhatmaTime,
+    editingKhatmaId, setEditingKhatmaId, editKhatmaIntention, setEditKhatmaIntention,
+    deletingKhatmaId, deleteKhatmaPassword, setDeleteKhatmaPassword, deleteKhatmaError, setDeleteKhatmaError,
+    handleSaveKhatma, handleCancelKhatmaInput, startEditKhatma, saveEditKhatma, cancelEditKhatma,
+    requestDeleteKhatma, cancelDeleteKhatma, confirmDeleteKhatma,
+  } = useKhatmaEditing({ setKhatmaList, closeKeyboard: () => mainKeyboard.closeKeyboard() });
+
   const mainKeyboard = useCustomKeyboard({
     jump: {
       value: jumpInput,
@@ -1941,438 +1929,8 @@ function App() {
     setViewMode('khmasiyat');
   };
 
-  // ─── قفل الختمات: تحميل/مزامنة قائمة الحساب من الخادم ───
-  const KHITMA_CACHE_KEY = 'quran-fives-khitma-cache-v1';
 
-  // نسخة محلية من السجلّ: تفتح القفل فوراً عند بدء التطبيق فيظهر عدّاد «ختماتي»
-  // وقائمة الختمات بلا انتظار الشبكة، ثمّ تُحدَّث من الخادم في الخلفية.
-  const readKhitmaCache = () => {
-    try {
-      const cached = JSON.parse(localStorage.getItem(KHITMA_CACHE_KEY));
-      return Array.isArray(cached?.list) ? cached.list : null;
-    } catch { return null; }
-  };
-
-  const writeKhitmaCache = (list) => {
-    try { localStorage.setItem(KHITMA_CACHE_KEY, JSON.stringify({ list })); } catch { /* تجاهل */ }
-  };
-
-  const loadKhitmaWithCreds = useCallback(async (creds, { silent = false } = {}) => {
-    if (!silent) setKhitmaLoading(true);
-    setKhitmaAuthError('');
-    try {
-      const { list, updatedAt } = await getKhitma(creds); // يرمي 401 إن كانت البيانات خاطئة
-      khitmaCredsRef.current = creds;
-      khitmaBaseRef.current = updatedAt;             // أساس الرفع = ما سحبناه للتو
-      khitmaSyncReadyRef.current = false;            // أول setState تحميل لا رفع
-
-      // دمج ما أُضيف على هذا الجهاز أثناء انقطاع الشبكة (لم يُرفع بعد) مع نسخة
-      // الخادم بالاتحاد على المعرّف، فلا تضيع ختمة سُجّلت بلا اتّصال.
-      const pending = khitmaPendingRef.current;
-      const serverIds = new Set(list.map(k => k.id));
-      const merged = pending.length
-        ? [...list, ...pending.filter(k => !serverIds.has(k.id))].sort((a, b) => a.timestamp - b.timestamp)
-        : list;
-      khitmaPendingRef.current = [];
-      const hadPending = merged.length !== list.length;
-
-      khitmaBaseVerifiedRef.current = true;          // عرفنا حالة الخادم: الرفع مسموح
-      setKhatmaList(merged);
-      writeKhitmaCache(merged);
-      setKhitmaUnlocked(true);
-      if (hadPending) khitmaSyncReadyRef.current = true;   // ادفع المدموج للخادم فوراً
-      return true;
-    } catch (e) {
-      const msg = String(e?.message || '');
-      const isAuthFailure = msg.includes('401');
-      const isPending = msg.includes('403');   // الحساب بانتظار موافقة المشرف
-      // بيانات الدخول تُمسح عند رفض الخادم لها وحده. مسحها عند انقطاع الشبكة
-      // كان يُخرِج المستخدم ويطلب الدخول من جديد في كل مرّة.
-      // الخروج من الحساب يُغلق القفل ويمسح النسخة المحلية (انظر أثر account أدناه)
-      if (isAuthFailure) signOut();
-      if (!silent) setKhitmaAuthError(isAuthFailure ? 'بيانات الدخول غير صحيحة' : isPending ? 'حسابك بانتظار موافقة المشرف' : 'تعذّر الاتصال بالخادم');
-      return false;
-    } finally {
-      if (!silent) setKhitmaLoading(false);
-    }
-  }, [signOut]);
-
-  // دخول واحد يكفي: عند بدء التطبيق أو بعد الدخول، نفتح القفل فوراً من النسخة
-  // المحلية إن وُجدت (بلا شبكة)، ثمّ نحدّث من الخادم بصمت. وعند الخروج من الحساب
-  // يُغلق القفل وتُمسح النسخة المحلية حتى لا يراها الحساب التالي على هذا الجهاز.
-  useEffect(() => {
-    if (!account) {
-      khitmaCredsRef.current = null;
-      khitmaSyncReadyRef.current = false;
-      khitmaBaseVerifiedRef.current = false;
-      khitmaBaseRef.current = 0;
-      khitmaPendingRef.current = [];
-      try { localStorage.removeItem(KHITMA_CACHE_KEY); } catch { /* تجاهل */ }
-      setKhitmaUnlocked(false);
-      setKhatmaList(prev => (prev.length ? [] : prev));
-      return;
-    }
-    khitmaCredsRef.current = account;
-    const cached = readKhitmaCache();
-    if (cached) {
-      khitmaSyncReadyRef.current = false;
-      setKhatmaList(cached);
-      setKhitmaUnlocked(true);
-    }
-    loadKhitmaWithCreds(account, { silent: true });
-  }, [account]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // فتح قسم الختمات دون قفل مفتوح: محاولة تحميل أخيرة بالحساب المحفوظ (شبكة عادت)
-  useEffect(() => {
-    if (!isKhatmaListOpen || khitmaUnlocked || !account) return;
-    loadKhitmaWithCreds(account);
-  }, [isKhatmaListOpen, khitmaUnlocked, account, loadKhitmaWithCreds]);
-
-  // رفع أي تغيير على القائمة للخادم (بعد التحميل الأولي) — تأخير بسيط لتجميع التعديلات
-  useEffect(() => {
-    if (!khitmaUnlocked || !khitmaCredsRef.current) return;
-    if (!khitmaSyncReadyRef.current) { khitmaSyncReadyRef.current = true; return; }
-    writeKhitmaCache(khatmaList);
-    // قفل مفتوح من النسخة المحلية دون سحب ناجح: أساس الرفع (khitmaBaseRef) غير
-    // موثوق، والكتابة به تُخاطر بمسح ما على الخادم. نحتفظ بالتعديل معلّقاً حتى
-    // أوّل سحب ناجح ثمّ يُدمج ويُرفع هناك.
-    if (!khitmaBaseVerifiedRef.current) {
-      khitmaPendingRef.current = khatmaList;
-      return;
-    }
-    const t = setTimeout(() => {
-      const creds = khitmaCredsRef.current;
-      putKhitma(creds, khatmaList, khitmaBaseRef.current)
-        .then((r) => { khitmaBaseRef.current = r.updatedAt; })
-        .catch(async (e) => {
-          // تعارض: جهاز آخر عدّل السجلّ بعد سحبنا. الخادم رفض الكتابة فوقه،
-          // فنعيد تحميل الأحدث بدل إبقاء الجهاز على نسخة مخالفة.
-          if (e?.status !== 409) return; // فشل شبكة عابر: سيُعاد الرفع مع أي تعديل تالٍ
-          try {
-            const { list, updatedAt } = await getKhitma(creds);
-            khitmaBaseRef.current = updatedAt;
-            khitmaSyncReadyRef.current = false; // التحميل لا يُطلق رفعاً جديداً
-            setKhatmaList(list);
-            writeKhitmaCache(list);
-          } catch { /* تجاهل: سيُعاد المحاولة عند فتح السجلّ لاحقاً */ }
-        });
-    }, 1500);
-    return () => clearTimeout(t);
-  }, [khatmaList, khitmaUnlocked]);
-
-  // ─── دوال ختماتي ───
-  const addKhatmaEntry = (intention) => {
-    setKhatmaList(prev => [...prev, {
-      id: String(pendingKhatmaTime),
-      intention,
-      timestamp: pendingKhatmaTime,
-    }]);
-    setShowKhatmaInput(false);
-    setPendingKhatmaTime(null);
-    setKhatmaIntentionInput('');
-  };
-
-  const handleSaveKhatma = () => {
-    addKhatmaEntry(khatmaIntentionInput.trim());
-  };
-
-  const handleCancelKhatmaInput = () => {
-    setShowKhatmaInput(false);
-    setPendingKhatmaTime(null);
-    setKhatmaIntentionInput('');
-  };
-
-  const startEditKhatma = (khatma) => {
-    setEditingKhatmaId(khatma.id);
-    setEditKhatmaIntention(khatma.intention || '');
-  };
-
-  const saveEditKhatma = (id) => {
-    setKhatmaList(prev => prev.map(k => k.id === id ? { ...k, intention: editKhatmaIntention.trim() } : k));
-    setEditingKhatmaId(null);
-  };
-
-  const cancelEditKhatma = () => { setEditingKhatmaId(null); };
-
-  // حذف ختمة محميّ بكلمة مرور لمنع الحذف العَرَضي
-  const requestDeleteKhatma = (id) => {
-    setDeletingKhatmaId(id);
-    setDeleteKhatmaPassword('');
-    setDeleteKhatmaError(false);
-  };
-
-  const cancelDeleteKhatma = () => {
-    mainKeyboard.closeKeyboard();
-    setDeletingKhatmaId(null);
-    setDeleteKhatmaPassword('');
-    setDeleteKhatmaError(false);
-  };
-
-  const confirmDeleteKhatma = () => {
-    if (deleteKhatmaPassword !== KHATMA_DELETE_PASSWORD) {
-      setDeleteKhatmaError(true);
-      setDeleteKhatmaPassword('');
-      return;
-    }
-    setKhatmaList(prev => prev.filter(k => k.id !== deletingKhatmaId));
-    cancelDeleteKhatma();
-  };
-
-  const handleShareKhatma = async (k) => {
-    setIsPreparingShare(true);
-    try {
-    await document.fonts.ready;
-    try {
-      await Promise.all([
-        document.fonts.load('bold 54px Tajawal'),
-        document.fonts.load('28px Amiri'),
-      ]);
-    } catch { /* continue with system fonts if needed */ }
-
-    const khatmaIndex = khatmaList.findIndex(item => item.id === k.id);
-    const num = khatmaIndex >= 0 ? khatmaIndex + 1 : 1;
-    const ORDINALS = ['','الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة'];
-    const toAr = (n) => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
-    const khatmaLabel = num <= 10 ? `الختمة ${ORDINALS[num]}` : `الختمة ${toAr(num)}`;
-    const khatmaDate = new Date(k.timestamp);
-    const [, hDay, hMonth, hYear] = calcHijriOffline(khatmaDate);
-    // التاريخ والوقت على البطاقة بأرقام إنجليزية
-    const hijriDate = `${hDay} ${hMonth} ${hYear} هـ`;
-    const hour12 = khatmaDate.getHours() % 12 || 12;
-    const timeLabel = `${hour12}:${String(khatmaDate.getMinutes()).padStart(2, '0')} ${khatmaDate.getHours() >= 12 ? 'pm' : 'am'}`;
-
-    const rrect = (c, x, y, w, h, r) => {
-      c.beginPath();
-      c.moveTo(x + r, y); c.lineTo(x + w - r, y);
-      c.quadraticCurveTo(x + w, y, x + w, y + r);
-      c.lineTo(x + w, y + h - r);
-      c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-      c.lineTo(x + r, y + h);
-      c.quadraticCurveTo(x, y + h, x, y + h - r);
-      c.lineTo(x, y + r);
-      c.quadraticCurveTo(x, y, x + r, y);
-      c.closePath();
-    };
-    const diamond = (c, cx, cy, r) => {
-      c.beginPath();
-      c.moveTo(cx, cy - r); c.lineTo(cx + r, cy);
-      c.lineTo(cx, cy + r); c.lineTo(cx - r, cy);
-      c.closePath();
-    };
-    const drawStar = (c, cx, cy, spikes, ro, ri) => {
-      let a = -Math.PI / 2;
-      const step = Math.PI / spikes;
-      c.beginPath();
-      c.moveTo(cx + ro * Math.cos(a), cy + ro * Math.sin(a));
-      for (let i = 0; i < spikes; i++) {
-        a += step; c.lineTo(cx + ri * Math.cos(a), cy + ri * Math.sin(a));
-        a += step; c.lineTo(cx + ro * Math.cos(a), cy + ro * Math.sin(a));
-      }
-      c.closePath();
-    };
-    const wrapText = (c, text, maxW) => {
-      const words = text.split(' ');
-      const lines = [];
-      let cur = '';
-      for (const word of words) {
-        const test = cur ? `${cur} ${word}` : word;
-        if (c.measureText(test).width > maxW && cur) { lines.push(cur); cur = word; }
-        else { cur = test; }
-      }
-      if (cur) lines.push(cur);
-      return lines;
-    };
-
-    const W = 600, H = 900;
-    const canvas = document.createElement('canvas');
-    canvas.width = W; canvas.height = H;
-    const ctx = canvas.getContext('2d');
-    ctx.direction = 'rtl';
-    ctx.textAlign = 'center';
-
-    // Background
-    ctx.fillStyle = '#1c3d0d';
-    ctx.fillRect(0, 0, W, H);
-
-    // Gold top bar
-    ctx.fillStyle = '#c9a84c';
-    ctx.fillRect(0, 0, W, 12);
-
-    // Header bg
-    ctx.fillStyle = '#152e09';
-    ctx.fillRect(0, 12, W, 155);
-
-    // Header bottom border
-    ctx.strokeStyle = 'rgba(201,168,76,0.25)';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(0, 167); ctx.lineTo(W, 167); ctx.stroke();
-
-    // Geometric ornament row
-    ctx.strokeStyle = 'rgba(201,168,76,0.55)';
-    ctx.lineWidth = 1;
-    [60, 90, 120].forEach(x => { diamond(ctx, x, 42, 10); ctx.stroke(); });
-    [480, 510, 540].forEach(x => { diamond(ctx, x, 42, 10); ctx.stroke(); });
-    ctx.setLineDash([4, 8]);
-    ctx.strokeStyle = 'rgba(201,168,76,0.3)';
-    ctx.beginPath(); ctx.moveTo(140, 42); ctx.lineTo(282, 42); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(318, 42); ctx.lineTo(460, 42); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(201,168,76,0.75)';
-    ctx.beginPath(); ctx.arc(300, 42, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(201,168,76,0.4)';
-    ctx.beginPath(); ctx.arc(280, 42, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(320, 42, 3, 0, Math.PI * 2); ctx.fill();
-
-    // App name
-    ctx.fillStyle = '#c9a84c';
-    ctx.font = 'bold 54px Tajawal, Arial';
-    ctx.fillText('خماسيات', 300, 116);
-
-    // Subtitle
-    ctx.fillStyle = 'rgba(201,168,76,0.45)';
-    ctx.font = '22px Tajawal, Arial';
-    ctx.fillText('تطبيق القرآن الكريم', 300, 150);
-
-    // Quran book icon
-    const ic = { x: 272, y: 192, w: 56, h: 62, r: 6 };
-    ctx.fillStyle = 'rgba(201,168,76,0.1)';
-    rrect(ctx, ic.x, ic.y, ic.w, ic.h, ic.r); ctx.fill();
-    ctx.strokeStyle = '#c9a84c'; ctx.lineWidth = 1.5;
-    rrect(ctx, ic.x, ic.y, ic.w, ic.h, ic.r); ctx.stroke();
-    ctx.strokeStyle = 'rgba(201,168,76,0.3)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(300, ic.y + 4); ctx.lineTo(300, ic.y + ic.h - 4); ctx.stroke();
-    ctx.fillStyle = 'rgba(201,168,76,0.5)';
-    [0, 8, 16, 24].forEach(o => {
-      ctx.fillRect(ic.x + 7, ic.y + 14 + o, 13, 2);
-      ctx.fillRect(300 + 7, ic.y + 14 + o, 13, 2);
-    });
-
-    // Main title
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 40px Tajawal, Arial';
-    ctx.fillText('ختمة القرآن الكريم', 300, 312);
-
-    // Khatma badge
-    ctx.font = '26px Tajawal, Arial';
-    const bw = Math.max(ctx.measureText(khatmaLabel).width + 60, 180);
-    const bx = 300 - bw / 2, by = 328, bh = 44;
-    ctx.fillStyle = 'rgba(201,168,76,0.08)';
-    rrect(ctx, bx, by, bw, bh, 22); ctx.fill();
-    ctx.strokeStyle = 'rgba(201,168,76,0.45)'; ctx.lineWidth = 1.5;
-    rrect(ctx, bx, by, bw, bh, 22); ctx.stroke();
-    ctx.fillStyle = '#d4b060';
-    ctx.fillText(khatmaLabel, 300, by + 30);
-
-    // Divider with star
-    ctx.strokeStyle = 'rgba(201,168,76,0.2)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(80, 402); ctx.lineTo(270, 402); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(330, 402); ctx.lineTo(520, 402); ctx.stroke();
-    ctx.fillStyle = 'rgba(201,168,76,0.55)';
-    drawStar(ctx, 300, 402, 5, 9, 4); ctx.fill();
-
-    // Dynamic content
-    let curY = 448;
-
-    if (k.intention) {
-      ctx.fillStyle = '#d4b060';
-      ctx.font = '22px Tajawal, Arial';
-      ctx.fillText('النية', 300, curY); curY += 42;
-      ctx.fillStyle = 'rgba(255,255,255,0.92)';
-      ctx.font = '30px Tajawal, Arial';
-      wrapText(ctx, k.intention, 460).slice(0, 2).forEach(line => {
-        ctx.fillText(line, 300, curY); curY += 44;
-      });
-      curY += 10;
-    }
-
-    ctx.fillStyle = 'rgba(255,255,255,0.42)';
-    ctx.font = '24px Tajawal, Arial';
-    ctx.fillText(`${hijriDate} — ${timeLabel}`, 300, curY); curY += 55;
-
-    // Verse box
-    const verseBoxX = 56, verseBoxW = 488;
-    const verse = '﴿وَنُنَزِّلُ مِنَ الْقُرْآنِ مَا هُوَ شِفَاءٌ وَرَحْمَةٌ لِّلْمُؤْمِنِينَ﴾';
-    ctx.font = '28px Amiri, serif';
-    const verseLines = wrapText(ctx, verse, 420);
-    const verseBoxH = verseLines.length * 48 + 62;
-    const verseBoxY = curY;
-
-    ctx.fillStyle = 'rgba(255,255,255,0.04)';
-    rrect(ctx, verseBoxX, verseBoxY, verseBoxW, verseBoxH, 12); ctx.fill();
-    ctx.strokeStyle = 'rgba(201,168,76,0.15)'; ctx.lineWidth = 1;
-    rrect(ctx, verseBoxX, verseBoxY, verseBoxW, verseBoxH, 12); ctx.stroke();
-    ctx.strokeStyle = 'rgba(201,168,76,0.65)'; ctx.lineWidth = 4;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(verseBoxX + verseBoxW - 3, verseBoxY + 18);
-    ctx.lineTo(verseBoxX + verseBoxW - 3, verseBoxY + verseBoxH - 18);
-    ctx.stroke();
-    ctx.lineCap = 'butt';
-    ctx.fillStyle = 'rgba(255,255,255,0.88)';
-    ctx.font = '28px Amiri, serif';
-    verseLines.forEach((line, i) => { ctx.fillText(line, 300, verseBoxY + 46 + i * 48); });
-    ctx.fillStyle = 'rgba(201,168,76,0.4)';
-    ctx.font = '20px Tajawal, Arial';
-    ctx.fillText('الإسراء: ٨٢', 300, verseBoxY + verseBoxH - 14);
-
-    // Footer ornament
-    ctx.strokeStyle = 'rgba(201,168,76,0.3)'; ctx.lineWidth = 0.9;
-    [260, 300, 340].forEach(x => { diamond(ctx, x, H - 34, 7); ctx.stroke(); });
-    ctx.fillStyle = 'rgba(201,168,76,0.18)';
-    ctx.font = '16px Tajawal, Arial';
-    ctx.fillText('خماسيات', 300, H - 18);
-
-    // Gold bottom bar
-    ctx.fillStyle = '#c9a84c';
-    ctx.fillRect(0, H - 12, W, 12);
-
-    // Share / download
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-    if (!blob) { alert('تعذّر إنشاء الصورة'); return; }
-
-    // ── Native Android/iOS via Capacitor ──────────────────────────────────
-    if (Capacitor.isNativePlatform()) {
-      try {
-        const base64 = canvas.toDataURL('image/png').split(',')[1];
-        const fileName = `khatma_${Date.now()}.png`;
-        await Filesystem.writeFile({ path: fileName, data: base64, directory: Directory.Cache });
-        const { uri } = await Filesystem.getUri({ path: fileName, directory: Directory.Cache });
-        setIsPreparingShare(false);
-        await Share.share({ title: 'ختمة القرآن الكريم', files: [uri] });
-        await Filesystem.deleteFile({ path: fileName, directory: Directory.Cache });
-      } catch (e) {
-        if (e?.message !== 'Share canceled') alert('تعذّر المشاركة: ' + (e?.message || ''));
-      }
-      return;
-    }
-
-    // ── Web browser fallback ──────────────────────────────────────────────
-    setIsPreparingShare(false);
-    const file = new File([blob], 'khatma.png', { type: 'image/png' });
-    let shared = false;
-    if (navigator.share) {
-      try {
-        const canShare = !navigator.canShare || navigator.canShare({ files: [file] });
-        if (canShare) {
-          await navigator.share({ files: [file], title: 'ختمة القرآن الكريم' });
-          shared = true;
-        }
-      } catch (e) {
-        if (e.name === 'AbortError') return;
-      }
-    }
-    if (!shared) {
-      const a = document.createElement('a');
-      a.download = 'khatma.png';
-      a.href = canvas.toDataURL('image/png');
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    }
-    } finally {
-      setIsPreparingShare(false);
-    }
-  };
+  const handleShareKhatma = (k) => shareKhatmaCard(k, khatmaList, setIsPreparingShare);
 
   // تجهيز الدالة ليتم استدعاؤها من كود الجافا في أندرويد ستوديو
   useEffect(() => {

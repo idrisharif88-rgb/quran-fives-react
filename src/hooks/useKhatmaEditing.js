@@ -1,0 +1,84 @@
+import { useState } from 'react';
+
+// كلمة مرور حذف الختمات (قفل بسيط لمنع الحذف العَرَضي، وليست حماية أمنية)
+const KHATMA_DELETE_PASSWORD = '27956';
+
+/**
+ * إضافة ختمة وتعديل نيّتها وحذفها. نُقل من App.jsx كما هو (الخطوة 9، 2026-12-22).
+ * setKhatmaList من useKhitmaRecord، وهو يتولّى الرفع عند كل تغيير.
+ */
+export default function useKhatmaEditing({ setKhatmaList, closeKeyboard }) {
+  const [showKhatmaInput, setShowKhatmaInput] = useState(false);
+  const [khatmaIntentionInput, setKhatmaIntentionInput] = useState('');
+  const [pendingKhatmaTime, setPendingKhatmaTime] = useState(null);
+  const [editingKhatmaId, setEditingKhatmaId] = useState(null);
+  const [editKhatmaIntention, setEditKhatmaIntention] = useState('');
+  const [deletingKhatmaId, setDeletingKhatmaId] = useState(null);
+  const [deleteKhatmaPassword, setDeleteKhatmaPassword] = useState('');
+  const [deleteKhatmaError, setDeleteKhatmaError] = useState(false);
+
+  const addKhatmaEntry = (intention) => {
+    setKhatmaList(prev => [...prev, {
+      id: String(pendingKhatmaTime),
+      intention,
+      timestamp: pendingKhatmaTime,
+    }]);
+    setShowKhatmaInput(false);
+    setPendingKhatmaTime(null);
+    setKhatmaIntentionInput('');
+  };
+
+  const handleSaveKhatma = () => {
+    addKhatmaEntry(khatmaIntentionInput.trim());
+  };
+
+  const handleCancelKhatmaInput = () => {
+    setShowKhatmaInput(false);
+    setPendingKhatmaTime(null);
+    setKhatmaIntentionInput('');
+  };
+
+  const startEditKhatma = (khatma) => {
+    setEditingKhatmaId(khatma.id);
+    setEditKhatmaIntention(khatma.intention || '');
+  };
+
+  const saveEditKhatma = (id) => {
+    setKhatmaList(prev => prev.map(k => k.id === id ? { ...k, intention: editKhatmaIntention.trim() } : k));
+    setEditingKhatmaId(null);
+  };
+
+  const cancelEditKhatma = () => { setEditingKhatmaId(null); };
+
+  // حذف ختمة محميّ بكلمة مرور لمنع الحذف العَرَضي
+  const requestDeleteKhatma = (id) => {
+    setDeletingKhatmaId(id);
+    setDeleteKhatmaPassword('');
+    setDeleteKhatmaError(false);
+  };
+
+  const cancelDeleteKhatma = () => {
+    closeKeyboard();
+    setDeletingKhatmaId(null);
+    setDeleteKhatmaPassword('');
+    setDeleteKhatmaError(false);
+  };
+
+  const confirmDeleteKhatma = () => {
+    if (deleteKhatmaPassword !== KHATMA_DELETE_PASSWORD) {
+      setDeleteKhatmaError(true);
+      setDeleteKhatmaPassword('');
+      return;
+    }
+    setKhatmaList(prev => prev.filter(k => k.id !== deletingKhatmaId));
+    cancelDeleteKhatma();
+  };
+
+  return {
+    showKhatmaInput, setShowKhatmaInput, khatmaIntentionInput, setKhatmaIntentionInput, pendingKhatmaTime, setPendingKhatmaTime,
+    editingKhatmaId, setEditingKhatmaId, editKhatmaIntention, setEditKhatmaIntention,
+    deletingKhatmaId, deleteKhatmaPassword, setDeleteKhatmaPassword, deleteKhatmaError, setDeleteKhatmaError,
+    handleSaveKhatma, handleCancelKhatmaInput, startEditKhatma, saveEditKhatma, cancelEditKhatma,
+    requestDeleteKhatma, cancelDeleteKhatma, confirmDeleteKhatma,
+  };
+}
