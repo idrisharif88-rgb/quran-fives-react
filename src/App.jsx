@@ -24,7 +24,6 @@ import CustomKeyboard from './components/CustomKeyboard';
 import { useCustomKeyboard } from './hooks/useCustomKeyboard';
 import { PAGE_STARTS } from './data/pageStarts';
 import { PAGE_ENDS } from './data/pageEnds';
-import menuMainIcon from './assets/menu-main-icon.png';
 import KhmasiyatQuiz from './components/Quizzes/KhmasiyatQuiz';
 import RandomAyahQuiz from './components/Quizzes/RandomAyahQuiz';
 import QuranicWonders from './components/QuranicWonders'; // استيراد المكون الجديد
@@ -136,10 +135,18 @@ import SectionSwitchIcon from './components/SectionSwitch/SectionSwitchIcon';
 import HomeFooter from './components/HomeFooter/HomeFooter';
 import MoreMenu from './components/MoreMenu/MoreMenu';
 import FontMenu from './components/MoreMenu/FontMenu';
-import { moreMenuOptions } from './components/MoreMenu/moreMenuOptions';
 import { runMoreMenuOption } from './components/MoreMenu/moreMenuActions';
 import CounterScreen from './components/CounterScreen/CounterScreen';
 import CounterSettingsSheet from './components/CounterScreen/CounterSettingsSheet';
+import UpperActions from './components/HomeBars/UpperActions';
+import BottomActions from './components/HomeBars/BottomActions';
+import KhmasiyatFooter from './components/HomeBars/KhmasiyatFooter';
+import VerseTopStars from './components/VerseCard/VerseTopStars';
+import VerseContent from './components/VerseCard/VerseContent';
+import VerseNavArrow from './components/VerseCard/VerseNavArrow';
+import KhatmaDeleteDialog from './components/Khatma/KhatmaDeleteDialog';
+import KhatmaNewDialog from './components/Khatma/KhatmaNewDialog';
+import KhatmaListScreen from './components/Khatma/KhatmaListScreen';
 import useAppSection from './hooks/useAppSection';
 import { SECTION } from './utils/appSection';
 
@@ -2287,7 +2294,13 @@ function App() {
       setViewMode('night-counter');
       return true;
     }
-    if (viewMode === 'starred' || viewMode === 'shared-verses' || viewMode === 'night-counter' || viewMode === 'page-starts' || viewMode === 'page-ends' || viewMode === 'surah-fives' || viewMode === 'surah-pages') {
+    // بدايات/نهايات الصفحات فُتحت من «القائمة»: الرجوع يعيد القائمة مفتوحة (المالك، 2026-12-21)
+    if (viewMode === 'page-starts' || viewMode === 'page-ends') {
+      setViewMode('khmasiyat');
+      setIsPageStartsMenuOpen(true);
+      return true;
+    }
+    if (viewMode === 'starred' || viewMode === 'shared-verses' || viewMode === 'night-counter' || viewMode === 'surah-fives' || viewMode === 'surah-pages') {
       // مغادرة العدّاد: إيقاف مؤقت + تصفير الجولة الحالية فقط — تبقى الجولات المحفوظة
       if (viewMode === 'night-counter') stopwatch.leaveScreen();
       setViewMode('khmasiyat');
@@ -2781,6 +2794,11 @@ function App() {
     };
   }, []);
 
+  // سهما البطاقة (VerseNavArrow): الموضع ومُغيّره وعدد العناصر لكلّ وضع
+  const navIndices = { khmasiyat: currentIndex, 'shared-verses': sharedGroupIndex, 'page-starts': currentPageIndex, 'page-ends': currentPageEndIndex, 'surah-fives': clampedSurahFivesIndex };
+  const navSetters = { khmasiyat: setCurrentIndex, 'shared-verses': setSharedGroupIndex, 'page-starts': setCurrentPageIndex, 'page-ends': setCurrentPageEndIndex, 'surah-fives': setSurahFivesIndex };
+  const navCounts = { khmasiyat: TOTAL_GROUPS, 'shared-verses': SHARED_VERSE_GROUPS.length, 'page-starts': pageStartsData.length, 'page-ends': pageEndsData.length, 'surah-fives': SURAH_FIVES_ORDER.length };
+
   // «المزيد»: كلّ صفّ وما يفتحه (components/MoreMenu/moreMenuActions.js)
   const pickMoreOption = (option) => runMoreMenuOption(option, {
     closeKeyboard: mainKeyboard.closeKeyboard, setIsMoreMenuOpen, setIsFontMenuOpen, setViewMode, setIsMushafOpen,
@@ -2936,126 +2954,15 @@ function App() {
         </div>
       )}
       {/* الأزرار العلوية */}
-      {!isQuizMode && viewMode !== 'starred' && viewMode !== 'page-starred' && viewMode !== 'page-ends-starred' && viewMode !== 'night-counter' && viewMode !== 'quranic-wonders' && viewMode !== 'surah-pages' && (
-      <div className="action-buttons-container upper-actions">
-        {(isPageStartsMode || isPageEndsMode || isNightCounterMode || isSurahFivesMode) && (
-          <>
-            {!isNightCounterMode && (
-              <button
-                className="action-icon"
-                title="العودة للقراءة"
-                onClick={() => setViewMode('khmasiyat')}
-              >
-                <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
-                  <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
-                </svg>
-              </button>
-            )}
-            {viewMode === 'page-starts' && <PageNumbersToggle on={pageStartNumbers.always} onToggle={pageStartNumbers.toggle} />}
-          </>
-        )}
-        {viewMode === 'shared-verses' && (
-          <button
-            className="action-icon"
-            title="العودة للقراءة"
-            onClick={() => backHandlerRef.current()}
-          >
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
-              <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
-            </svg>
-          </button>
-        )}
-        {!isPageStartsMode && !isPageEndsMode && !isNightCounterMode && !isSurahFivesMode && viewMode !== 'shared-verses' && viewMode !== 'surah-pages' && (
-          <>
-            <MoreMenu
-              wrapperRef={moreMenuRef}
-              open={isMoreMenuOpen}
-              onToggle={() => {
-                setIsMoreMenuOpen(prev => !prev);
-                setIsFontMenuOpen(false);
-                setIsPageStartsMenuOpen(false);
-                setIsAyahMenuOpen(false);
-              }}
-              options={moreMenuOptions({ canFiqh, canNotebook, canDocs, isOwner, canLibrary, canAgent, canVirtues, isNative: Capacitor.isNativePlatform() })}
-              isActive={(option) => (option === 'الوضع الليلي' && isNightMode) || (option === 'السور المتشابهة في العدد' && viewMode === 'shared-verses')}
-              labelOf={(option) => (option === ACCENT_THEME_LABEL ? `${option}: ${ACCENT_THEME_NAMES[accentTheme]}` : option)}
-              onPick={pickMoreOption}
-            >
-              {isFontMenuOpen && <FontMenu {...{ fontSize, setFontSize, fontFamily, setFontFamily, fontWeight, setFontWeight, fontColor, setFontColor }} />}
-            </MoreMenu>
-            <div className="icon-wrapper" ref={pageStartsMenuRef}>
-              <button
-                className="action-icon menu-main-btn"
-                title="القائمة"
-                onClick={() => {
-                  setIsPageStartsMenuOpen(prev => !prev);
-                  setIsMoreMenuOpen(false);
-                  setIsAyahMenuOpen(false);
-                  setIsFontMenuOpen(false);
-                }}
-                style={{ backgroundColor: isPageStartsMenuOpen ? 'var(--app-warn)' : '' }}
-              >
-                <img src={menuMainIcon} alt="القائمة" className="menu-main-icon" />
-              </button>
-              {isPageStartsMenuOpen && (
-                <div className="ayah-menu-popover popover-align-right" dir="rtl">
-                  {pageStartsOptions.map(option => (
-                    <button
-                      key={option}
-                      type="button"
-                      className="ayah-menu-item"
-                      onClick={() => handlePageStartsOptionClick(option)}
-                    >
-                      {option}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-            <div className="icon-wrapper" ref={ayahMenuRef}>
-              <button
-                className="action-icon"
-                title="اختبارات الآيات"
-                onClick={() => {
-                  setIsAyahMenuOpen(prev => !prev);
-                  setIsPageStartsMenuOpen(false);
-                  setIsMoreMenuOpen(false);
-                  setIsFontMenuOpen(false);
-                }}
-                style={{ backgroundColor: isAyahMenuOpen ? 'var(--app-warn)' : '' }}
-              >
-                <span
-                  style={{
-                    fontSize: '22px',
-                    fontWeight: 800,
-                    lineHeight: 1,
-                    letterSpacing: '0.5px',
-                    display: 'inline-block',
-                    transform: 'scaleX(1.12)'
-                  }}
-                >
-                  آية
-                </span>
-              </button>
-              {isAyahMenuOpen && (
-                <div className="ayah-menu-popover" dir="rtl">
-                  {ayahTestOptions.map(option => (
-                    <button
-                      key={option.id}
-                      type="button"
-                      className="ayah-menu-item"
-                      onClick={() => handleAyahOptionClick(option.id)}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </>
-        )}
-      </div>
-      )}
+      <UpperActions {...{
+        isQuizMode, viewMode, isPageStartsMode, isPageEndsMode, isNightCounterMode, isSurahFivesMode,
+        setViewMode, pageStartNumbers, backHandlerRef, moreMenuRef, isMoreMenuOpen, setIsMoreMenuOpen,
+        setIsFontMenuOpen, setIsPageStartsMenuOpen, setIsAyahMenuOpen, canFiqh, canNotebook, canDocs,
+        isOwner, canLibrary, canAgent, canVirtues, isNightMode, accentTheme, pickMoreOption, isFontMenuOpen,
+        fontSize, setFontSize, fontFamily, setFontFamily, fontWeight, setFontWeight, fontColor, setFontColor,
+        pageStartsMenuRef, isPageStartsMenuOpen, pageStartsOptions, handlePageStartsOptionClick, ayahMenuRef,
+        isAyahMenuOpen, ayahTestOptions, handleAyahOptionClick,
+      }} />
 
       {viewMode === 'quranic-wonders' && (
         <QuranicWonders
@@ -3207,98 +3114,14 @@ function App() {
       </>
       ) : (
         <div className={`content-layout ${viewMode === 'night-counter' ? 'night-counter-layout' : ''}`} onTouchStart={onSwipeTouchStart} onTouchEnd={onSwipeTouchEnd} style={{ flexGrow: 1, overflow: 'hidden', minHeight: 0 }}>
-          {viewMode !== 'shared-verses' && viewMode !== 'night-counter' && viewMode !== 'surah-fives' && viewMode !== 'surah-pages' && <div className="top-stars-container inside-text-field">
-            <button
-              className="top-star-btn"
-              title={isPageStartsMode ? "قائمة الصفحات للتثبيت" : isPageEndsMode ? "قائمة نهايات صفحات" : "قائمة الخماسيات للتثبيت"}
-              onClick={() => {
-                // تحديد الوضع والموضع الحاليين للقراءة
-                const readMode = isPageStartsMode ? 'page-starts' : viewMode === 'page-ends' ? 'page-ends' : 'khmasiyat';
-                const readIndex = readMode === 'page-starts' ? currentPageIndex : readMode === 'page-ends' ? currentPageEndIndex : currentIndex;
-                // التقاط مرساة جديدة إن لم توجد مرساة أو كانت لقسم مختلف (يمنع بقاء مرساة قديمة من قسم آخر)
-                if (!reviewAnchor || reviewAnchor.mode !== readMode) {
-                  setReviewAnchor({ mode: readMode, index: readIndex });
-                }
-                if (isPageStartsMode) setViewMode('page-starred');
-                else if (viewMode === 'page-ends') setViewMode('page-ends-starred');
-                else setViewMode('starred');
-              }}
-              style={{ color: 'var(--app-accent)' }}
-            >
-              <span style={{ fontSize: '26px', fontWeight: 'bold', paddingTop: '2px' }}>
-                {isPageStartsMode ? starredPages.size : viewMode === 'page-ends' ? starredPageEnds.size : starredIndices.size}
-              </span>
-              <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
-                <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
-              </svg>
-            </button>
-            {viewMode === 'khmasiyat' && khmasiyatPageNumber && (
-              <div className="khmasiyat-page-display">
-                صفحة {khmasiyatPageNumber}
-              </div>
-            )}
-            {isPageStartsMode && pageStartsData.length > 0 && (
-              <div className="khmasiyat-page-display">
-                صفحة {currentPageIndex + 1}
-              </div>
-            )}
-            {viewMode === 'page-ends' && pageEndsData.length > 0 && (
-              <div className="khmasiyat-page-display">
-                صفحة {currentPageEndIndex + 1}
-              </div>
-            )}
-            <button
-              className="top-star-btn"
-              title={isPageStartsMode ? "تثبيت الصفحة" : viewMode === 'page-ends' ? "تثبيت نهاية الصفحة" : "تثبيت الخماسية"}
-              onClick={() => {
-                if (isPageStartsMode) togglePageStar(currentPageIndex);
-                else if (viewMode === 'page-ends') togglePageEndStar(currentPageEndIndex);
-                else toggleStar(currentIndex);
-              }}
-              style={{ color: (
-                isPageStartsMode ? starredPages.has(currentPageIndex) :
-                viewMode === 'page-ends' ? starredPageEnds.has(currentPageEndIndex) :
-                starredIndices.has(currentIndex)
-              ) ? 'var(--app-warn)' : 'var(--app-accent)' }}
-            >
-              {(
-                isPageStartsMode ? starredPages.has(currentPageIndex) :
-                viewMode === 'page-ends' ? starredPageEnds.has(currentPageEndIndex) :
-                starredIndices.has(currentIndex)
-              ) ? (
-                <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
-              ) : (
-                <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor"><path d="M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z"/></svg>
-              )}
-            </button>
-          </div>}
+          <VerseTopStars {...{
+            viewMode, isPageStartsMode, isPageEndsMode, currentPageIndex, currentPageEndIndex, currentIndex,
+            reviewAnchor, setReviewAnchor, setViewMode, starredPages, starredPageEnds, starredIndices,
+            khmasiyatPageNumber, pageStartsData, pageEndsData, togglePageStar, togglePageEndStar, toggleStar,
+          }} />
 
           {viewMode !== 'night-counter' && viewMode !== 'surah-pages' && (
-            <button
-              onClick={() => {
-                if (viewMode === 'khmasiyat') {
-                  setCurrentIndex(prev => Math.max(0, prev - 1));
-                } else if (viewMode === 'shared-verses') {
-                  setSharedGroupIndex(prev => Math.max(0, prev - 1));
-                } else if (viewMode === 'page-starts') {
-                  setCurrentPageIndex(prev => Math.max(0, prev - 1));
-                } else if (viewMode === 'page-ends') {
-                  setCurrentPageEndIndex(prev => Math.max(0, prev - 1));
-                } else if (viewMode === 'surah-fives') {
-                  setSurahFivesIndex(prev => Math.max(0, prev - 1));
-                }
-              }}
-              className="nav-arrow prev-arrow"
-              disabled={(viewMode === 'khmasiyat' && currentIndex === 0) ||
-                        (viewMode === 'shared-verses' && sharedGroupIndex === 0) ||
-                        (viewMode === 'page-starts' && currentPageIndex === 0) ||
-                        (viewMode === 'page-ends' && currentPageEndIndex === 0) ||
-                        (viewMode === 'surah-fives' && clampedSurahFivesIndex === 0)}
-              title="السابق">
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-              </svg>
-            </button>
+            <VerseNavArrow dir="prev" viewMode={viewMode} indices={navIndices} setters={navSetters} counts={navCounts} />
           )}
           
           {viewMode === 'night-counter' ? (
@@ -3309,163 +3132,26 @@ function App() {
               activeNightCounterId, setActiveNightCounterId, setCounterConfirm, mainKeyboard, khitmaUnlocked, setIsKhatmaListOpen,
               setPendingKhatmaTime, setKhatmaIntentionInput, setShowKhatmaInput, setIsKhatmaProgressOpen, counterDownHold,
             }} />
-          ) : viewMode === 'shared-verses' ? (
-            <div className="verse-container" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-              <div style={{ color: fontColor, fontWeight: fontWeight, fontSize: '48px', marginBottom: '20px' }}>
-                {SHARED_VERSE_GROUPS[sharedGroupIndex]?.count ?? ''}
-              </div>
-              <div style={{ color: fontColor, fontWeight: fontWeight, fontSize: `calc(${fontSize}px * 0.85)`, lineHeight: '1.8' }}>
-                {(SHARED_VERSE_GROUPS[sharedGroupIndex]?.surahs ?? []).map(s => `[${SURAH_NAMES[s - 1]}]`).join(' ، ')}
-              </div>
-            </div>
-          ) : viewMode === 'surah-pages' ? (
-            <div style={{ overflowY: 'auto', padding: '8px 4px', width: '100%' }} dir="rtl">
-              {SURAH_METADATA
-                .map((surah, i) => ({ surah, i }))
-                .filter(({ i }) => SURAH_PAGE_COUNTS[i] >= 3)
-                .map(({ surah, i }) => (
-                  <div
-                    key={surah.id}
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      padding: '5px 14px',
-                      color: fontColor,
-                      fontWeight: fontWeight,
-                      fontSize: `calc(${fontSize}px * 0.78)`,
-                      borderBottom: '1px solid var(--app-muted)',
-                      lineHeight: '1.5',
-                    }}
-                  >
-                    <span>{surah.id}. {surah.name}</span>
-                    <span style={{ fontWeight: 'bold', minWidth: '40px', textAlign: 'left' }}>{SURAH_PAGE_COUNTS[i]}</span>
-                  </div>
-                ))}
-            </div>
-          ) : viewMode === 'surah-fives' ? (
-            <div className="verse-container" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-              <div style={{ color: fontColor, fontWeight: fontWeight, fontSize: '54px', marginBottom: '12px' }}>
-                {surahFivesSurahNumber}
-              </div>
-              <div style={{ color: fontColor, fontWeight: fontWeight, fontSize: `calc(${fontSize}px * 0.95)`, lineHeight: '1.8' }}>
-                سورة {surahFivesSurahName}
-              </div>
-              <div style={{ marginTop: '12px', color: 'var(--app-muted)', fontWeight: 800, fontSize: '18px' }} dir="ltr">
-                {clampedSurahFivesIndex + 1} / {SURAH_FIVES_ORDER.length}
-              </div>
-            </div>
-          ) : viewMode === 'page-starts' && isPageStartsLoading ? (
-            <div className="verse-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-              <div style={{ color: fontColor, fontWeight: fontWeight, fontSize: `calc(${fontSize}px * 0.85)` }}>جاري تحميل بيانات الصفحات...</div>
-            </div>
-          ) : viewMode === 'page-starts' && pageStartsError ? (
-            <div className="verse-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-              <div style={{ color: 'var(--app-danger)', fontWeight: fontWeight, fontSize: `calc(${fontSize}px * 0.85)` }}>{pageStartsError}</div>
-            </div>
-          ) : viewMode === 'page-ends' && isPageEndsLoading ? (
-            <div className="verse-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-              <div style={{ color: fontColor, fontWeight: fontWeight, fontSize: `calc(${fontSize}px * 0.85)` }}>جاري تحميل بيانات الصفحات...</div>
-            </div>
-          ) : viewMode === 'page-ends' && pageEndsError ? (
-            <div className="verse-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-              <div style={{ color: 'var(--app-danger)', fontWeight: fontWeight, fontSize: `calc(${fontSize}px * 0.85)` }}>{pageEndsError}</div>
-            </div>
-          ) : (() => {
-            const showKhBlur = viewMode === 'khmasiyat'
-              && starredIndices.has(currentIndex)
-              && !isKhRevealed;
-            const showPageBlur = viewMode === 'page-starts'
-              && starredPages.has(currentPageIndex)
-              && !isPageRevealed;
-            const showPageEndBlur = viewMode === 'page-ends'
-              && starredPageEnds.has(currentPageEndIndex)
-              && !isPageEndRevealed;
-            const cornerNumber = viewMode === 'khmasiyat'
-              ? currentVersesText[0]?.a
-              : undefined;
-            // أدوات الزاوية (الانتقال لسورة + خطوة التنقّل) في وضع الخماسيات وحده،
-            // ولا تظهر تحت الطمس كي لا تكشف السورة قبل الضغط على «كشف»
-            const cornerAction = (viewMode === 'khmasiyat' && !showKhBlur) ? (
-              <CornerNav
-                surahNumber={currentKhmasiyat.surah}
-                surahName={currentKhmasiyat.name}
-                step={stepSize}
-                onSelectSurah={handleSurahJump}
-                onSelectStep={handleStepChange}
-                backRef={cornerNavBackRef}
-              />
-            ) : undefined;
-            const cardHead = (viewMode === 'page-starts' && currentPageStartVerse)
-              ? <PageStartNumber key={currentPageIndex} surah={currentPageStartVerse.s} ayah={currentPageStartVerse.a} always={pageStartNumbers.always} />
-              : undefined;
-            const cardClass = (viewMode === 'page-starts' || viewMode === 'page-ends' || viewMode === 'khmasiyat') ? 'page-card-style' : '';
-            if (showKhBlur || showPageBlur || showPageEndBlur) {
-              return (
-                <div className="kh-blur-wrapper">
-                  <TextDisplay verses={currentVersesText} cornerNumber={cornerNumber} cardClassName={cardClass} head={cardHead} />
-                  <div className="kh-blur-overlay">
-                    <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" style={{ color: 'var(--app-warn)' }}>
-                      <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
-                    </svg>
-                    <button
-                      className="kh-reveal-btn"
-                      onClick={() => {
-                        if (showKhBlur) setIsKhRevealed(true);
-                        else if (showPageBlur) setIsPageRevealed(true);
-                        else setIsPageEndRevealed(true);
-                      }}
-                    >
-                      كشف
-                    </button>
-                  </div>
-                </div>
-              );
-            }
-            // قلب البطاقة لملاحظات الآيات — في أوضاع البطاقة فقط، ويعود الوجه عند التنقّل
-            const cardKey = cardKeyOf(currentVersesText);
-            const notesFlip = (cardClass && cardKey) ? {
-              flipped: flippedCardKey === cardKey,
-              onFlip: () => setFlippedCardKey(prev => (prev === cardKey ? null : cardKey)),
-              notes: verseNotes,
-              onSave: saveVerseNote,
-              onImport: mergeVerseNotes,
-              editorBackRef: noteEditorBackRef,
-              virtues: canVirtues,
-            } : undefined;
-            return <TextDisplay verses={currentVersesText} cornerNumber={cornerNumber} cornerAction={cornerAction} cardClassName={cardClass} notesFlip={notesFlip} verseStyle={cardClass ? { style: verseStyle.style, onChange: verseStyle.setStyle } : undefined} shine={viewMode === 'khmasiyat'} head={cardHead} onAsk={canAgent ? () => { mainKeyboard.closeKeyboard(); setIsAgentOpen(true); } : undefined} />;
-          })()}
+          ) : (
+          <VerseContent {...{
+            SHARED_VERSE_GROUPS, SURAH_NAMES, SURAH_FIVES_ORDER,
+            viewMode, fontColor, fontWeight, sharedGroupIndex, fontSize, surahFivesSurahNumber,
+            surahFivesSurahName, clampedSurahFivesIndex, isPageStartsLoading, pageStartsError, isPageEndsLoading,
+            pageEndsError, starredIndices, currentIndex, isKhRevealed, starredPages, currentPageIndex,
+            isPageRevealed, starredPageEnds, currentPageEndIndex, isPageEndRevealed, currentVersesText,
+            currentKhmasiyat, stepSize, handleSurahJump, handleStepChange, cornerNavBackRef,
+            currentPageStartVerse, pageStartNumbers, setIsKhRevealed, setIsPageRevealed, setIsPageEndRevealed,
+            flippedCardKey, setFlippedCardKey, verseNotes, saveVerseNote, mergeVerseNotes, noteEditorBackRef,
+            canVirtues, verseStyle, canAgent, mainKeyboard, setIsAgentOpen,
+          }} />
+          )}
           {/* The main content area (TextDisplay, shared-verses, surah-fives)
               needs to be scrollable if its content overflows.
               This is handled by making content-layout a flex container and its children
               (like TextDisplay's verse-container) scrollable. */}
           
           {viewMode !== 'night-counter' && viewMode !== 'surah-pages' && (
-            <button
-              onClick={() => {
-                if (viewMode === 'khmasiyat') {
-                  setCurrentIndex(prev => Math.min(TOTAL_GROUPS - 1, prev + 1));
-                } else if (viewMode === 'shared-verses') {
-                  setSharedGroupIndex(prev => Math.min(SHARED_VERSE_GROUPS.length - 1, prev + 1));
-                } else if (viewMode === 'page-starts') {
-                  setCurrentPageIndex(prev => Math.min(pageStartsData.length - 1, prev + 1));
-                } else if (viewMode === 'page-ends') {
-                  setCurrentPageEndIndex(prev => Math.min(pageEndsData.length - 1, prev + 1));
-                } else if (viewMode === 'surah-fives') {
-                  setSurahFivesIndex(prev => Math.min(SURAH_FIVES_ORDER.length - 1, prev + 1));
-                }
-              }}
-              className="nav-arrow next-arrow"
-              disabled={(viewMode === 'khmasiyat' && currentIndex >= TOTAL_GROUPS - 1) || 
-                        (viewMode === 'shared-verses' && sharedGroupIndex === SHARED_VERSE_GROUPS.length - 1) ||
-                        (viewMode === 'page-starts' && currentPageIndex === pageStartsData.length - 1) ||
-                        (viewMode === 'page-ends' && currentPageEndIndex === pageEndsData.length - 1) ||
-                        (viewMode === 'surah-fives' && clampedSurahFivesIndex === SURAH_FIVES_ORDER.length - 1)}
-              title="التالي">
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-              </svg>
-            </button>
+            <VerseNavArrow dir="next" viewMode={viewMode} indices={navIndices} setters={navSetters} counts={navCounts} />
           )}
         </div>
       )}
@@ -3475,113 +3161,17 @@ function App() {
         <SurahTransitionToast toast={surahToast} />
       )}
 
-      {!isPageStartsMode && !isPageEndsMode && !isNightCounterMode && viewMode !== 'starred' && viewMode !== 'surah-fives' && viewMode !== 'quranic-wonders' && ( // إخفاء الأزرار السفلية
-      <div className="action-buttons-container" ref={actionButtonsRef}>
-        {viewMode !== 'shared-verses' && viewMode !== 'surah-pages' && (
-          <>
-            <div className="icon-wrapper">
-              {activeTooltip === 'verses' && (() => {
-                const sameCountSurahs = SURAH_METADATA.filter(s => s.verseCount === verseCount).map(s => s.name);
-                return (
-                  <div className="surah-tooltip" style={{ whiteSpace: 'pre-wrap', textAlign: 'center', lineHeight: '1.4' }}>
-                    {sameCountSurahs.length > 1 ? sameCountSurahs.join(' - ') : `عدد الآيات: ${verseCount}`}
-                  </div>
-                );
-              })()}
-              <button
-                className="action-icon"
-                title="عدد الآيات"
-                onClick={() => setActiveTooltip(activeTooltip === 'verses' ? null : 'verses')}
-              >
-                <span style={{ fontSize: '20px', fontWeight: 'bold' }}>
-                  {verseCount || '-'}
-                </span>
-              </button>
-            </div>
-          </>
-        )}
+      <BottomActions {...{
+        isPageStartsMode, isPageEndsMode, isNightCounterMode, viewMode, actionButtonsRef, activeTooltip,
+        verseCount, setActiveTooltip, currentSurahPageCount, isPlaying, toggleAudio, canSwitchSection,
+        isSurahFivesMode, appSection,
+      }} />
 
-        {viewMode !== 'shared-verses' && currentSurahPageCount >= 3 && (
-          <div className="icon-wrapper">
-            {activeTooltip === 'pages' && (
-              <div className="surah-tooltip" style={{ textAlign: 'center' }}>
-                عدد الصفحات: {currentSurahPageCount}
-              </div>
-            )}
-            <button
-              className="action-icon"
-              title="عدد صفحات السورة"
-              onClick={() => setActiveTooltip(activeTooltip === 'pages' ? null : 'pages')}
-            >
-              <span style={{ fontSize: '20px', fontWeight: 'bold' }}>
-                {currentSurahPageCount}
-              </span>
-            </button>
-          </div>
-        )}
-        
-        {viewMode !== 'shared-verses' && viewMode !== 'surah-pages' && (
-          <button
-            className="action-icon"
-            title={isPlaying ? "إيقاف الصوت" : "تشغيل الصوت"}
-            onClick={toggleAudio}
-            style={{ backgroundColor: isPlaying ? 'var(--app-warn)' : '' }}
-          >
-            {isPlaying ? (
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
-              </svg>
-            ) : (
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-                <path d="M8 5v14l11-7z"/>
-              </svg>
-            )}
-          </button>
-        )}
-        {/* بإذن المشرف: الانتقال إلى قسم الحفظ بلا تسجيل خروج */}
-        {canSwitchSection && !isSurahFivesMode && viewMode !== 'shared-verses' && viewMode !== 'surah-pages' && (
-          <SectionSwitchIcon to="hifz" onClick={() => appSection.choose(SECTION.HIFZ)} />
-        )}
-      </div>
-      )}
-
-      {viewMode === 'khmasiyat' && viewMode !== 'quranic-wonders' && ( // إخفاء هذا القسم عند تفعيل عجائب قرآنية
-        <>
-          <div className="jump-to-container">
-            <div className="jump-input-wrapper">
-              <div className={`input-inner-wrapper ${jumpError ? 'shake border-error' : ''}`}>
-                {!jumpInput && !jumpError && (
-                  <div className="marquee-text">
-                    أدخل رقم السورة + : + رقم الآية، مثلاً 55 : {stepSize} أو أدخل رقم ال{stepName} مثلاً 120
-                  </div>
-                )}
-                <input
-                  type="text"
-                  value={jumpInput}
-                  dir="ltr"
-                  {...mainKeyboard.getInputProps('jump', { className: 'jump-input' })}
-                />
-              </div>
-              <button onClick={() => { mainKeyboard.closeKeyboard(); handleJump(); }} className="jump-button">اذهب</button>
-            </div>
-            <div className="jump-error-container">
-              {jumpError && <p className="jump-error-message">{jumpError}</p>}
-            </div>
-          </div>
-          {renderReturnToAnchor()}
-          <div className="progress-wrapper big-progress">
-            <div className="progress-container">
-              <div className="progress-bar" style={{ width: `${Math.min(((currentIndex + 1) / TOTAL_GROUPS) * 100, 100)}%` }}></div>
-            </div>
-            <div className="progress-text">
-              {currentIndex + 1} / {TOTAL_GROUPS}
-            </div>
-          </div>
-          <HomeFooter hijri={hijriData}>
-            <AccountBadge account={account} onOpen={() => setIsSyncPanelOpen(true)} syncing={isSyncing} failed={syncFailed} onRetry={handleSyncRetry} />
-          </HomeFooter>
-        </>
-      )}
+      <KhmasiyatFooter {...{
+        viewMode, jumpError, jumpInput, stepSize, stepName, mainKeyboard, handleJump, renderReturnToAnchor,
+        currentIndex, TOTAL_GROUPS, hijriData, account, setIsSyncPanelOpen, isSyncing, syncFailed,
+        handleSyncRetry,
+      }} />
 
       {viewMode === 'page-ends' && !isPageEndsLoading && pageEndsData.length > 0 && (
         <>
@@ -3739,61 +3329,10 @@ function App() {
           onClose={() => setIsQRSyncOpen(false)}
         />
       )}
-      {deletingKhatmaId !== null && (
-        <div
-          dir="rtl"
-          onClick={cancelDeleteKhatma}
-          style={{
-            position: 'fixed', inset: 0, zIndex: 12000,
-            background: 'rgba(0,0,0,0.55)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px',
-          }}
-        >
-          <div onClick={e => e.stopPropagation()} style={{
-            background: 'var(--app-surface)', borderRadius: '16px', padding: '22px',
-            width: '100%', maxWidth: '320px', border: '1px solid var(--app-border)',
-          }}>
-            <h3 style={{ margin: '0 0 6px', fontSize: '17px', color: 'var(--app-text-strong)', textAlign: 'center' }}>
-              حذف الختمة
-            </h3>
-            <p style={{ margin: '0 0 16px', fontSize: '13px', color: 'var(--app-muted)', textAlign: 'center', lineHeight: '1.6' }}>
-              أدخل كلمة المرور لتأكيد الحذف. لا يمكن التراجع عن هذا الإجراء.
-            </p>
-            <input
-              {...mainKeyboard.getInputProps('deletePassword')}
-              type="password"
-              value={deleteKhatmaPassword}
-              placeholder="اضغط للإدخال"
-              style={{
-                width: '100%', boxSizing: 'border-box', padding: '11px',
-                borderRadius: '10px',
-                border: `1.5px solid ${deleteKhatmaError ? 'var(--app-danger)' : 'var(--app-border)'}`,
-                background: 'var(--app-surface-2)', color: 'var(--app-text)',
-                fontSize: '16px', fontFamily: 'inherit', outline: 'none', textAlign: 'center',
-                cursor: 'pointer',
-              }}
-            />
-            {deleteKhatmaError && (
-              <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'var(--app-danger)', textAlign: 'center' }}>
-                كلمة المرور غير صحيحة
-              </p>
-            )}
-            <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
-              <button type="button" onClick={confirmDeleteKhatma} style={{
-                flex: 1, padding: '10px', borderRadius: '10px', border: 'none',
-                background: 'var(--app-danger)', color: '#fff',
-                fontSize: '14px', fontWeight: 'bold', cursor: 'pointer', fontFamily: 'inherit',
-              }}>حذف</button>
-              <button type="button" onClick={cancelDeleteKhatma} style={{
-                flex: 1, padding: '10px', borderRadius: '10px',
-                border: '1.5px solid var(--app-border)',
-                background: 'var(--app-surface-2)', color: 'var(--app-muted)',
-                fontSize: '14px', cursor: 'pointer', fontFamily: 'inherit',
-              }}>إلغاء</button>
-            </div>
-          </div>
-        </div>
-      )}
+      <KhatmaDeleteDialog {...{
+        deletingKhatmaId, cancelDeleteKhatma, mainKeyboard, deleteKhatmaPassword, deleteKhatmaError,
+        confirmDeleteKhatma,
+      }} />
       {isFalOpen && <QuranFal onClose={() => setIsFalOpen(false)} />}
       {isSearchOpen && (
         <QuranSearch
@@ -4087,223 +3626,20 @@ function App() {
       )}
 
       {/* ─── نافذة تسجيل ختمة جديدة ─── */}
-      {showKhatmaInput && (
-        <div style={{
-          position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          zIndex: 12000, padding: '20px', fontFamily: 'inherit',
-        }} dir="rtl">
-          <div style={{
-            background: 'var(--app-surface)', borderRadius: '22px',
-            padding: '26px 22px', width: '100%', maxWidth: '320px',
-            boxShadow: '0 16px 48px rgba(0,0,0,0.45)',
-          }}>
-            <h3 style={{ margin: '0 0 4px', fontSize: '19px', color: 'var(--app-text)', textAlign: 'center', fontWeight: 900 }}>
-              تسجيل ختمة جديدة
-            </h3>
-            <p style={{ margin: '0 0 18px', fontSize: '12px', color: 'var(--app-muted)', textAlign: 'center' }}>
-              {formatHijriTimestamp(pendingKhatmaTime)}
-            </p>
-
-            <div style={{ marginBottom: '22px' }}>
-              <label style={{ fontSize: '13px', color: 'var(--app-muted)', display: 'block', marginBottom: '6px' }}>
-                النية
-              </label>
-              <textarea
-                value={khatmaIntentionInput}
-                onChange={e => setKhatmaIntentionInput(e.target.value)}
-                placeholder="مثال: عن روح والدي رحمه الله"
-                dir="rtl"
-                rows={3}
-                style={{
-                  width: '100%', boxSizing: 'border-box', padding: '10px 13px',
-                  borderRadius: '11px', border: '1.5px solid var(--app-border)',
-                  background: 'var(--app-surface-2)', color: 'var(--app-text)',
-                  fontSize: '14px', fontFamily: 'inherit', outline: 'none', resize: 'none',
-                }}
-              />
-            </div>
-
-            <div style={{ display: 'flex', gap: '10px' }}>
-              <button
-                type="button"
-                onClick={handleSaveKhatma}
-                style={{
-                  flex: 1, padding: '13px', borderRadius: '12px', border: 'none',
-                  background: 'linear-gradient(145deg, var(--app-save-grad-from), var(--app-save-grad-to))',
-                  color: '#fff', fontSize: '15px', fontWeight: 'bold',
-                  cursor: 'pointer', fontFamily: 'inherit',
-                }}
-              >حفظ</button>
-              <button
-                type="button"
-                onClick={handleCancelKhatmaInput}
-                style={{
-                  flex: 1, padding: '13px', borderRadius: '12px',
-                  border: '1.5px solid var(--app-border)',
-                  background: 'var(--app-surface-2)', color: 'var(--app-muted)',
-                  fontSize: '15px', cursor: 'pointer', fontFamily: 'inherit',
-                }}
-              >إلغاء</button>
-            </div>
-          </div>
-        </div>
-      )}
+      <KhatmaNewDialog {...{
+        formatHijriTimestamp,
+        showKhatmaInput, pendingKhatmaTime, khatmaIntentionInput, setKhatmaIntentionInput, handleSaveKhatma,
+        handleCancelKhatmaInput,
+      }} />
 
       {/* ─── قسم ختماتي ─── */}
-      {isKhatmaListOpen && (
-        <div style={{
-          position: 'fixed', inset: 0, background: 'var(--app-bg)',
-          zIndex: 11000, display: 'flex', flexDirection: 'column', fontFamily: 'inherit',
-        }} dir="rtl">
-          <div style={{
-            padding: '20px 20px 16px', borderBottom: '1px solid var(--app-border)',
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0,
-          }}>
-            <div>
-              <h2 style={{ margin: '0 0 2px', fontSize: '22px', color: 'var(--app-text)', fontWeight: 900 }}>ختماتي</h2>
-              <span style={{ fontSize: '13px', color: 'var(--app-muted)' }}>
-                {khitmaUnlocked ? `${khatmaList.length} ختمة مسجلة` : '🔒 سجلّ خاص — يتطلّب الدخول'}
-              </span>
-            </div>
-            <button
-              onClick={() => { setIsKhatmaListOpen(false); setEditingKhatmaId(null); }}
-              style={{
-                background: 'none', border: 'none', cursor: 'pointer',
-                color: 'var(--app-muted)', fontSize: '28px', lineHeight: 1, padding: '4px',
-              }}
-            >×</button>
-          </div>
-
-          <div style={{ flex: 1, overflowY: 'auto', padding: '16px' }}>
-            {!khitmaUnlocked ? (
-              <div style={{ maxWidth: '320px', margin: '40px auto 0', textAlign: 'center' }}>
-                <div style={{ fontSize: '48px', marginBottom: '8px' }}>🔒</div>
-                {!account ? (
-                  <>
-                    <p style={{ fontSize: '14px', color: 'var(--app-muted)', margin: '0 0 20px' }}>
-                      سجلّ الختمات خاص بحسابك. ادخل أو أنشئ حساباً لعرضه.
-                    </p>
-                    <AccountPanel auth={auth} />
-                  </>
-                ) : (
-                  <>
-                    <p style={{ fontSize: '14px', color: khitmaAuthError ? 'var(--app-danger)' : 'var(--app-muted)', margin: '0 0 20px' }}>
-                      {khitmaLoading ? 'جارٍ تحميل السجلّ…' : khitmaAuthError || 'تعذّر تحميل السجلّ'}
-                    </p>
-                    <button
-                      type="button"
-                      className="khmasiyat-quiz-btn"
-                      onClick={() => loadKhitmaWithCreds(account)}
-                      disabled={khitmaLoading}
-                      style={{ width: '100%' }}
-                    >
-                      أعد المحاولة
-                    </button>
-                  </>
-                )}
-              </div>
-            ) : khatmaList.length === 0 ? (
-              <div style={{ textAlign: 'center', color: 'var(--app-muted)', marginTop: '80px', fontSize: '16px' }}>
-                <div style={{ fontSize: '48px', marginBottom: '12px' }}>📖</div>
-                لا توجد ختمات مسجلة بعد
-              </div>
-            ) : (
-              khatmaList.map((k, i) => (
-                <div key={k.id} style={{
-                  background: 'var(--app-surface)', borderRadius: '16px',
-                  padding: '16px', marginBottom: '12px', border: '1px solid var(--app-border)',
-                }}>
-                  {editingKhatmaId === k.id ? (
-                    <div>
-                      <div style={{ marginBottom: '12px' }}>
-                        <label style={{ fontSize: '12px', color: 'var(--app-muted)', display: 'block', marginBottom: '4px' }}>النية</label>
-                        <textarea
-                          value={editKhatmaIntention}
-                          onChange={e => setEditKhatmaIntention(e.target.value)}
-                          dir="rtl"
-                          rows={2}
-                          style={{
-                            width: '100%', boxSizing: 'border-box', padding: '8px 11px',
-                            borderRadius: '9px', border: '1.5px solid var(--app-border)',
-                            background: 'var(--app-surface-2)', color: 'var(--app-text)',
-                            fontSize: '13px', fontFamily: 'inherit', outline: 'none', resize: 'none',
-                          }}
-                        />
-                      </div>
-                      <div style={{ display: 'flex', gap: '8px' }}>
-                        <button type="button" onClick={() => saveEditKhatma(k.id)} style={{
-                          flex: 1, padding: '9px', borderRadius: '9px', border: 'none',
-                          background: 'linear-gradient(145deg, var(--app-save-grad-from), var(--app-save-grad-to))',
-                          color: '#fff', fontSize: '13px', fontWeight: 'bold',
-                          cursor: 'pointer', fontFamily: 'inherit',
-                        }}>حفظ</button>
-                        <button type="button" onClick={cancelEditKhatma} style={{
-                          flex: 1, padding: '9px', borderRadius: '9px',
-                          border: '1.5px solid var(--app-border)',
-                          background: 'var(--app-surface-2)', color: 'var(--app-muted)',
-                          fontSize: '13px', cursor: 'pointer', fontFamily: 'inherit',
-                        }}>إلغاء</button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '6px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <span style={{
-                            background: 'var(--app-accent)',
-                            color: 'var(--app-accent-contrast)', borderRadius: '50%', width: '30px', height: '30px',
-                            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                            fontSize: '13px', fontWeight: 'bold', flexShrink: 0,
-                          }}>{i + 1}</span>
-                          <span style={{ fontSize: '13px', color: 'var(--app-muted)' }}>{formatHijriTimestamp(k.timestamp)}</span>
-                        </div>
-                        <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
-                          <button type="button" onClick={() => handleShareKhatma(k)} title="مشاركة" style={{
-                            background: 'var(--app-surface-2)', border: '1px solid var(--app-border)',
-                            borderRadius: '10px', cursor: 'pointer',
-                            color: 'var(--app-accent)', padding: '10px',
-                          }}>
-                            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                              <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/>
-                            </svg>
-                          </button>
-                          <button type="button" onClick={() => startEditKhatma(k)} title="تعديل" style={{
-                            background: 'var(--app-surface-2)', border: '1px solid var(--app-border)',
-                            borderRadius: '10px', cursor: 'pointer',
-                            color: 'var(--app-accent)', padding: '10px',
-                          }}>
-                            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                              <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
-                            </svg>
-                          </button>
-                          <button type="button" onClick={() => requestDeleteKhatma(k.id)} title="حذف" style={{
-                            background: 'var(--app-surface-2)', border: '1px solid var(--app-border)',
-                            borderRadius: '10px', cursor: 'pointer',
-                            color: 'var(--app-danger)', padding: '10px',
-                          }}>
-                            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                              <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
-                            </svg>
-                          </button>
-                        </div>
-                      </div>
-                      {k.intention && (
-                        <p style={{ margin: '0 40px 8px', fontSize: '13px', color: 'var(--app-muted)', lineHeight: '1.6' }}>
-                          {k.intention}
-                        </p>
-                      )}
-                      <p style={{ margin: '0 40px 0', fontSize: '11px', color: 'var(--app-muted)', direction: 'rtl' }}>
-                        {formatHijriTimestamp(k.timestamp)}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      )}
+      <KhatmaListScreen {...{
+        formatHijriTimestamp,
+        isKhatmaListOpen, khitmaUnlocked, khatmaList, setIsKhatmaListOpen, setEditingKhatmaId, account, auth,
+        khitmaAuthError, khitmaLoading, loadKhitmaWithCreds, editingKhatmaId, editKhatmaIntention,
+        setEditKhatmaIntention, saveEditKhatma, cancelEditKhatma, handleShareKhatma, startEditKhatma,
+        requestDeleteKhatma,
+      }} />
 
       {showFloatingHome && <HomeButton onClick={goHome} />}
       <PullToRefresh enabled={Boolean(account) && !isHifzOpen && viewMode === 'khmasiyat' && !isSyncPanelOpen && !isMoreMenuOpen && !isMushafOpen} onRefresh={runSyncCheck} />
