@@ -44,7 +44,7 @@ import {
 } from './utils/persistence';
 import SplashSettings from './components/SplashSettings/SplashSettings';
 import useSplashPrefs from './hooks/useSplashPrefs';
-import { splashBackRef, replaySplash } from './utils/splashPrefs';
+import { replaySplash } from './utils/splashPrefs';
 import GoogleBackup from './components/GoogleBackup/GoogleBackup';
 import UpdatesNotebook from './components/UpdatesNotebook/UpdatesNotebook';
 import ErrorLogScreen from './components/ErrorLog/ErrorLogScreen';
@@ -74,7 +74,8 @@ import { SESSION_STORAGE_KEYS } from './utils/deviceData';
 
 import SyncStatusIndicator from './components/SyncStatusIndicator';
 import StartupSyncPrompt from './components/StartupSyncPrompt';
-import useBrowserBack, { leaveSite } from './hooks/useBrowserBack';
+import { leaveSite } from './hooks/useBrowserBack';
+import useHardwareBack from './hooks/useHardwareBack';
 import CelebrationDialog from './components/CelebrationDialog';
 import KhatmaProgressDialog from './components/KhatmaProgressDialog';
 import useKhatmaPages from './hooks/useKhatmaPages';
@@ -1361,303 +1362,40 @@ function App() {
     resetSyncPanel();
   };
 
-  const handleHardwareBack = () => {
-    // شاشة البداية فوق كل شيء: الرجوع يتخطّاها ويعود إلى ما تحتها
-    if (splashBackRef.current) {
-      splashBackRef.current();
-      return true;
-    }
-    // النوافذ الحاجبة (ModalDialog) فوق كل شيء، فهي أوّل ما يغلقه الرجوع.
-    // قرار المزامنة لا يُغلق بالرجوع: يُختار منه صراحةً، والزرّ لا يفعل شيئاً تحته.
-    if (startupSyncChoice) return true;
-    // خطوات الخروج وعرض الاسترجاع فوق لوحة المزامنة وكل ما تحتها
-    if (signOutBackRef.current) {
-      signOutBackRef.current();
-      return true;
-    }
-    if (driveOfferBackRef.current) {
-      driveOfferBackRef.current();
-      return true;
-    }
-    // اختيار القسم يُجاب ولا يُغلق، كقرار المزامنة
-    if (appSection.needsChoice) return true;
-    if (noteEditorBackRef.current) {
-      noteEditorBackRef.current();
-      return true;
-    }
-    if (webUpdateBackRef.current) {
-      webUpdateBackRef.current();
-      return true;
-    }
-    // نافذة التهنئة (نتيجة اختبار، محطّة، ختمة)
-    if (celebrationBackRef.current) {
-      celebrationBackRef.current();
-      return true;
-    }
-    if (scaleBackRef.current) {
-      scaleBackRef.current();
-      return true;
-    }
-    if (splashSettingsBackRef.current) {
-      splashSettingsBackRef.current();
-      return true;
-    }
-    // شاشة الترحيب فوق التطبيق: نموذج الحساب فيها، وإلا «ابدأ بدون حساب»
-    if (welcomeBackRef.current) {
-      welcomeBackRef.current();
-      return true;
-    }
-    if (contactBackRef.current) {
-      contactBackRef.current();
-      return true;
-    }
-    // قائمة السور أو خطوة التنقّل (من اسم السورة ورقمها أسفل البطاقة)
-    if (cornerNavBackRef.current) {
-      cornerNavBackRef.current();
-      return true;
-    }
-    // «تسجيلات المراجعة» فوق العدّاد
-    if (reviewRecordingsBackRef.current) {
-      reviewRecordingsBackRef.current();
-      return true;
-    }
-    // قائمة «…» لآيات الخمسات حول دائرة العدّاد
-    if (counterMarksBackRef.current) {
-      counterMarksBackRef.current();
-      return true;
-    }
-    // قائمة المستخدمين مفتوحة فوق لوحة المزامنة: تُغلق وحدها أوّلاً
-    if (adminUsersBackRef.current) {
-      adminUsersBackRef.current();
-      return true;
-    }
-    if (isAdminUsersOpen) {
-      setIsAdminUsersOpen(false);
-      return true;
-    }
-
-    // الأولوية 0: إغلاق لوحة المفاتيح المنبثقة ورسالة الجلسة السابقة ومربعات التأكيد
-    if (counterConfirm.type) {
-      setCounterConfirm({ type: null, id: null });
-      return true;
-    }
-    if (isResultsOpen) {
-      setIsResultsOpen(false);
-      setActiveResultSession(null);
-      return true;
-    }
-    if (isLapSheetOpen) {
-      setIsLapSheetOpen(false);
-      return true;
-    }
-    if (isHifzOpen && !isSyncPanelOpen && !isExitConfirmOpen) {
-      // ما فُتح فوق شاشة الحفظ (استماع، نموذج، تنبيه) يُغلق وحده أولاً، ولا شيء تحتها يُرجع إليه
-      if (hifzBackRef.current) hifzBackRef.current();
-      else setIsExitConfirmOpen(true);
-      return true;
-    }
-    if (isMushafOpen) {
-      // نافذة الانتقال مفتوحة فوق المصحف: الرجوع يغلقها وحدها
-      if (mushafBackRef.current) mushafBackRef.current();
-      else setIsMushafOpen(false);
-      return true;
-    }
-    if (isSavedSessionsOpen) {
-      closeSavedSessions();
-      return true;
-    }
-    if (isExitConfirmOpen) {
-      setIsExitConfirmOpen(false);
-      return true;
-    }
-    if (isResetConfirmOpen) {
-      setIsResetConfirmOpen(false);
-      return true;
-    }
-    if (mainKeyboard && mainKeyboard.showKeyboard) {
-      mainKeyboard.closeKeyboard();
-      return true;
-    }
-
-    // الأولوية 1: إغلاق القوائم والنوافذ المنبثقة المفتوحة
-    if (deletingKhatmaId !== null) {
-      cancelDeleteKhatma();
-      return true;
-    }
-    if (showKhatmaInput) {
-      setShowKhatmaInput(false);
-      setPendingKhatmaTime(null);
-      setKhatmaIntentionInput('');
-      return true;
-    }
-    if (sharingKhatmaId !== null) {
-      setSharingKhatmaId(null);
-      return true;
-    }
-    if (editingKhatmaId !== null) {
-      setEditingKhatmaId(null);
-      return true;
-    }
-    if (isKhatmaListOpen) {
-      setIsKhatmaListOpen(false);
-      return true;
-    }
-    if (isFiqhOpen) {
-      setIsFiqhOpen(false);
-      return true;
-    }
-    if (notebookBackRef.current) {
-      notebookBackRef.current();
-      return true;
-    }
-    if (errorLogBackRef.current) {
-      errorLogBackRef.current();
-      return true;
-    }
-    if (securityLogBackRef.current) {
-      securityLogBackRef.current();
-      return true;
-    }
-    if (versesReadBackRef.current) {
-      versesReadBackRef.current();
-      return true;
-    }
-    if (amuletsBackRef.current) {
-      amuletsBackRef.current();
-      return true;
-    }
-    if (virtuesBackRef.current) {
-      virtuesBackRef.current();
-      return true;
-    }
-    if (libraryBackRef.current) {
-      libraryBackRef.current();
-      return true;
-    }
-    if (agentBackRef.current) {
-      agentBackRef.current();
-      return true;
-    }
-    if (docsBackRef.current) {
-      docsBackRef.current();
-      return true;
-    }
-    // إجازاتي: داخل القسم يرجع درجةً درجة، ومن قائمته يُغلق
-    if (ijazatBackRef.current) {
-      ijazatBackRef.current();
-      return true;
-    }
-    if (isIjazatOpen) {
-      setIsIjazatOpen(false);
-      return true;
-    }
-    if (isFalOpen) {
-      setIsFalOpen(false);
-      return true;
-    }
-    if (isSearchOpen) {
-      setIsSearchOpen(false);
-      return true;
-    }
-    if (isSyncPanelOpen) {
-      closeSyncPanel();
-      return true;
-    }
-    if (isNightCounterSettingsOpen) {
-      setIsNightCounterSettingsOpen(false);
-      return true;
-    }
-    if (isAudioSettingsOpen) {
-      setIsAudioSettingsOpen(false);
-      return true;
-    }
-    if (isQRSyncOpen) {
-      setIsQRSyncOpen(false);
-      return true;
-    }
-    if (isMoreMenuOpen || isFontMenuOpen || isPageStartsMenuOpen || isAyahMenuOpen) {
-      setIsMoreMenuOpen(false);
-      setIsFontMenuOpen(false);
-      setIsPageStartsMenuOpen(false);
-      setIsAyahMenuOpen(false);
-      return true;
-    }
-
-    // الأولوية 2: الخروج من أوضاع الاختبار والأدلة
-    if (activeAyahTest) {
-      setActiveAyahTest(null);
-      return true;
-    }
-    if (activePageStartsTest) {
-      setActivePageStartsTest(null);
-      return true;
-    }
-    if (activeSurahNamesQuiz) {
-      setActiveSurahNamesQuiz(false);
-      return true;
-    }
-    if (isUserManualOpen) {
-      setIsUserManualOpen(false);
-      return true;
-    }
-
-    // بطاقة مقلوبة على ظهرها (ملاحظات الآيات): الرجوع يعيدها إلى وجهها
-    if (
-      flippedCardKey
-      && (viewMode === 'khmasiyat' || viewMode === 'page-starts' || viewMode === 'page-ends')
-      && flippedCardKey === cardKeyOf(currentVersesText)
-    ) {
-      setFlippedCardKey(null);
-      return true;
-    }
-
-    // الأولوية 3: الرجوع من الشاشات الفرعية إلى الرئيسية
-    if (viewMode === 'page-starred') {
-      setViewMode('page-starts');
-      return true;
-    }
-    if (viewMode === 'page-ends-starred') {
-      setViewMode('page-ends');
-      return true;
-    }
-    if (viewMode === 'quranic-wonders') {
-      setViewMode('khmasiyat');
-      return true;
-    }
-    if (viewMode === 'night-counter' && counterSessionBackRef.current) {
-      counterSessionBackRef.current();
-      return true;
-    }
-    // خماسية أو مطلع صفحة فُتح من العدّاد: الرجوع يعيد إلى العدّاد على صفحته
-    if (viewMode === 'khmasiyat' && returnToCounterRef.current) {
-      returnToCounterRef.current = false;
-      restoreCounterStep();
-      if (resumeStopwatchRef.current) stopwatch.start();
-      resumeStopwatchRef.current = false;
-      setViewMode('night-counter');
-      return true;
-    }
-    // بدايات/نهايات الصفحات فُتحت من «القائمة»: الرجوع يعيد القائمة مفتوحة (المالك، 2026-12-21)
-    if (viewMode === 'page-starts' || viewMode === 'page-ends') {
-      setViewMode('khmasiyat');
-      setIsPageStartsMenuOpen(true);
-      return true;
-    }
-    if (viewMode === 'starred' || viewMode === 'shared-verses' || viewMode === 'night-counter' || viewMode === 'surah-fives' || viewMode === 'surah-pages') {
-      // مغادرة العدّاد: إيقاف مؤقت + تصفير الجولة الحالية فقط — تبقى الجولات المحفوظة
-      if (viewMode === 'night-counter') stopwatch.leaveScreen();
-      setViewMode('khmasiyat');
-      return true;
-    }
-
-
-    // على الشاشة الرئيسية: عرض تأكيد خروج احترافي بدل التوست الأصلي
-    setIsExitConfirmOpen(true);
-    return true;
+  const closeMenus = () => {
+    setIsMoreMenuOpen(false);
+    setIsFontMenuOpen(false);
+    setIsPageStartsMenuOpen(false);
+    setIsAyahMenuOpen(false);
   };
 
-  backHandlerRef.current = handleHardwareBack;
-  useBrowserBack(backHandlerRef);
+  // خماسية أو مطلع صفحة فُتح من العدّاد: الرجوع يعيد إلى العدّاد على صفحته
+  const returnToCounter = () => {
+    returnToCounterRef.current = false;
+    restoreCounterStep();
+    if (resumeStopwatchRef.current) stopwatch.start();
+    resumeStopwatchRef.current = false;
+    setViewMode('night-counter');
+  };
+
+  // زرّ الرجوع: الترتيب كلّه في utils/backLayers.js. شاشة جديدة تُضاف هناك وتُمرَّر هنا
+  useHardwareBack(backHandlerRef, {
+    signOutBackRef, driveOfferBackRef, noteEditorBackRef, webUpdateBackRef, celebrationBackRef, scaleBackRef, splashSettingsBackRef,
+    welcomeBackRef, contactBackRef, cornerNavBackRef, reviewRecordingsBackRef, counterMarksBackRef, adminUsersBackRef, hifzBackRef,
+    mushafBackRef, notebookBackRef, errorLogBackRef, securityLogBackRef, versesReadBackRef, amuletsBackRef, virtuesBackRef,
+    libraryBackRef, agentBackRef, docsBackRef, ijazatBackRef, counterSessionBackRef, returnToCounterRef,
+    startupSyncChoice, needsSectionChoice: appSection.needsChoice, isAdminUsersOpen, setIsAdminUsersOpen, counterConfirm, setCounterConfirm,
+    isResultsOpen, setIsResultsOpen, setActiveResultSession, isLapSheetOpen, setIsLapSheetOpen, isHifzOpen, isSyncPanelOpen, closeSyncPanel,
+    isExitConfirmOpen, setIsExitConfirmOpen, isMushafOpen, setIsMushafOpen, isSavedSessionsOpen, closeSavedSessions,
+    isResetConfirmOpen, setIsResetConfirmOpen, mainKeyboard, deletingKhatmaId, cancelDeleteKhatma, showKhatmaInput, handleCancelKhatmaInput,
+    sharingKhatmaId, setSharingKhatmaId, editingKhatmaId, setEditingKhatmaId, isKhatmaListOpen, setIsKhatmaListOpen, isFiqhOpen, setIsFiqhOpen,
+    isIjazatOpen, setIsIjazatOpen, isFalOpen, setIsFalOpen, isSearchOpen, setIsSearchOpen, isNightCounterSettingsOpen, setIsNightCounterSettingsOpen,
+    isAudioSettingsOpen, setIsAudioSettingsOpen, isQRSyncOpen, setIsQRSyncOpen, isMoreMenuOpen, isFontMenuOpen, isPageStartsMenuOpen, isAyahMenuOpen,
+    closeMenus, setIsPageStartsMenuOpen, activeAyahTest, setActiveAyahTest, activePageStartsTest, setActivePageStartsTest,
+    activeSurahNamesQuiz, setActiveSurahNamesQuiz, isUserManualOpen, setIsUserManualOpen,
+    isCardFlipped: Boolean(flippedCardKey) && flippedCardKey === cardKeyOf(currentVersesText), setFlippedCardKey,
+    viewMode, setViewMode, returnToCounter, stopwatch,
+  });
 
   // ─── زرّ الرئيسية ───
   // «الرئيسية» هي ما ينتهي إليه زرّ الرجوع بعد استنفاد أولويّاته الثلاث:
@@ -1680,10 +1418,7 @@ function App() {
     returnToCounterRef.current = false;
     restoreCounterStep();
     dropCounterReturn();
-    setIsMoreMenuOpen(false);
-    setIsFontMenuOpen(false);
-    setIsPageStartsMenuOpen(false);
-    setIsAyahMenuOpen(false);
+    closeMenus();
     setActiveAyahTest(null);
     setActivePageStartsTest(null);
     setActiveSurahNamesQuiz(false);
@@ -1692,17 +1427,6 @@ function App() {
     stopwatch.leaveScreen();
     setViewMode('khmasiyat');
   };
-
-  // تجهيز الدالة ليتم استدعاؤها من كود الجافا في أندرويد ستوديو
-  useEffect(() => {
-    window.handleAndroidBack = () => {
-      return backHandlerRef.current();
-    };
-
-    return () => {
-      delete window.handleAndroidBack;
-    };
-  }, []);
 
   // سهما البطاقة (VerseNavArrow): الموضع ومُغيّره وعدد العناصر لكلّ وضع
   const navIndices = { khmasiyat: currentIndex, 'shared-verses': sharedGroupIndex, 'page-starts': currentPageIndex, 'page-ends': currentPageEndIndex, 'surah-fives': clampedSurahFivesIndex };

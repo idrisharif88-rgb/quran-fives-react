@@ -33,5 +33,5 @@ export function writeSplashPrefs(prefs) {
 export const SPLASH_REPLAY_EVENT = 'quran-fives-splash-replay';
 export const replaySplash = () => window.dispatchEvent(new Event(SPLASH_REPLAY_EVENT));
 
-// ما دامت شاشة البداية ظاهرة: إغلاقها لزرّ الرجوع (handleHardwareBack في App يسألها أوّلاً)
+// ما دامت شاشة البداية ظاهرة: إغلاقها لزرّ الرجوع (backLayers.js في App يسألها أوّلاً)
 export const splashBackRef = { current: null };
