@@ -10,7 +10,6 @@ import {
 } from './utils/stepNavigation';
 import TextDisplay from './components/TextDisplay';
 import useVerseStyle from './hooks/useVerseStyle';
-import CornerNav from './components/CornerNav';
 import { QURAN_VERSES } from './data/quranVerses';
 import { SURAH_METADATA } from './data/quranConstants';
 import { SURAH_PAGE_COUNTS } from './data/surahPageCounts';
@@ -50,7 +49,6 @@ import {
   removeStoredState,
   saveStoredState
 } from './utils/persistence';
-import SyncScopeList from './components/SyncScopeList';
 import SplashSettings from './components/SplashSettings/SplashSettings';
 import useSplashPrefs from './hooks/useSplashPrefs';
 import { splashBackRef, replaySplash } from './utils/splashPrefs';
@@ -66,17 +64,16 @@ import ContactUs from './components/ContactUs/ContactUs';
 import WelcomeScreen from './components/Welcome/WelcomeScreen';
 import useAppScale from './hooks/useAppScale';
 import useGoogleDailyBackup from './hooks/useGoogleDailyBackup';
-import useSignOut, { REOPEN_SYNC_PANEL_KEY } from './hooks/useSignOut';
+import useSignOut from './hooks/useSignOut';
 import SignOutSheet from './components/SignOut/SignOutSheet';
 import DriveRestoreOffer from './components/GoogleBackup/DriveRestoreOffer';
 import useHifzReminder from './hooks/useHifzReminder';
-import { pushLocal, getKhitma, putKhitma, forcePushLocal, fetchRemoteInfo, fetchMe } from './utils/cloudSync';
-import { reconcile, isEmptyDevice } from './utils/autoSync';
-import useResumeSync from './hooks/useResumeSync';
-import { logError } from './utils/errorLog';
+import { getKhitma, putKhitma } from './utils/cloudSync';
+import useCloudSync from './hooks/useCloudSync';
+import SyncPanel from './components/SyncPanel/SyncPanel';
 import { SYNC_ENABLED } from './utils/syncConfig';
-import { getSyncMeta, clearSyncMeta, noteLocalEdit, lastLocalEdit, getSyncBase, setSyncBase } from './utils/syncMeta';
-import { readAccountStatus, saveAccountStatus } from './utils/syncAccount';
+import { noteLocalEdit, lastLocalEdit, getSyncBase, setSyncBase } from './utils/syncMeta';
+import { readAccountStatus } from './utils/syncAccount';
 import { SESSION_STORAGE_KEYS } from './utils/deviceData';
 
 import SyncStatusIndicator from './components/SyncStatusIndicator';
@@ -97,20 +94,14 @@ import WebUpdateBar from './components/WebUpdateBar';
 import WebUpdateSheet from './components/WebUpdateSheet/WebUpdateSheet';
 import { openWebUpdateSheet } from './utils/webUpdate';
 import { dayKey } from './utils/hifzSchedule';
-import { hijriFromTable } from './utils/hijriDate';
+import { calcHijriOffline, formatHijriTimestamp } from './utils/hijriFormat';
 import useHijriToday from './hooks/useHijriToday';
 import HijriMonthsReminder from './components/HijriMonthsReminder';
 import useHijriReminder from './hooks/useHijriReminder';
 import { MUSHAF } from './utils/mushafEdition';
-import AccountPanel from './components/AccountPanel';
 import WelcomeToast from './components/WelcomeToast';
-import AccountBadge from './components/AccountBadge';
-import AccountDelete from './components/AccountDelete/AccountDelete';
-import AccountPending from './components/AccountPending';
 import AdminUsersPage from './components/AdminUsers/AdminUsersPage';
 import useCounterRangeEdit from './hooks/useCounterRangeEdit';
-import PageStartNumber from './components/PageStartNumber/PageStartNumber';
-import PageNumbersToggle from './components/PageStartNumber/PageNumbersToggle';
 import usePageStartNumbers from './hooks/usePageStartNumbers';
 import VersesReadPage from './components/VersesRead/VersesReadPage';
 import VirtuesPage from './components/Virtues/VirtuesPage';
@@ -121,7 +112,7 @@ import HomeButton from './components/HomeButton';
 import QuranFal from './components/QuranFal';
 import QuranSearch from './components/QuranSearch';
 import useAccentTheme from './hooks/useAccentTheme';
-import { ACCENT_THEME_LABEL, ACCENT_THEME_NAMES, nextAccentTheme, getPageBg } from './constants/themes';
+import { nextAccentTheme, getPageBg } from './constants/themes';
 import { applySystemBars } from './utils/systemBars';
 import { shareCounterResultsPdf } from './utils/counterPdf';
 import { buildSessionFromLaps, sameSession } from './utils/sessions';
@@ -133,10 +124,7 @@ import useHifzTrial from './hooks/useHifzTrial';
 import useHifzContacts from './hooks/useHifzContacts';
 import SectionChoice from './components/SectionChoice/SectionChoice';
 import useHifzHome from './hooks/useHifzHome';
-import SectionSwitchIcon from './components/SectionSwitch/SectionSwitchIcon';
-import HomeFooter from './components/HomeFooter/HomeFooter';
 import MoreMenu from './components/MoreMenu/MoreMenu';
-import FontMenu from './components/MoreMenu/FontMenu';
 import { runMoreMenuOption } from './components/MoreMenu/moreMenuActions';
 import CounterScreen from './components/CounterScreen/CounterScreen';
 import CounterSettingsSheet from './components/CounterScreen/CounterSettingsSheet';
@@ -215,47 +203,6 @@ const SHARED_VERSE_GROUPS = Object.keys(countGroups)
   .filter(count => countGroups[count].length > 1) // نأخذ فقط من يشتركون
   .sort((a, b) => a - b)
   .map(count => ({ count, surahs: countGroups[count] }));
-
-const HIJRI_MONTHS_AR = ['محرم','صفر','ربيع الأول','ربيع الثاني','جمادى الأولى','جمادى الثانية','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
-const HIJRI_WEEKDAYS_AR = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-
-// تقويم أم القرى الدقيق المدمج في النظام (بلا انحراف، يصحّح خطأ ±يوم في التقريب القديم)
-const HIJRI_UMALQURA_FMT = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
-  day: 'numeric', month: 'numeric', year: 'numeric',
-});
-
-// الهجري من جدول بدايات الأشهر المعتمد أوّلاً؛ خارجه تقويم أم القرى
-function calcHijriOffline(date) {
-  let day, month, year;
-  const approved = hijriFromTable(date);
-  if (approved) ({ day, month, year } = approved);
-  else try {
-    const parts = HIJRI_UMALQURA_FMT.formatToParts(date);
-    const get = (t) => parts.find((p) => p.type === t)?.value;
-    day = parseInt(get('day'), 10);
-    month = parseInt(get('month'), 10); // 1..12
-    year = parseInt(get('year'), 10);
-  } catch {
-    // احتياط لبيئة لا تدعم التقويم: تقريب بسيط
-    const diffDays = Math.round((date.getTime() - new Date(2024, 6, 7).getTime()) / 86400000);
-    const mc = Math.floor(diffDays / 29.530588853);
-    day = Math.max(1, Math.floor((diffDays / 29.530588853 - mc) * 29.530588853) + 1);
-    month = ((mc % 12) + 12) % 12 + 1;
-    year = 1446 + Math.floor(mc / 12);
-  }
-  const dayName = HIJRI_WEEKDAYS_AR[date.getDay()].replace('ال', '').trim();
-  return [dayName, String(day), HIJRI_MONTHS_AR[month - 1], String(year)];
-}
-
-function formatHijriTimestamp(ms) {
-  const d = new Date(ms);
-  const [dayName, day, month, year] = calcHijriOffline(d);
-  const hours = d.getHours();
-  const minutes = String(d.getMinutes()).padStart(2, '0');
-  const period = hours >= 12 ? 'م' : 'ص';
-  const hour12 = hours % 12 || 12;
-  return `${dayName} ${day} ${month} ${year} — ${hour12}:${minutes} ${period}`;
-}
 
 // الشاشات التي تقلّبها الضغطة المطوّلة وأزرار الصوت
 const PAGE_NAV_VIEWS = ['khmasiyat', 'surah-fives', 'page-starts', 'page-ends', 'night-counter'];
@@ -523,8 +470,6 @@ function App() {
   const [isFalOpen, setIsFalOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
-  const [syncFailed, setSyncFailed] = useState(false);
-  const [isSyncing, setIsSyncing] = useState(false);
   // حساب واحد يفتح المزامنة وسجلّ الختمات معاً؛ المزامنة تعمل ما دام المستخدم داخلاً
   const auth = useAccount();
   const { account, signOut } = auth;
@@ -549,26 +494,8 @@ function App() {
   const hifzHome = useHifzHome();
   const hijriReminder = useHijriReminder(isOwner);   // المشرف: إضافة بدايات الأشهر الهجرية كل شهر
   const ijazatStore = useIjazat(persistedAppState.ijazat);   // إجازاتي: تُزامَن مع الحساب
-  const [syncCheckNonce, setSyncCheckNonce] = useState(0);   // يعيد فحص الفتح («تحقّق الآن»)
   const [isAdminUsersOpen, setIsAdminUsersOpen] = useState(false);
   const adminUsersBackRef = useRef(null); // يضعه AdminUsersPage ما دامت صفحة حساب مفتوحة
-  const syncUnlocked = Boolean(account);
-  // «الدخول بحساب آخر» يعيد التحميل بعد مسح الجهاز، ثم تُفتح اللوحة على نموذج الدخول
-  const [isSyncPanelOpen, setIsSyncPanelOpen] = useState(() => {
-    try {
-      const reopen = sessionStorage.getItem(REOPEN_SYNC_PANEL_KEY) === '1';
-      sessionStorage.removeItem(REOPEN_SYNC_PANEL_KEY);
-      return reopen;
-    } catch { return false; }
-  });
-  // المزامنة اليدوية بخطوتين: تأكيد قبل التنفيذ، ونتيجة صريحة بعده
-  // «زامن الآن» في لوحة المزامنة: نتيجة آخر ضغطة { ok, text }
-  const [syncNowResult, setSyncNowResult] = useState(null);
-  const [remoteSyncInfo, setRemoteSyncInfo] = useState(null);       // معلومات الخادم للعرض
-  // قرار المزامنة عند الفتح: يُعرض عند اختلاف نسخة السحابة، ولا شيء يُطبَّق قبله
-  const [startupSyncChoice, setStartupSyncChoice] = useState(null); // { remoteUpdatedAt, localUpdatedAt }
-  const [startupSyncBusy, setStartupSyncBusy] = useState(null);     // 'push' | 'pull' | null
-  const [startupSyncError, setStartupSyncError] = useState('');
   const [counterConfirm, setCounterConfirm] = useState({ type: null, id: null });
   const [surahToast, setSurahToast] = useState(null);
   const [isKhRevealed, setIsKhRevealed] = useState(false);
@@ -584,12 +511,10 @@ function App() {
   const prevSurahRef = useRef(null);
   const skipSurahToastRef = useRef(true);
   const cloudSyncReadyRef = useRef(false);
-  const cloudPushSeqRef = useRef(0);
   const cloudPushBusyRef = useRef(false);   // رفعة جارية — لا نطلق ثانية بالتوازي
   const signOutBackRef = useRef(null);      // يضعه useSignOut ما دامت خطوات الخروج مفتوحة
   const driveOfferBackRef = useRef(null);   // يضعه DriveRestoreOffer ما دام معروضاً
   const noteEditorBackRef = useRef(null);   // يضعه VerseNoteEditor ما دامت نافذة التفسير مفتوحة
-  const cloudPushPendingRef = useRef(null); // آخر لقطة وصلت أثناء الانشغال، تُرفع بعده
   const lastSnapshotRef = useRef(null);
   const accountSignOut = useSignOut({
     account, signOut, status: accountStatus, snapshotRef: lastSnapshotRef,
@@ -880,179 +805,13 @@ function App() {
     );
   }, [activeNightCounterId, activeNightCounter]);
 
-  // المزامنة التلقائية (autoSync.js): عند الفتح، وعند العودة إلى التطبيق، وبالسحب للتحديث.
-  // تحدّث صلاحيات الحساب (fetchMe) ثم تدمج نسختي الجهاز والسحابة بلا سؤال. جهاز بلا محتوى
-  // لا يرفع شيئاً؛ والسؤال الوحيد الباقي بيانات حساب آخر فوق سحابة فارغة (emptyCloud).
-  // تعيد true حين تمّت المزامنة (لزرّ «زامن الآن»)
-  const runSyncCheck = async (isCancelled = () => false) => {
-    if (!SYNC_ENABLED || !syncUnlocked) return;
-    // رفعة جارية: ننتظرها، فعمليّتان معاً تصطدمان بـ409
-    for (let i = 0; i < 50 && cloudPushBusyRef.current; i++) await new Promise(r => setTimeout(r, 200));
-    cloudPushBusyRef.current = true;
-    setIsSyncing(true);
-    try {
-      const me = await fetchMe();
-      if (isCancelled()) return;
-      setAccountStatus(me);
-      saveAccountStatus(me);
-      // بانتظار موافقة المشرف: لا مزامنة ولا علامة فشل — التطبيق يعمل محلياً
-      if (!me.approved) {
-        cloudSyncReadyRef.current = false;
-        setSyncFailed(false);
-        return;
-      }
-      const snapshot = lastSnapshotRef.current ?? loadStoredState(APP_STORAGE_KEY);
-      const result = await reconcile(snapshot);
-      if (result === 'reload') { window.location.reload(); return; }   // لا await بين الكتابة وإعادة التحميل
-      if (isCancelled()) return;
-      if (result === 'emptyCloud') { cloudSyncReadyRef.current = false; setStartupSyncChoice({ emptyCloud: true }); return; }
-      cloudSyncReadyRef.current = true;
-      setSyncFailed(false);
-      return true;
-    } catch (e) {
-      if (isCancelled()) return;
-      // الخادم رفض بيانات الدخول: نُخرج الحساب ليُطلب الدخول من جديد (401 وحده)
-      if (e?.status === 401) { signOut(); return; }
-      logError('sync', e, 'runSyncCheck');
-      // فشل الفحص: لا رفع قبل أن يعرف الجهاز حالة الخادم، وإلا كتب نسخة قديمة فوق الأحدث
-      cloudSyncReadyRef.current = false;
-      setSyncFailed(true);
-    } finally {
-      cloudPushBusyRef.current = false;
-      setIsSyncing(false);
-    }
-  };
-
-  useEffect(() => {
-    // المزامنة لا تعمل إلا بعد دخول المستخدم بحسابه (syncUnlocked)
-    if (!SYNC_ENABLED || !syncUnlocked) {
-      cloudSyncReadyRef.current = false;
-      setStartupSyncChoice(null);
-      setSyncFailed(false);
-      // خروج فعلي يمسح الحالة؛ نسخة بلا مزامنة (SYNC_ENABLED=false) تُبقي آخر حالة معروفة
-      if (!syncUnlocked) { setAccountStatus(null); saveAccountStatus(null); }
-      return;
-    }
-    let cancelled = false;
-    runSyncCheck(() => cancelled);
-    return () => { cancelled = true; };
-  }, [syncUnlocked, syncCheckNonce]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // العودة إلى التطبيق من الخلفية: فحص جديد (ما كتبه جهاز آخر، وصلاحيات منحها المالك)
-  useResumeSync(() => setSyncCheckNonce(n => n + 1));
-
-  // ─── تنفيذ قرار المزامنة عند الفتح ───
-
-  // «ابدأ حسابي فارغاً»: تُمسح بيانات الحساب السابق من هذا الجهاز وحده ثم يُعاد التحميل
-  const handleStartupFresh = () => {
-    removeStoredState(APP_STORAGE_KEY);
-    clearSyncMeta();
-    window.location.reload();
-  };
-
-  const handleStartupPush = async () => {
-    if (startupSyncBusy) return;
-    if (!lastSnapshotRef.current) {   // لا نرفع حالة فارغة فوق السحابة
-      setStartupSyncError('لا توجد حالة جاهزة للرفع بعد — أعد المحاولة بعد لحظة');
-      return;
-    }
-    setStartupSyncBusy('push');
-    setStartupSyncError('');
-    try {
-      const updatedAt = await forcePushLocal(lastSnapshotRef.current);
-      cloudSyncReadyRef.current = true;   // الجهاز والخادم متطابقان الآن
-      setSyncFailed(false);
-      setRemoteSyncInfo({ updatedAt, hasState: true, inSync: true });
-      setStartupSyncChoice(null);
-    } catch (e) {
-      setStartupSyncError(e?.status === 401 ? 'بيانات الدخول غير مقبولة' : 'تعذّر الرفع — تحقّق من الاتصال');
-    } finally {
-      setStartupSyncBusy(null);
-    }
-  };
-
-  // «لاحقاً»: نغلق النافذة ويبقى cloudSyncReadyRef معطّلاً، فلا يُرفع شيء ولا
-  // يُكتب فوق شيء. المؤشّر يظهر متعثّراً وزرّه يعيد فتح القرار.
-  const handleStartupLater = () => {
-    setStartupSyncChoice(null);
-    setStartupSyncError('');
-    setSyncFailed(true);
-  };
-
-  // رفع موحّد للسحابة مع حارس تسلسل: آخر عملية رفع فقط هي التي تتحكّم بحالة الواجهة،
-  // فلا يكتب رفعٌ قديم فاشل فوق نجاح رفعٍ أحدث (يمنع رسالة «لم تتم» الكاذبة).
-  const runCloudPush = (snapshot) => {
-    if (!SYNC_ENABLED || !syncUnlocked || !snapshot) return;
-    if (isEmptyDevice(snapshot)) return;   // جهاز بلا محتوى لم يزامن قط: لا يرفع شيئاً أبداً
-    // رفعة واحدة في كل لحظة: التوازي على شبكة بطيئة كان يجعل الرفعة الثانية
-    // تصطدم بـ409 من الأولى (أساسها صار قديماً) فتتعطّل المزامنة بلا سبب حقيقي
-    if (cloudPushBusyRef.current) { cloudPushPendingRef.current = snapshot; return; }
-    cloudPushBusyRef.current = true;
-    const token = ++cloudPushSeqRef.current;
-    setIsSyncing(true);
-    pushLocal(snapshot)
-      .then(() => { if (token === cloudPushSeqRef.current) setSyncFailed(false); })
-      .catch((e) => {
-        // تعارض: جهاز آخر كتب بعدنا. يُدمج تلقائياً بعد انتهاء هذه الرفعة (runSyncCheck)
-        if (e?.status === 409) { cloudPushPendingRef.current = null; setSyncCheckNonce(n => n + 1); return; }
-        if (e?.status !== 401 && e?.status !== 403) logError('sync', e, 'runCloudPush');
-        if (e?.status === 401) signOut();   // الخادم رفض بيانات الدخول
-        if (e?.status === 403) setSyncCheckNonce(n => n + 1);   // سُحبت الموافقة: أعد فحص الحالة
-        if (token === cloudPushSeqRef.current) setSyncFailed(true);
-        cloudPushPendingRef.current = null; // بعد الفشل لا نكرّر تلقائياً — المعالجة يدوية
-      })
-      .finally(() => {
-        cloudPushBusyRef.current = false;
-        if (token === cloudPushSeqRef.current) setIsSyncing(false);
-        // ما تجمّع أثناء الانشغال يُرفع الآن بأساس محدّث من الرفعة السابقة
-        const pending = cloudPushPendingRef.current;
-        cloudPushPendingRef.current = null;
-        if (pending) runCloudPush(pending);
-      });
-  };
-
-  // إعادة المحاولة يدوياً: إن لم يكتمل الفحص الأوّلي (أو حدث تعارض) نفحص أوّلاً،
-  // فلا يُرفع شيء قبل أن يعرف الجهاز حالة الخادم. وإن كانت السحابة مختلفة أعدنا
-  // عرض القرار بدل السحب فوق الحالة المحلية.
-  const handleSyncRetry = async () => {
-    if (isSyncing || startupSyncBusy) return;
-    await runSyncCheck();
-  };
-
-  // بعد الدخول تُغلق لوحة المزامنة ليظهر الترحيب (WelcomeToast) على الشاشة الرئيسية
-  const wasSignedInRef = useRef(Boolean(account));
-  useEffect(() => {
-    if (account && !wasSignedInRef.current) setIsSyncPanelOpen(false);
-    wasSignedInRef.current = Boolean(account);
-  }, [account]);
-
-  const closeSyncPanel = () => {
-    mainKeyboard.closeKeyboard();
-    setIsSyncPanelOpen(false);
-    auth.cancelPending();
-    setSyncNowResult(null);
-  };
-
-  // «زامن الآن»: المزامنة التلقائية نفسها (runSyncCheck) بضغطة، ثمّ حالة الخادم من جديد.
-  // لا رفع ولا تنزيل يدويّان بعد اليوم: الدمج يحسم الاختلاف (autoSync.js).
-  const handleSyncNow = async () => {
-    if (isSyncing) return;
-    setSyncNowResult(null);
-    const ok = await runSyncCheck();
-    setSyncNowResult(ok ? { ok: true, text: 'تمّت المزامنة ✓' } : { ok: false, text: 'تعذّرت المزامنة — تحقّق من الاتصال' });
-    fetchRemoteInfo().then(setRemoteSyncInfo).catch(() => setRemoteSyncInfo({ error: true }));
-  };
-
-  // معلومات الخادم عند فتح اللوحة: متى آخر تحديث، وهل يطابق هذا الجهاز
-  useEffect(() => {
-    if (!isSyncPanelOpen || !SYNC_ENABLED || !syncUnlocked) return;
-    let cancelled = false;
-    setRemoteSyncInfo(null);
-    fetchRemoteInfo()
-      .then(info => { if (!cancelled) setRemoteSyncInfo(info); })
-      .catch(() => { if (!cancelled) setRemoteSyncInfo({ error: true }); });
-    return () => { cancelled = true; };
-  }, [isSyncPanelOpen, syncUnlocked]);
+  const {
+    syncUnlocked, syncFailed, isSyncing, setSyncCheckNonce, isSyncPanelOpen, setIsSyncPanelOpen, resetSyncPanel,
+    syncNowResult, remoteSyncInfo, startupSyncChoice, startupSyncBusy, startupSyncError,
+    handleStartupFresh, handleStartupPush, handleStartupLater, handleSyncRetry, handleSyncNow, runSyncCheck, runCloudPush,
+  } = useCloudSync({
+    account, auth, signOut, setAccountStatus, lastSnapshotRef, cloudSyncReadyRef, cloudPushBusyRef,
+  });
 
   // لا إعادة محاولة تلقائية عند الفشل — إعادة المحاولة يدوية فقط بالضغط على زر المؤشّر
 
@@ -1848,6 +1607,11 @@ function App() {
       onSubmit: () => confirmDeleteKhatma(),
     },
   });
+
+  const closeSyncPanel = () => {
+    mainKeyboard.closeKeyboard();
+    resetSyncPanel();
+  };
 
   const handleHardwareBack = () => {
     // شاشة البداية فوق كل شيء: الرجوع يتخطّاها ويعود إلى ما تحتها
@@ -3171,97 +2935,10 @@ function App() {
           }}
         />
       )}
-      {isSyncPanelOpen && (
-        <div className="audio-settings-overlay" dir="rtl" style={{ zIndex: isHifzOpen ? 11600 : 10000 }} onClick={closeSyncPanel}>
-          <div className="audio-settings-card" style={{ maxWidth: '380px', textAlign: 'center' }} onClick={e => e.stopPropagation()}>
-            <h2 className="audio-settings-title">المزامنة السحابية</h2>
-            {syncUnlocked ? (
-              <>
-                <p className="account-welcome">مرحباً، {account.name || account.user}</p>
-                {accountStatus && !accountStatus.approved ? (
-                  <AccountPending onRecheck={() => setSyncCheckNonce(n => n + 1)} googleOnly={accountStatus.googleBackup} />
-                ) : (
-                  <>
-                <p style={{ fontSize: '15px', color: 'var(--app-accent)', fontWeight: 800, margin: '0 0 6px' }}>
-                  المزامنة مفعّلة ✓
-                </p>
-                <p style={{ fontSize: '13px', color: 'var(--app-muted)', margin: '0 0 16px', lineHeight: 1.7 }}>
-                  بياناتك تُزامَن تلقائياً مع حسابك «{account.user}» بين أجهزتك، وما تغيّر في جهازين يُدمج وحده. اسحب الشاشة الرئيسية إلى الأسفل للتحديث فوراً.
-                </p>
-
-                <SyncScopeList />
-
-                {/* ─── حالة المزامنة، و«زامن الآن» ─── */}
-                <div className="manual-sync">
-                  <div className="manual-sync-status" dir="rtl">
-                    <div>
-                      <span className="manual-sync-status-label">هذا الجهاز</span>
-                      <span className="manual-sync-status-value">
-                        {getSyncMeta().updatedAt ? formatHijriTimestamp(getSyncMeta().updatedAt) : 'لم يزامن بعد'}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="manual-sync-status-label">السحابة</span>
-                      <span className="manual-sync-status-value">
-                        {remoteSyncInfo === null ? 'جارٍ القراءة…'
-                          : remoteSyncInfo.error ? 'تعذّر الوصول للخادم'
-                          : !remoteSyncInfo.hasState ? 'لا توجد نسخة بعد'
-                          : formatHijriTimestamp(remoteSyncInfo.updatedAt)}
-                      </span>
-                    </div>
-                    {remoteSyncInfo && !remoteSyncInfo.error && remoteSyncInfo.hasState && (
-                      <div className={`manual-sync-badge${remoteSyncInfo.inSync ? ' is-ok' : ''}`}>
-                        {remoteSyncInfo.inSync ? 'النسختان متطابقتان ✓' : 'تُدمج تلقائياً — أو اضغط «زامن الآن»'}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="manual-sync-actions">
-                    <button type="button" className="manual-sync-btn manual-sync-btn--pull" disabled={isSyncing} onClick={handleSyncNow}>
-                      <span className="manual-sync-btn-icon" aria-hidden="true">⟳</span>
-                      <span>
-                        <span className="manual-sync-btn-title">{isSyncing ? 'جارٍ المزامنة…' : 'زامن الآن'}</span>
-                        <span className="manual-sync-btn-sub">يجلب الجديد من أجهزتك ويرفع ما تغيّر هنا</span>
-                      </span>
-                    </button>
-                  </div>
-                  {syncNowResult && (
-                    <p className={`manual-sync-result${syncNowResult.ok ? ' is-ok' : ''}`}>{syncNowResult.text}</p>
-                  )}
-                </div>
-                  </>
-                )}
-
-                {accountStatus?.googleBackup && <GoogleBackup />}
-                {accountStatus?.admin && (
-                  <button type="button" className="khmasiyat-quiz-btn secondary" onClick={() => setIsAdminUsersOpen(true)} style={{ width: '100%', marginBottom: '10px' }}>
-                    إدارة المستخدمين
-                  </button>
-                )}
-                <button type="button" className="khmasiyat-quiz-btn secondary" onClick={() => accountSignOut.open(true)} style={{ width: '100%', marginBottom: '10px' }}>
-                  تبديل الحساب
-                </button>
-                <button type="button" className="khmasiyat-quiz-btn" onClick={() => accountSignOut.open(false)} style={{ width: '100%', marginBottom: '10px' }}>
-                  تسجيل الخروج
-                </button>
-                {!accountStatus?.admin && <AccountDelete auth={auth} />}
-              </>
-            ) : (
-              <>
-                <p style={{ fontSize: '13px', color: 'var(--app-muted)', margin: '0 0 16px', lineHeight: 1.7 }}>
-                  ادخل بحسابك أو أنشئ حساباً جديداً لتُحفظ بياناتك في السحابة وتنتقل بين أجهزتك.
-                </p>
-                <AccountPanel auth={auth} />
-              </>
-            )}
-            <div className="audio-settings-actions" style={{ marginTop: '12px' }}>
-              <button type="button" className="khmasiyat-quiz-btn secondary" onClick={closeSyncPanel} style={{ width: '100%' }}>
-                إغلاق
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <SyncPanel {...{
+        isSyncPanelOpen, isHifzOpen, closeSyncPanel, syncUnlocked, account, accountStatus, setSyncCheckNonce,
+        remoteSyncInfo, isSyncing, handleSyncNow, syncNowResult, setIsAdminUsersOpen, accountSignOut, auth,
+      }} />
       {isPreparingShare && (
         <div className="share-prep-overlay" dir="rtl">
           <div className="share-prep-card">
@@ -3454,14 +3131,12 @@ function App() {
 
       {/* ─── نافذة تسجيل ختمة جديدة ─── */}
       <KhatmaNewDialog {...{
-        formatHijriTimestamp,
         showKhatmaInput, pendingKhatmaTime, khatmaIntentionInput, setKhatmaIntentionInput, handleSaveKhatma,
         handleCancelKhatmaInput,
       }} />
 
       {/* ─── قسم ختماتي ─── */}
       <KhatmaListScreen {...{
-        formatHijriTimestamp,
         isKhatmaListOpen, khitmaUnlocked, khatmaList, setIsKhatmaListOpen, setEditingKhatmaId, account, auth,
         khitmaAuthError, khitmaLoading, loadKhitmaWithCreds, editingKhatmaId, editKhatmaIntention,
         setEditKhatmaIntention, saveEditKhatma, cancelEditKhatma, handleShareKhatma, startEditKhatma,
