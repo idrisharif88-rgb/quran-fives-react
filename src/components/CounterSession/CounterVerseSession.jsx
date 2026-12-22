@@ -11,8 +11,9 @@ import './CounterSession.css';
  * backRef: رجوع الهاتف وزرّ «العودة للقراءة» يمرّان من هنا أوّلاً. onLeave يغادر العدّاد فعلاً.
  * switchRef: أسهم الأقسام تمرّ منه (go, اسم القسم) فيُسأل «أين توقّفت؟» قبل التبديل.
  * readSinceAt: وقت آخر ختمة؛ الآيات المقروءة بعده باهتة معطَّلة في سؤال البدء.
+ * nextPage/onNextPage: صفحة قُرئت آياتها كلّها تعرض الانتقال إلى التالية، ويبقى سؤال البدء لها.
  */
-export default function CounterVerseSession({ page, backRef, switchRef, readSinceAt, onLeave }) {
+export default function CounterVerseSession({ page, backRef, switchRef, readSinceAt, nextPage, onNextPage, onLeave }) {
   const s = useCounterVerseSession(page, readSinceAt);
   const valid = s.verses.length > 0;
   const leave = () => { s.forget(); onLeave(); };
@@ -63,6 +64,8 @@ export default function CounterVerseSession({ page, backRef, switchRef, readSinc
         skipText={skipText}
         sub={sub}
         notice={notice}
+        nextPage={isStart ? nextPage : null}
+        onNextPage={onNextPage}
       />
     );
   }
