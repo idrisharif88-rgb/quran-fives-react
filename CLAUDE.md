@@ -5,6 +5,7 @@
     - Logic/Hooks go to `src/hooks/`.
     - Styles go to `src/styles/` or as CSS modules next to the component.
     - Constants/Data go to `src/constants/` or `src/utils/`.
+- **One section, one home** (owner, 2026-12-24): every section or feature keeps its own folder in `src/components/<Section>/`, its own hook, utils, CSS and tests, and its own storage key. Never mix two sections in one file; what they share goes in a small file named for what it does. On screen too: a section opens its own page and is never added inside another section's page.
 - **No Spaghetti Code:** Always prioritize readability and maintainability. If a file exceeds 200 lines, suggest breaking it down into smaller sub-components.
 - **Consistency:** Follow the existing project structure (Vite + React + Capacitor). 
 - **Refactoring:** Before implementing a new update, check if an existing file should be modified or if a new file is required to keep the structure clean.
