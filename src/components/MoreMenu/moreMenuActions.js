@@ -2,7 +2,7 @@ import { ACCENT_THEME_LABEL } from '../../constants/themes';
 import { KEEPS_KEYBOARD } from './moreMenuOptions';
 import { STAYS_OPEN } from './moreMenuGroups';
 
-// ما يفعله كلّ صفّ في «المزيد». كلّ صفّ يغلق الصفحة (إلا STAYS_OPEN)، وأغلبها يغلق لوحة المفاتيح ولوحة «الخط».
+// ما يفعله كلّ صفّ في «المزيد». كلّ صفّ يغلق الصفحة (إلا STAYS_OPEN)، وأغلبها يغلق لوحة المفاتيح وصفحة «الخط».
 // a: دوالّ App (setters ودوالّ الفتح)؛ نُقلت سلسلة if من App.jsx كما هي (2026-12-21).
 export function runMoreMenuOption(option, a) {
   const open = {

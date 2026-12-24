@@ -133,7 +133,8 @@ Establish a baseline first, scope checks to changed files, and grep for orphaned
 
 - **«المزيد» is a page, not a dropdown** (`components/MoreMenu/MorePage.jsx`, owner approved 2026-12-24): search, then places as icon tiles in four groups, then one «الإعدادات» row that opens the settings list. Places open a screen; anything that adjusts the app belongs in settings.
 - **A new option goes in `moreMenuOptions.js` (who sees it), `moreMenuGroups.js` (where), `moreMenuItems.js` (icon) and `moreMenuActions.js` (what it opens).** `moreMenuGroups.test.js` fails when one is in no group or in two. An empty group is not shown.
-- **Back steps down:** settings → «المزيد» → home (`morePageBackRef`). Night mode and app colour keep the page open (`STAYS_OPEN`); everything else closes it.
+- **Whatever was opened from «المزيد» returns to it** (owner, 2026-12-24): item → الإعدادات → «المزيد» → home, with the search text and scroll kept. `useMoreTrail` watches the opened item close, however it closes, and reopens the page before paint, so no screen needs to know its way back: close handlers just close. A new option needs its line in `moreMenuOpenState.js` (its test fails otherwise). Going somewhere on purpose (home button, jumping to a verse, reset) calls `moreTrail.leave()`. A five opened from the counter is a detour, not a leave (`isAway`).
+- **`STAYS_OPEN`** (night mode, app colour, website update) keeps the page open. «الخط» is a page with a live verse (`FontPage`), and pages here share `PageHeader`.
 - This replaces the row list described under Hifz Rules; the owner's icons stay as picked.
 
 # Night Prayer Rules
@@ -250,7 +251,7 @@ The APK must work with no network. Only recitation audio may hit the internet �
 
 # Back Button Rules
 
-- **Screens opened from «المزيد» go back to it** (المكتبة, وثائقي: `closeLibrary`/`closeDocs`, test issues 2–3), never straight to the fives; inside them back steps down one level at a time.
+- **Screens opened from «المزيد» go back to it** (all of them since 2026-12-24, `useMoreTrail`), never straight to the fives; inside them back steps down one level at a time.
 - **The order lives in `src/utils/backLayers.js`** (since 2026-12-22): one ordered list of `[name, is it open, close it]`, top layer first; each press closes the first open one. A new screen or overlay is a line there, plus its state or ref in App's `useHardwareBack` call (`backLayers.test.js` fails if one is missing).
 - **Every overlay must be reachable by it.** State kept inside a component (CornerNav's surah and step lists) is invisible to it, so back skipped the list and showed the exit prompt. Such a component takes a `backRef` and puts its own close function there while open (`hifzBackRef`, `mushafBackRef`, `cornerNavBackRef`).
 - **Order is top layer first.** `ModalDialog` sits above everything, so its users are checked before menus and panels; a sheet opened over a panel (users list over the sync panel) closes before the panel. The startup sync choice swallows back: it must be answered, not dismissed.

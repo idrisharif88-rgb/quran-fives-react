@@ -1,6 +1,5 @@
 import PageNumbersToggle from '../../components/PageStartNumber/PageNumbersToggle';
 import MoreMenu from '../../components/MoreMenu/MoreMenu';
-import FontMenu from '../../components/MoreMenu/FontMenu';
 import menuMainIcon from '../../assets/menu-main-icon.png';
 
 // الأزرار العلوية في الصفحة الرئيسية: القائمة، «المزيد»، الاختبارات، وأزرار الأوضاع.
@@ -15,21 +14,10 @@ export default function UpperActions({
   setViewMode,
   pageStartNumbers,
   backHandlerRef,
-  moreMenuRef,
   isMoreMenuOpen,
-  setIsMoreMenuOpen,
-  setIsFontMenuOpen,
+  openMore,
   setIsPageStartsMenuOpen,
   setIsAyahMenuOpen,
-  isFontMenuOpen,
-  fontSize,
-  setFontSize,
-  fontFamily,
-  setFontFamily,
-  fontWeight,
-  setFontWeight,
-  fontColor,
-  setFontColor,
   pageStartsMenuRef,
   isPageStartsMenuOpen,
   pageStartsOptions,
@@ -72,26 +60,20 @@ export default function UpperActions({
       {!isPageStartsMode && !isPageEndsMode && !isNightCounterMode && !isSurahFivesMode && viewMode !== 'shared-verses' && viewMode !== 'surah-pages' && (
         <>
           <MoreMenu
-            wrapperRef={moreMenuRef}
             open={isMoreMenuOpen}
             onOpen={() => {
-              setIsMoreMenuOpen(true);
-              setIsFontMenuOpen(false);
+              openMore();
               setIsPageStartsMenuOpen(false);
               setIsAyahMenuOpen(false);
             }}
-          >
-            {isFontMenuOpen && <FontMenu {...{ fontSize, setFontSize, fontFamily, setFontFamily, fontWeight, setFontWeight, fontColor, setFontColor }} />}
-          </MoreMenu>
+          />
           <div className="icon-wrapper" ref={pageStartsMenuRef}>
             <button
               className="action-icon menu-main-btn"
               title="القائمة"
               onClick={() => {
                 setIsPageStartsMenuOpen(prev => !prev);
-                setIsMoreMenuOpen(false);
                 setIsAyahMenuOpen(false);
-                setIsFontMenuOpen(false);
               }}
               style={{ backgroundColor: isPageStartsMenuOpen ? 'var(--app-warn)' : '' }}
             >
@@ -119,8 +101,6 @@ export default function UpperActions({
               onClick={() => {
                 setIsAyahMenuOpen(prev => !prev);
                 setIsPageStartsMenuOpen(false);
-                setIsMoreMenuOpen(false);
-                setIsFontMenuOpen(false);
               }}
               style={{ backgroundColor: isAyahMenuOpen ? 'var(--app-warn)' : '' }}
             >

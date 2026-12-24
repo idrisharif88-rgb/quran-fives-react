@@ -518,7 +518,6 @@ button,
 .nav-arrow,
 .top-star-btn,
 .expand-btn,
-.color-btn,
 .ayah-menu-item {
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
@@ -532,13 +531,11 @@ button:focus-visible,
 .nav-arrow:focus,
 .top-star-btn:focus,
 .expand-btn:focus,
-.color-btn:focus,
 .ayah-menu-item:focus,
 .action-icon:focus-visible,
 .nav-arrow:focus-visible,
 .top-star-btn:focus-visible,
 .expand-btn:focus-visible,
-.color-btn:focus-visible,
 .ayah-menu-item:focus-visible {
   outline: none;
   box-shadow: none;
@@ -1110,22 +1107,6 @@ button.nc-khitma-circle:active {
   border-color: transparent transparent var(--app-popover) transparent;
 }
 
-.settings-popover.more-menu-settings {
-  left: auto;
-  right: 0;
-  transform: translateX(0);
-  padding: 0;
-  gap: 0;
-  width: max-content;
-  min-width: 0;
-}
-
-.settings-popover.more-menu-settings::after {
-  left: auto;
-  right: 16px;
-  transform: translateX(0);
-}
-
 .ayah-menu-popover {
   position: absolute;
   top: calc(100% + 15px);
@@ -1453,101 +1434,6 @@ button.nc-khitma-circle:active {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-}
-
-.settings-popover.more-menu-settings .settings-row,
-.settings-popover.more-menu-settings .segmented-control,
-.settings-popover.more-menu-settings .colors-row {
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--app-accent-deep);
-}
-
-.settings-popover.more-menu-settings .settings-row:last-child,
-.settings-popover.more-menu-settings .segmented-control:last-child,
-.settings-popover.more-menu-settings .colors-row:last-child {
-  border-bottom: none;
-}
-
-.settings-popover.more-menu-settings .font-family-select,
-.settings-popover.more-menu-settings .segmented-control {
-  width: max-content;
-}
-
-.font-size-ctrl button {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--app-border);
-  background: var(--app-surface-3);
-  color: var(--app-accent-ink);
-  font-size: var(--fs-2xl);
-  font-weight: bold;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.font-size-ctrl button:hover { background: var(--app-popover-hover); }
-.font-size-ctrl span { font-size: var(--fs-xl); font-weight: bold; font-family: inherit; }
-
-.font-family-select {
-  width: 100%;
-  padding: 8px 12px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--app-border);
-  font-family: inherit;
-  font-size: var(--fs-lg);
-  background: var(--app-surface-3);
-  color: var(--app-text);
-  cursor: pointer;
-  outline: none;
-}
-
-.segmented-control {
-  display: flex;
-  width: 100%;
-  background: var(--app-surface-3);
-  border-radius: var(--r-sm);
-  padding: 4px;
-}
-.segmented-control button {
-  flex: 1;
-  padding: 6px 0;
-  border: none;
-  background: transparent;
-  border-radius: var(--r-sm);
-  font-size: var(--fs-lg);
-  cursor: pointer;
-  color: var(--app-muted);
-  font-family: inherit;
-}
-.segmented-control button.active {
-  background: var(--app-surface);
-  color: var(--app-accent-ink);
-  font-weight: bold;
-  box-shadow: var(--shadow-1);
-}
-
-.colors-row {
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.color-btn {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-.color-btn:hover {
-  transform: scale(1.1);
-}
-.color-btn.active {
-  border-color: var(--app-text);
-  transform: scale(1.15);
-  box-shadow: var(--shadow-2);
 }
 
 /* Jump To Section */
