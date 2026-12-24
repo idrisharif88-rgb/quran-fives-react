@@ -1,7 +1,8 @@
 import { ACCENT_THEME_LABEL } from '../../constants/themes';
 import { KEEPS_KEYBOARD } from './moreMenuOptions';
+import { DRAWN_IN_HOME } from './moreMenuOpenState';
 
-// ما يفعله كلّ صفّ في «المزيد». كلّ صفّ يغلق القائمة، وأغلبها يغلق لوحة المفاتيح ولوحة «الخط».
+// ما يفعله كلّ صفّ في «المزيد». الصفحة تبقى تحت ما يُفتح (إلا DRAWN_IN_HOME)، وأغلبها يغلق لوحة المفاتيح.
 // a: دوالّ App (setters ودوالّ الفتح)؛ نُقلت سلسلة if من App.jsx كما هي (2026-12-21).
 export function runMoreMenuOption(option, a) {
   const open = {
@@ -41,7 +42,6 @@ export function runMoreMenuOption(option, a) {
     'إعادة تعيين التطبيق': () => a.setIsResetConfirmOpen(true),
   };
   if (!KEEPS_KEYBOARD.has(option) && open[option]) a.closeKeyboard();
-  a.setIsMoreMenuOpen(false);
-  if (option !== 'الخط') a.setIsFontMenuOpen(false);
+  if (option in DRAWN_IN_HOME) a.setIsMoreMenuOpen(false);
   open[option]?.();
 }

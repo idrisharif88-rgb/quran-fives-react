@@ -1,9 +1,5 @@
 import PageNumbersToggle from '../../components/PageStartNumber/PageNumbersToggle';
 import MoreMenu from '../../components/MoreMenu/MoreMenu';
-import { moreMenuOptions } from '../../components/MoreMenu/moreMenuOptions';
-import { Capacitor } from '@capacitor/core';
-import { ACCENT_THEME_LABEL, ACCENT_THEME_NAMES } from '../../constants/themes';
-import FontMenu from '../../components/MoreMenu/FontMenu';
 import menuMainIcon from '../../assets/menu-main-icon.png';
 
 // الأزرار العلوية في الصفحة الرئيسية: القائمة، «المزيد»، الاختبارات، وأزرار الأوضاع.
@@ -18,32 +14,10 @@ export default function UpperActions({
   setViewMode,
   pageStartNumbers,
   backHandlerRef,
-  moreMenuRef,
   isMoreMenuOpen,
-  setIsMoreMenuOpen,
-  setIsFontMenuOpen,
+  openMore,
   setIsPageStartsMenuOpen,
   setIsAyahMenuOpen,
-  canNightPrayer,
-  canFiqh,
-  canNotebook,
-  canDocs,
-  isOwner,
-  canLibrary,
-  canAgent,
-  canVirtues,
-  isNightMode,
-  accentTheme,
-  pickMoreOption,
-  isFontMenuOpen,
-  fontSize,
-  setFontSize,
-  fontFamily,
-  setFontFamily,
-  fontWeight,
-  setFontWeight,
-  fontColor,
-  setFontColor,
   pageStartsMenuRef,
   isPageStartsMenuOpen,
   pageStartsOptions,
@@ -86,30 +60,20 @@ export default function UpperActions({
       {!isPageStartsMode && !isPageEndsMode && !isNightCounterMode && !isSurahFivesMode && viewMode !== 'shared-verses' && viewMode !== 'surah-pages' && (
         <>
           <MoreMenu
-            wrapperRef={moreMenuRef}
             open={isMoreMenuOpen}
-            onToggle={() => {
-              setIsMoreMenuOpen(prev => !prev);
-              setIsFontMenuOpen(false);
+            onOpen={() => {
+              openMore();
               setIsPageStartsMenuOpen(false);
               setIsAyahMenuOpen(false);
             }}
-            options={moreMenuOptions({ canNightPrayer, canFiqh, canNotebook, canDocs, isOwner, canLibrary, canAgent, canVirtues, isNative: Capacitor.isNativePlatform() })}
-            isActive={(option) => (option === 'الوضع الليلي' && isNightMode) || (option === 'السور المتشابهة في العدد' && viewMode === 'shared-verses')}
-            labelOf={(option) => (option === ACCENT_THEME_LABEL ? `${option}: ${ACCENT_THEME_NAMES[accentTheme]}` : option)}
-            onPick={pickMoreOption}
-          >
-            {isFontMenuOpen && <FontMenu {...{ fontSize, setFontSize, fontFamily, setFontFamily, fontWeight, setFontWeight, fontColor, setFontColor }} />}
-          </MoreMenu>
+          />
           <div className="icon-wrapper" ref={pageStartsMenuRef}>
             <button
               className="action-icon menu-main-btn"
               title="القائمة"
               onClick={() => {
                 setIsPageStartsMenuOpen(prev => !prev);
-                setIsMoreMenuOpen(false);
                 setIsAyahMenuOpen(false);
-                setIsFontMenuOpen(false);
               }}
               style={{ backgroundColor: isPageStartsMenuOpen ? 'var(--app-warn)' : '' }}
             >
@@ -137,8 +101,6 @@ export default function UpperActions({
               onClick={() => {
                 setIsAyahMenuOpen(prev => !prev);
                 setIsPageStartsMenuOpen(false);
-                setIsMoreMenuOpen(false);
-                setIsFontMenuOpen(false);
               }}
               style={{ backgroundColor: isAyahMenuOpen ? 'var(--app-warn)' : '' }}
             >

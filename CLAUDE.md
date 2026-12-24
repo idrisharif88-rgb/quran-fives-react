@@ -130,6 +130,16 @@ Establish a baseline first, scope checks to changed files, and grep for orphaned
 - **Extra fives open their own page** (owner, 2026-12-06): with more than four fives on a page the circle shows three, and the fourth corner is a `VerseGlobe` showing «+N»; it opens `CounterExtraFivesPage` with only the rest (globe + surah name). ← and phone back (`counterMarksBackRef`) return to the counter.
 - **Returning from a five never asks again.** A five opened from the counter (the marks or the extra-fives page), or the page-head verse (`CounterPageHead` → `openVerseFromCounter`: the exact verse in the fives screen at step 1; the previous step is restored, converted by surah/ayah, on the return or `goHome` via `restoreStepRef`), unmounts the session; both call `holdCounterReturn()` (`counterReturn.js`), so the return resumes the session (no start or stop question, nothing counted) and reopens the extra-fives page if it was open, with no entry animation (`instant`) so the counter never flashes. No time limit. Going anywhere else (`goHome`, another view) calls `dropCounterReturn()`; a deliberate leave (back, «تم», «تخطَّ») releases it, so the next opening asks again.
 
+# «المزيد» Page Rules
+
+- **«المزيد» is a page, not a dropdown** (`components/MoreMenu/MorePage.jsx`, owner approved 2026-12-24): search, then places as icon tiles in four groups, then one «الإعدادات» row that opens the settings list. Places open a screen; anything that adjusts the app belongs in settings.
+- **A new option goes in `moreMenuOptions.js` (who sees it), `moreMenuGroups.js` (where), `moreMenuItems.js` (icon) and `moreMenuActions.js` (what it opens).** `moreMenuGroups.test.js` fails when one is in no group or in two. An empty group is not shown.
+- **«المزيد» stays open under whatever it opens** (owner, 2026-12-24: closing it first let the fives page flash behind small dialogs). It sits at z-index 9000 and every screen opened from it at 10000 or more, so back or ✕ just reveals it: item → الإعدادات → «المزيد» → home. A new screen's back layer goes above `more-page` in `backLayers.js`.
+- **Five options are drawn in the home page itself** (`DRAWN_IN_HOME`: counter, surah fives, similar surahs, wonders, surah quiz). They close «المزيد», and `useMoreTrail` reopens it before paint when they close, with the search text and scroll. A new option that calls `setViewMode` must be listed there (tested). A five opened from the counter is a detour (`isAway`).
+- **Going somewhere on purpose** (home button, jumping to a verse, reset) calls `moreTrail.leave()`, which also closes the page.
+- «الخط» is a page with a live verse (`FontPage`); pages here share `PageHeader`.
+- This replaces the row list described under Hifz Rules; the owner's icons stay as picked.
+
 # Night Prayer Rules
 
 - **«قيام الليل» is the owner's, and anyone given `nightPrayer`** (`components/NightPrayer/`, 2026-12-24). One answer per night: ✓ prayed, ↻ «قضاء قبل الشروق», – missed; always a mark with the colour. A past night with no answer is dashed, never counted as missed.
@@ -244,7 +254,7 @@ The APK must work with no network. Only recitation audio may hit the internet �
 
 # Back Button Rules
 
-- **Screens opened from «المزيد» go back to it** (المكتبة, وثائقي: `closeLibrary`/`closeDocs`, test issues 2–3), never straight to the fives; inside them back steps down one level at a time.
+- **Screens opened from «المزيد» go back to it** (all of them since 2026-12-24: it stays open under them), never straight to the fives; inside them back steps down one level at a time.
 - **The order lives in `src/utils/backLayers.js`** (since 2026-12-22): one ordered list of `[name, is it open, close it]`, top layer first; each press closes the first open one. A new screen or overlay is a line there, plus its state or ref in App's `useHardwareBack` call (`backLayers.test.js` fails if one is missing).
 - **Every overlay must be reachable by it.** State kept inside a component (CornerNav's surah and step lists) is invisible to it, so back skipped the list and showed the exit prompt. Such a component takes a `backRef` and puts its own close function there while open (`hifzBackRef`, `mushafBackRef`, `cornerNavBackRef`).
 - **Order is top layer first.** `ModalDialog` sits above everything, so its users are checked before menus and panels; a sheet opened over a panel (users list over the sync panel) closes before the panel. The startup sync choice swallows back: it must be answered, not dismissed.

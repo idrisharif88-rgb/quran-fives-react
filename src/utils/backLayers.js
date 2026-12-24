@@ -75,13 +75,15 @@ export function backLayers(ctx) {
     byFlag('counter-settings', ctx.isNightCounterSettingsOpen, ctx.setIsNightCounterSettingsOpen),
     byFlag('audio-settings', ctx.isAudioSettingsOpen, ctx.setIsAudioSettingsOpen),
     byFlag('qr-sync', ctx.isQRSyncOpen, ctx.setIsQRSyncOpen),
-    ['menus', ctx.isMoreMenuOpen || ctx.isFontMenuOpen || ctx.isPageStartsMenuOpen || ctx.isAyahMenuOpen, ctx.closeMenus],
+    byFlag('font', ctx.isFontMenuOpen, ctx.setIsFontMenuOpen),
+    byFlag('manual', ctx.isUserManualOpen, ctx.setIsUserManualOpen),
+    byRef('more-page', ctx.morePageBackRef),   // الإعدادات ← «المزيد» ← الرئيسية
+    ['menus', ctx.isMoreMenuOpen || ctx.isPageStartsMenuOpen || ctx.isAyahMenuOpen, ctx.closeMenus],
 
     // ─── الاختبارات والدليل ───
     ['ayah-test', Boolean(ctx.activeAyahTest), () => ctx.setActiveAyahTest(null)],
     ['page-starts-test', Boolean(ctx.activePageStartsTest), () => ctx.setActivePageStartsTest(null)],
     byFlag('surah-names-quiz', ctx.activeSurahNamesQuiz, ctx.setActiveSurahNamesQuiz),
-    byFlag('manual', ctx.isUserManualOpen, ctx.setIsUserManualOpen),
     // بطاقة على ظهرها (ملاحظات الآيات) تعود إلى وجهها
     ['flipped-card', ctx.isCardFlipped && FLIPPABLE_VIEWS.includes(viewMode), () => ctx.setFlippedCardKey(null)],
 

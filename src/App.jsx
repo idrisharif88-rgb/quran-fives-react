@@ -101,6 +101,13 @@ import WelcomeToast from './components/WelcomeToast';
 import AdminUsersPage from './components/AdminUsers/AdminUsersPage';
 import useCounterRangeEdit from './hooks/useCounterRangeEdit';
 import usePageStartNumbers from './hooks/usePageStartNumbers';
+import { Capacitor } from '@capacitor/core';
+import FontPage from './components/MoreMenu/FontPage';
+import PageHeader from './components/MoreMenu/PageHeader';
+import MorePage from './components/MoreMenu/MorePage';
+import { DRAWN_IN_HOME } from './components/MoreMenu/moreMenuOpenState';
+import useMoreTrail from './hooks/useMoreTrail';
+import { moreMenuOptions } from './components/MoreMenu/moreMenuOptions';
 import NightPrayerPage from './components/NightPrayer/NightPrayerPage';
 import VersesReadPage from './components/VersesRead/VersesReadPage';
 import VirtuesPage from './components/Virtues/VirtuesPage';
@@ -111,8 +118,8 @@ import HomeButton from './components/HomeButton';
 import QuranFal from './components/QuranFal';
 import QuranSearch from './components/QuranSearch';
 import useAccentTheme from './hooks/useAccentTheme';
-import { nextAccentTheme, getPageBg } from './constants/themes';
-import { applySystemBars } from './utils/systemBars';
+import { nextAccentTheme, ACCENT_THEME_LABEL, ACCENT_THEME_NAMES } from './constants/themes';
+import useAppTheme from './hooks/useAppTheme';
 import { shareCounterResultsPdf } from './utils/counterPdf';
 import { buildSessionFromLaps, sameSession } from './utils/sessions';
 import { counterStart, stepDownValue } from './utils/counterStart';
@@ -296,11 +303,11 @@ function App() {
   const [isKhatmaProgressOpen, setIsKhatmaProgressOpen] = useState(false); // تقدّم الختمة ومعدّل الختمات (من دائرة «ختماتي»)
   const closeKhatmaProgress = useCallback(() => setIsKhatmaProgressOpen(false), []);
   // المكتبة و«وثائقي» تُفتحان من «المزيد»: الإغلاق يعود إليها لا إلى الخماسيات (ملاحظتا التجربة 2 و3)
-  const closeLibrary = useCallback(() => { setIsLibraryOpen(false); setIsMoreMenuOpen(true); }, []);
+  const closeLibrary = useCallback(() => setIsLibraryOpen(false), []);
   const [isNightPrayerOpen, setIsNightPrayerOpen] = useState(false);   // «قيام الليل»
   const nightPrayerBackRef = useRef(null);
-  const closeNightPrayer = useCallback(() => { setIsNightPrayerOpen(false); setIsMoreMenuOpen(true); }, []);
-  const closeDocs = useCallback(() => { setIsDocsOpen(false); setIsMoreMenuOpen(true); }, []);
+  const closeNightPrayer = useCallback(() => setIsNightPrayerOpen(false), []);
+  const closeDocs = useCallback(() => setIsDocsOpen(false), []);
   // جلسات الجزء (المصدر: محلي، append-only، تُرفع مع المزامنة)
   const [sessions, setSessions] = useState(initial.sessions);
   const [activeResultSession, setActiveResultSession] = useState(null);
@@ -374,7 +381,7 @@ function App() {
   const [isPageEndRevealed, setIsPageEndRevealed] = useState(false);
 
   const actionButtonsRef = useRef(null);
-  const moreMenuRef = useRef(null);
+  const morePageBackRef = useRef(null);
   const pageStartsMenuRef = useRef(null);
   const ayahMenuRef = useRef(null);
   const swipeStartRef = useRef(null);
@@ -475,6 +482,7 @@ function App() {
   const handleSurahJump = (surahNumber) => {
     const target = firstIndexOfSurah(surahNumber, stepSize);
     if (target === null) return;
+    moreTrail.leave();
     setCurrentIndex(target);
     setViewMode('khmasiyat');
   };
@@ -605,11 +613,7 @@ function App() {
     setIsResultsOpen(true);
   }, []);
 
-  // إغلاق المحفوظات يعيد القائمة التي فُتحت منها
-  const closeSavedSessions = useCallback(() => {
-    setIsSavedSessionsOpen(false);
-    setIsMoreMenuOpen(true);
-  }, []);
+  const closeSavedSessions = useCallback(() => setIsSavedSessionsOpen(false), []);
 
   // حذف جلسة محفوظة من القائمة
   const handleDeleteSavedSession = useCallback((session) => {
@@ -693,15 +697,7 @@ function App() {
     hifz: hifz.program, hifzContacts: hifzContacts.state, ijazat: ijazatStore.ijazat, isNightMode, accentTheme, sessions,
   }, { localSyncTick, lastSnapshotRef, cloudSyncReadyRef, runCloudPush });
 
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    document.body.classList.toggle('night-mode', isNightMode);
-    // الخلفية تتبع الوضع واللون معاً، وإلّا ظهرت حوافّ رمادية باردة حول التشكيلة الذهبية
-    const pageBg = getPageBg(isNightMode, accentTheme);
-    document.documentElement.style.backgroundColor = pageBg;
-    // meta[theme-color] وأيقونات أشرطة النظام وخلفية النافذة الأصلية في أندرويد
-    applySystemBars(pageBg, isNightMode);
-  }, [isNightMode, accentTheme]);
+  useAppTheme(isNightMode, accentTheme);
 
   // اتّباع وضع النظام الداكن دائماً — زرّ الهاتف يقلب وضع التطبيق في كل مرة
   useEffect(() => {
@@ -788,10 +784,6 @@ function App() {
     function handleClickOutside(event) {
       if (actionButtonsRef.current && !actionButtonsRef.current.contains(event.target)) {
         setActiveTooltip(null);
-      }
-      if (moreMenuRef.current && !moreMenuRef.current.contains(event.target)) {
-        setIsMoreMenuOpen(false);
-        setIsFontMenuOpen(false);
       }
       if (ayahMenuRef.current && !ayahMenuRef.current.contains(event.target)) {
         setIsAyahMenuOpen(false);
@@ -1251,6 +1243,7 @@ function App() {
 
   const handleJump = () => {
     setJumpError('');
+    moreTrail.leave();
 
     const parts = jumpInput.split(':');
 
@@ -1380,6 +1373,14 @@ function App() {
     resetSyncPanel();
   };
 
+  // ما فُتح من «المزيد» يعود إليها (useMoreTrail)
+  const moreTrail = useMoreTrail({
+    isOptionOpen: (option) => DRAWN_IN_HOME[option]?.({ viewMode, activeSurahNamesQuiz }),
+    viewMode,
+    isAway: () => returnToCounterRef.current,
+    setOpen: setIsMoreMenuOpen,
+  });
+
   const closeMenus = () => {
     setIsMoreMenuOpen(false);
     setIsFontMenuOpen(false);
@@ -1400,7 +1401,7 @@ function App() {
   useHardwareBack(backHandlerRef, {
     signOutBackRef, driveOfferBackRef, noteEditorBackRef, webUpdateBackRef, celebrationBackRef, scaleBackRef, splashSettingsBackRef,
     welcomeBackRef, contactBackRef, cornerNavBackRef, reviewRecordingsBackRef, counterMarksBackRef, adminUsersBackRef, hifzBackRef,
-    mushafBackRef, notebookBackRef, errorLogBackRef, securityLogBackRef, versesReadBackRef, nightPrayerBackRef, amuletsBackRef, virtuesBackRef,
+    mushafBackRef, notebookBackRef, errorLogBackRef, securityLogBackRef, versesReadBackRef, nightPrayerBackRef, morePageBackRef, amuletsBackRef, virtuesBackRef,
     libraryBackRef, agentBackRef, docsBackRef, ijazatBackRef, counterSessionBackRef, returnToCounterRef,
     startupSyncChoice, needsSectionChoice: appSection.needsChoice, isAdminUsersOpen, setIsAdminUsersOpen, counterConfirm, setCounterConfirm,
     isResultsOpen, setIsResultsOpen, setActiveResultSession, isLapSheetOpen, setIsLapSheetOpen, isHifzOpen, isSyncPanelOpen, closeSyncPanel,
@@ -1408,7 +1409,7 @@ function App() {
     isResetConfirmOpen, setIsResetConfirmOpen, mainKeyboard, deletingKhatmaId, cancelDeleteKhatma, showKhatmaInput, handleCancelKhatmaInput,
     sharingKhatmaId, setSharingKhatmaId, editingKhatmaId, setEditingKhatmaId, isKhatmaListOpen, setIsKhatmaListOpen, isFiqhOpen, setIsFiqhOpen,
     isIjazatOpen, setIsIjazatOpen, isFalOpen, setIsFalOpen, isSearchOpen, setIsSearchOpen, isNightCounterSettingsOpen, setIsNightCounterSettingsOpen,
-    isAudioSettingsOpen, setIsAudioSettingsOpen, isQRSyncOpen, setIsQRSyncOpen, isMoreMenuOpen, isFontMenuOpen, isPageStartsMenuOpen, isAyahMenuOpen,
+    isAudioSettingsOpen, setIsAudioSettingsOpen, isQRSyncOpen, setIsQRSyncOpen, isMoreMenuOpen, isFontMenuOpen, setIsFontMenuOpen, isPageStartsMenuOpen, isAyahMenuOpen,
     closeMenus, setIsPageStartsMenuOpen, activeAyahTest, setActiveAyahTest, activePageStartsTest, setActivePageStartsTest,
     activeSurahNamesQuiz, setActiveSurahNamesQuiz, isUserManualOpen, setIsUserManualOpen,
     isCardFlipped: Boolean(flippedCardKey) && flippedCardKey === cardKeyOf(currentVersesText), setFlippedCardKey,
@@ -1432,6 +1433,7 @@ function App() {
   // ضغطة واحدة تقابل ٢-٤ ضغطات رجوع. تُغلق القوائم والنوافذ أيضاً كي لا تبقى
   // مفتوحة فوق الشاشة الرئيسية بعد الوصول إليها.
   const goHome = () => {
+    moreTrail.leave();
     mainKeyboard.closeKeyboard();
     returnToCounterRef.current = false;
     restoreCounterStep();
@@ -1452,14 +1454,14 @@ function App() {
   const navCounts = { khmasiyat: TOTAL_GROUPS, 'shared-verses': SHARED_VERSE_GROUPS.length, 'page-starts': pageStartsData.length, 'page-ends': pageEndsData.length, 'surah-fives': SURAH_FIVES_ORDER.length };
 
   // «المزيد»: كلّ صفّ وما يفتحه (components/MoreMenu/moreMenuActions.js)
-  const pickMoreOption = (option) => runMoreMenuOption(option, {
+  const pickMoreOption = (option, from) => { moreTrail.follow(option, from); runMoreMenuOption(option, {
     closeKeyboard: mainKeyboard.closeKeyboard, setIsMoreMenuOpen, setIsFontMenuOpen, setViewMode, setIsMushafOpen,
     setIsVersesReadOpen, setIsNightPrayerOpen, setIsKhatmaListOpen, setIsIjazatOpen, setIsSavedSessionsOpen, setIsNotebookOpen, setIsErrorLogOpen,
     setIsSecurityLogOpen, setIsVirtuesOpen, setIsAmuletsOpen, setIsDocsOpen, setIsLibraryOpen, setIsAgentOpen, setIsFiqhOpen,
     setIsFalOpen, setIsSearchOpen, setSurahFivesIndex, setIsNightMode, setAccentTheme, nextAccentTheme, setIsAudioSettingsOpen,
     setIsContactOpen, setIsSplashSettingsOpen, setIsScaleOpen, setActiveSurahNamesQuiz, setIsUserManualOpen, setIsQRSyncOpen,
     setIsSyncPanelOpen, openWebUpdateSheet, setIsResetConfirmOpen,
-  });
+  }); };
 
   return (
     <div className={`app-container ${isNightMode ? 'night-mode' : ''}${showFloatingHome ? ' has-home-btn' : ''}`} data-accent={accentTheme} style={{
@@ -1594,7 +1596,7 @@ function App() {
                 type="button"
                 className="night-counter-chip active"
                 style={{ flex: 1, margin: 0, background: 'var(--app-danger)', color: '#fff', border: 'none' }}
-                onClick={() => { handleStartFresh(); setIsResetConfirmOpen(false); }}
+                onClick={() => { moreTrail.leave(); handleStartFresh(); setIsResetConfirmOpen(false); }}
               >
                 إعادة تعيين
               </button>
@@ -1608,10 +1610,8 @@ function App() {
       {/* الأزرار العلوية */}
       <UpperActions {...{
         isQuizMode, viewMode, isPageStartsMode, isPageEndsMode, isNightCounterMode, isSurahFivesMode,
-        setViewMode, pageStartNumbers, backHandlerRef, moreMenuRef, isMoreMenuOpen, setIsMoreMenuOpen,
-        setIsFontMenuOpen, setIsPageStartsMenuOpen, setIsAyahMenuOpen, canNightPrayer, canFiqh, canNotebook, canDocs,
-        isOwner, canLibrary, canAgent, canVirtues, isNightMode, accentTheme, pickMoreOption, isFontMenuOpen,
-        fontSize, setFontSize, fontFamily, setFontFamily, fontWeight, setFontWeight, fontColor, setFontColor,
+        setViewMode, pageStartNumbers, backHandlerRef, isMoreMenuOpen, openMore: moreTrail.open,
+        setIsPageStartsMenuOpen, setIsAyahMenuOpen,
         pageStartsMenuRef, isPageStartsMenuOpen, pageStartsOptions, handlePageStartsOptionClick, ayahMenuRef,
         isAyahMenuOpen, ayahTestOptions, handleAyahOptionClick,
       }} />
@@ -1659,9 +1659,9 @@ function App() {
       )}
 
       {isUserManualOpen && (
-        <div className="shared-verses-container" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 9999, backgroundColor: 'var(--app-bg)', overflowY: 'auto' }}>
-          <UserManual onClose={() => setIsUserManualOpen(false)} />
-          <button className="khmasiyat-quiz-btn secondary" onClick={() => setIsUserManualOpen(false)} style={{ margin: '20px auto', display: 'block' }}>إغلاق</button>
+        <div className="more-page is-over" role="dialog" aria-modal="true" aria-label="شرح البرنامج" dir="rtl">
+          <PageHeader title="شرح البرنامج" onBack={() => setIsUserManualOpen(false)} />
+          <div className="more-scroll"><UserManual onClose={() => setIsUserManualOpen(false)} /></div>
         </div>
       )}
 
@@ -1992,6 +1992,7 @@ function App() {
           onJump={(surah, ayah) => {
             setCurrentIndex(indexForSurahAyah(surah, ayah, stepSize));
             setViewMode('khmasiyat');
+            moreTrail.leave();   // ذهب إلى آية
             setIsSearchOpen(false);
           }}
         />
@@ -2051,8 +2052,25 @@ function App() {
       {isSecurityLogOpen && isOwner && <SecurityLogScreen onClose={closeSecurityLog} backRef={securityLogBackRef} />}
       {isLibraryOpen && canLibrary && <Library onClose={closeLibrary} backRef={libraryBackRef} isOwner={isOwner} canVoice={Boolean(accountStatus?.libraryVoice)} />}
       {isDocsOpen && canDocs && <DocsScreen onClose={closeDocs} backRef={docsBackRef} onAsk={canAgent ? (text) => { setAgentDraft(text); setIsAgentOpen(true); } : undefined} />}
-      {isAgentOpen && canAgent && <AgentScreen initialQuestion={agentDraft} onClose={() => { setIsAgentOpen(false); setAgentDraft(''); }} backRef={agentBackRef} isOwner={isOwner} onJump={(surah, ayah) => { setCurrentIndex(indexForSurahAyah(surah, ayah, stepSize)); setViewMode('khmasiyat'); setIsAgentOpen(false); }} />}
+      {isAgentOpen && canAgent && <AgentScreen initialQuestion={agentDraft} onClose={() => { setIsAgentOpen(false); setAgentDraft(''); }} backRef={agentBackRef} isOwner={isOwner} onJump={(surah, ayah) => { setCurrentIndex(indexForSurahAyah(surah, ayah, stepSize)); setViewMode('khmasiyat'); moreTrail.leave(); setIsAgentOpen(false); }} />}
       {isVersesReadOpen && <VersesReadPage onClose={closeVersesRead} backRef={versesReadBackRef} />}
+      {isMoreMenuOpen && (
+        <MorePage
+          options={moreMenuOptions({ canNightPrayer, canFiqh, canNotebook, canDocs, isOwner, canLibrary, canAgent, canVirtues, isNative: Capacitor.isNativePlatform() })}
+          labelOf={(option) => (option === ACCENT_THEME_LABEL ? `${option}: ${ACCENT_THEME_NAMES[accentTheme]}` : option)}
+          isOn={(option) => (option === 'الوضع الليلي' ? isNightMode : undefined)}
+          onPick={pickMoreOption}
+          view={moreTrail.view}
+          onClose={() => setIsMoreMenuOpen(false)}
+          backRef={morePageBackRef}
+        />
+      )}
+      {isFontMenuOpen && (
+        <FontPage
+          {...{ fontSize, setFontSize, fontFamily, setFontFamily, fontWeight, setFontWeight, fontColor, setFontColor }}
+          onClose={() => setIsFontMenuOpen(false)}
+        />
+      )}
       {isNightPrayerOpen && canNightPrayer && <NightPrayerPage onClose={closeNightPrayer} backRef={nightPrayerBackRef} />}
       {isVirtuesOpen && canVirtues && <VirtuesPage onClose={closeVirtues} backRef={virtuesBackRef} />}
       {isAmuletsOpen && canVirtues && (
@@ -2062,6 +2080,7 @@ function App() {
           onJump={(surah, ayah) => {
             setCurrentIndex(indexForSurahAyah(surah, ayah, stepSize));
             setViewMode('khmasiyat');
+            moreTrail.leave();
             setIsAmuletsOpen(false);
           }}
         />
