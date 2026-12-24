@@ -1,41 +1,25 @@
-// ألوان التطبيق المتاحة. اللون مستقلّ تماماً عن الوضع الليلي،
-// فتتكوّن ستّ تشكيلات: أخضر وذهبي وبرتقالي، لكلّ منها نهاري وليلي.
-// تعريف ألوان كلّ تشكيلة في src/styles/themes.css.
+// ألوان التطبيق المتاحة. اللون مستقلّ تماماً عن الوضع الليلي: لكلّ لون تشكيلة نهارية وأخرى ليلية.
+// تعريف ألوان كلّ تشكيلة في src/styles/themes.css (الأخضر في App.css).
 
-export const ACCENT_THEMES = {
-  GREEN: 'green',
-  YELLOW: 'yellow',
-  ORANGE: 'orange',
-};
+// swatch: دائرة الاختيار، لون واحد في الوضعين. tick: علامة ✓ فوقها. pageBg: خلفية النهار خلف الحاوية،
+// تُضبط على <html> وعلى meta[theme-color] (شريط النظام في أندرويد) وتطابق --app-bg.
+export const ACCENTS = [
+  { id: 'green', name: 'أخضر', swatch: '#006400', tick: '#ffffff', pageBg: '#f4f6f8' },
+  { id: 'yellow', name: 'ذهبي', swatch: 'linear-gradient(135deg, #f3dd8a 0%, #d4af37 45%, #b8860b 100%)', tick: '#1a1400', pageBg: '#f8f6f0' },
+  { id: 'orange', name: 'برتقالي', swatch: '#c2410c', tick: '#ffffff', pageBg: '#f8f5f2' },
+  { id: 'blue', name: 'أزرق', swatch: '#1d4ed8', tick: '#ffffff', pageBg: '#f3f6fb' },
+  { id: 'teal', name: 'فيروزي', swatch: '#0f766e', tick: '#ffffff', pageBg: '#f1f7f7' },
+  { id: 'purple', name: 'بنفسجي', swatch: '#7e22ce', tick: '#ffffff', pageBg: '#f7f5fb' },
+  { id: 'pink', name: 'وردي', swatch: '#be185d', tick: '#ffffff', pageBg: '#fbf5f8' },
+  { id: 'graphite', name: 'رمادي', swatch: '#475569', tick: '#ffffff', pageBg: '#f5f6f7' },
+];
 
-export const DEFAULT_ACCENT_THEME = ACCENT_THEMES.GREEN;
-
-const ACCENT_THEME_VALUES = Object.values(ACCENT_THEMES);
-
-export const isValidAccentTheme = value => ACCENT_THEME_VALUES.includes(value);
-
-// نص الزرّ في قائمة «المزيد»: كل ضغطة تنقل إلى اللون التالي
+export const DEFAULT_ACCENT_THEME = 'green';
 export const ACCENT_THEME_LABEL = 'لون التطبيق';
-export const ACCENT_THEME_NAMES = {
-  [ACCENT_THEMES.GREEN]: 'أخضر',
-  [ACCENT_THEMES.YELLOW]: 'ذهبي',
-  [ACCENT_THEMES.ORANGE]: 'برتقالي',
-};
 
-// أخضر ← ذهبي ← برتقالي ← أخضر
-export const nextAccentTheme = (current) => (
-  ACCENT_THEME_VALUES[(ACCENT_THEME_VALUES.indexOf(current) + 1) % ACCENT_THEME_VALUES.length]
-);
+const NIGHT_PAGE_BG = '#0c1116';
+const find = (id) => ACCENTS.find((accent) => accent.id === id);
 
-// خلفية الصفحة خلف الحاوية: تُضبط على <html> وعلى meta[theme-color]
-// (شريط النظام في أندرويد)، ولا بدّ أن تطابق القيم في styles/themes.css.
-export const PAGE_BG = {
-  night: '#0c1116',
-  [ACCENT_THEMES.GREEN]: '#f4f6f8',
-  [ACCENT_THEMES.YELLOW]: '#f8f6f0',
-  [ACCENT_THEMES.ORANGE]: '#f8f5f2',
-};
-
-export const getPageBg = (isNightMode, accentTheme) => (
-  isNightMode ? PAGE_BG.night : (PAGE_BG[accentTheme] ?? PAGE_BG[DEFAULT_ACCENT_THEME])
-);
+export const isValidAccentTheme = (id) => Boolean(find(id));
+export const accentOf = (id) => find(id) ?? find(DEFAULT_ACCENT_THEME);
+export const getPageBg = (isNightMode, accentTheme) => (isNightMode ? NIGHT_PAGE_BG : accentOf(accentTheme).pageBg);

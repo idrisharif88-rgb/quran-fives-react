@@ -103,6 +103,7 @@ import useCounterRangeEdit from './hooks/useCounterRangeEdit';
 import usePageStartNumbers from './hooks/usePageStartNumbers';
 import { Capacitor } from '@capacitor/core';
 import FontPage from './components/MoreMenu/FontPage';
+import ColourPage from './components/MoreMenu/ColourPage';
 import PageHeader from './components/MoreMenu/PageHeader';
 import MorePage from './components/MoreMenu/MorePage';
 import { DRAWN_IN_HOME } from './components/MoreMenu/moreMenuOpenState';
@@ -118,8 +119,9 @@ import HomeButton from './components/HomeButton';
 import QuranFal from './components/QuranFal';
 import QuranSearch from './components/QuranSearch';
 import useAccentTheme from './hooks/useAccentTheme';
-import { nextAccentTheme, ACCENT_THEME_LABEL, ACCENT_THEME_NAMES } from './constants/themes';
+import { ACCENT_THEME_LABEL, accentOf } from './constants/themes';
 import useAppTheme from './hooks/useAppTheme';
+import useAppearance from './hooks/useAppearance';
 import { shareCounterResultsPdf } from './utils/counterPdf';
 import { buildSessionFromLaps, sameSession } from './utils/sessions';
 import { counterStart, stepDownValue } from './utils/counterStart';
@@ -288,13 +290,8 @@ function App() {
   const [fontFamily, setFontFamily] = useState(initial.fontFamily);
   const [fontWeight, setFontWeight] = useState(initial.fontWeight);
   const [fontColor, setFontColor] = useState(initial.fontColor);
-  // يتبع الوضع الليلي وضع النظام الداكن تلقائياً؛ وزرّ «الوضع الليلي» يقلبه يدوياً
-  const [isNightMode, setIsNightMode] = useState(() => {
-    if (typeof window !== 'undefined' && window.matchMedia) {
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
-    }
-    return false;
-  });
+  const { isNightMode, appearance, setAppearance, toggleNight } = useAppearance();   // نهار وليل: تلقائي أو ثابت
+  const [isColourPageOpen, setIsColourPageOpen] = useState(false);   // «لون التطبيق»
   const [accentTheme, setAccentTheme] = useAccentTheme(persistedAppState.accentTheme);
   const [isSavedSessionsOpen, setIsSavedSessionsOpen] = useState(false);
   const [isExitConfirmOpen, setIsExitConfirmOpen] = useState(false);
@@ -704,15 +701,6 @@ function App() {
   }, { localSyncTick, lastSnapshotRef, cloudSyncReadyRef, runCloudPush, liveArrivedRef });
 
   useAppTheme(isNightMode, accentTheme);
-
-  // اتّباع وضع النظام الداكن دائماً — زرّ الهاتف يقلب وضع التطبيق في كل مرة
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = (e) => setIsNightMode(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
 
   // Logic: We pass the state to our pure function to get the exact Surah details
   // Effect to prevent body scrolling and ensure app fills viewport
@@ -1174,11 +1162,7 @@ function App() {
     setFontColor('darkgreen');
     setActiveSurahNamesQuiz(false);
     setQuranicWondersNotes([]); // إعادة تعيين الملاحظات
-    setIsNightMode(
-      typeof window !== 'undefined' && window.matchMedia
-        ? window.matchMedia('(prefers-color-scheme: dark)').matches
-        : false
-    );
+    setAppearance('auto');
   };
 
   const counterRangeEdit = useCounterRangeEdit(activeNightCounter, { setValue: setNightCounterValueInput, setLimit: setNightCounterLimitInput, setName: setNightCounterNameInput });
@@ -1415,7 +1399,7 @@ function App() {
     isResetConfirmOpen, setIsResetConfirmOpen, mainKeyboard, deletingKhatmaId, cancelDeleteKhatma, showKhatmaInput, handleCancelKhatmaInput,
     sharingKhatmaId, setSharingKhatmaId, editingKhatmaId, setEditingKhatmaId, isKhatmaListOpen, setIsKhatmaListOpen, isFiqhOpen, setIsFiqhOpen,
     isIjazatOpen, setIsIjazatOpen, isFalOpen, setIsFalOpen, isSearchOpen, setIsSearchOpen, isNightCounterSettingsOpen, setIsNightCounterSettingsOpen,
-    isAudioSettingsOpen, setIsAudioSettingsOpen, isQRSyncOpen, setIsQRSyncOpen, isMoreMenuOpen, isFontMenuOpen, setIsFontMenuOpen, isPageStartsMenuOpen, isAyahMenuOpen,
+    isAudioSettingsOpen, setIsAudioSettingsOpen, isQRSyncOpen, setIsQRSyncOpen, isMoreMenuOpen, isColourPageOpen, setIsColourPageOpen, isFontMenuOpen, setIsFontMenuOpen, isPageStartsMenuOpen, isAyahMenuOpen,
     closeMenus, setIsPageStartsMenuOpen, activeAyahTest, setActiveAyahTest, activePageStartsTest, setActivePageStartsTest,
     activeSurahNamesQuiz, setActiveSurahNamesQuiz, isUserManualOpen, setIsUserManualOpen,
     isCardFlipped: Boolean(flippedCardKey) && flippedCardKey === cardKeyOf(currentVersesText), setFlippedCardKey,
@@ -1464,7 +1448,7 @@ function App() {
     closeKeyboard: mainKeyboard.closeKeyboard, setIsMoreMenuOpen, setIsFontMenuOpen, setViewMode, setIsMushafOpen,
     setIsVersesReadOpen, setIsNightPrayerOpen, setIsKhatmaListOpen, setIsIjazatOpen, setIsSavedSessionsOpen, setIsNotebookOpen, setIsErrorLogOpen,
     setIsSecurityLogOpen, setIsVirtuesOpen, setIsAmuletsOpen, setIsDocsOpen, setIsLibraryOpen, setIsAgentOpen, setIsFiqhOpen,
-    setIsFalOpen, setIsSearchOpen, setSurahFivesIndex, setIsNightMode, setAccentTheme, nextAccentTheme, setIsAudioSettingsOpen,
+    setIsFalOpen, setIsSearchOpen, setSurahFivesIndex, toggleNight, setIsColourPageOpen, setIsAudioSettingsOpen,
     setIsContactOpen, setIsSplashSettingsOpen, setIsScaleOpen, setActiveSurahNamesQuiz, setIsUserManualOpen, setIsQRSyncOpen,
     setIsSyncPanelOpen, openWebUpdateSheet, setIsResetConfirmOpen,
   }); };
@@ -2063,13 +2047,16 @@ function App() {
       {isMoreMenuOpen && (
         <MorePage
           options={moreMenuOptions({ canNightPrayer, canFiqh, canNotebook, canDocs, isOwner, canLibrary, canAgent, canVirtues, isNative: Capacitor.isNativePlatform() })}
-          labelOf={(option) => (option === ACCENT_THEME_LABEL ? `${option}: ${ACCENT_THEME_NAMES[accentTheme]}` : option)}
+          labelOf={(option) => (option === ACCENT_THEME_LABEL ? `${option}: ${accentOf(accentTheme).name}` : option)}
           isOn={(option) => (option === 'الوضع الليلي' ? isNightMode : undefined)}
           onPick={pickMoreOption}
           view={moreTrail.view}
           onClose={() => setIsMoreMenuOpen(false)}
           backRef={morePageBackRef}
         />
+      )}
+      {isColourPageOpen && (
+        <ColourPage accentTheme={accentTheme} setAccentTheme={setAccentTheme} appearance={appearance} setAppearance={setAppearance} onClose={() => setIsColourPageOpen(false)} />
       )}
       {isFontMenuOpen && (
         <FontPage

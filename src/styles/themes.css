@@ -1,11 +1,9 @@
-/* تشكيلات ألوان التطبيق — الذهبي والبرتقالي، لأنّ الأخضر معرّف أصلاً في App.css.
-   اللون (أخضر/ذهبي/برتقالي) مستقلّ عن الوضع (نهاري/ليلي) => ستّ تشكيلات.
+/* تشكيلات ألوان التطبيق غير الأخضر (الأخضر معرّف في App.css). اللون مستقلّ عن الوضع: لكلّ لون نهاري وليلي.
 
-   قاعدة التباين: الذهبي الفاتح #ffd700 يصلح على السطح الليلي الداكن،
-   لكنّه على الخلفية النهارية الفاتحة لا يتجاوز 1.29:1 فلا يُرى الزرّ شكلاً أصلاً.
-   لذا نتبع ما يفعله الأخضر نفسه: درجة داكنة نهاراً وفاتحة ليلاً.
-     نهاراً  #a8820a  → 3.31:1 مقابل الخلفية، و5.12:1 للنصّ الداكن فوقه
-     ليلاً   #ffd700  → تباين عالٍ على السطح الأسود (بلا تغيير) */
+   قاعدة التباين: اللون شكلاً على الخلفية 3:1 فأكثر، ونصّاً 4.5:1 — فداكن نهاراً وفاتح ليلاً.
+   الذهبي ذهبُ المعدن لا أصفر ولا زيتي (المالك، 2026-12-24):
+     نهاراً  #b8860b  → 3.01:1 مقابل الخلفية، و5.64:1 للنصّ الداكن فوقه
+     ليلاً   #d4af37  → 8.24:1 على السطح الأسود */
 
 /* ===== الذهبي — نهاري ===== */
 .app-container[data-accent="yellow"]:not(.night-mode) {
@@ -15,46 +13,51 @@
   --app-surface-2: #faf8f2;
   --app-surface-3: #f5f2e9;
 
-  --app-accent: #a8820a;
-  --app-accent-strong: #8f6f08;
+  --app-accent: #b8860b;
+  --app-accent-strong: #996f08;
   --app-accent-contrast: #1a1400;
-  --app-accent-glow: rgba(168, 130, 10, 0.18);
+  --app-accent-glow: rgba(184, 134, 11, 0.18);
   --app-accent-shadow: rgba(120, 92, 0, 0.28);
-  --app-accent-border: rgba(168, 130, 10, 0.45);
+  --app-accent-border: rgba(184, 134, 11, 0.45);
   /* النصّ المكتوب بلون التطبيق فوق سطح فاتح يلزمه تعتيم أكثر من لون التعبئة */
-  --app-accent-ink: #7a6000;
+  --app-accent-ink: #805b00;
   /* حلقة بيضاء حول الزرّ كما في الأخضر النهاري تماماً */
   --app-icon-border: #ffffff;
-  --app-accent-deep: #7a6000;
-  --app-accent-deep-hover: #96770a;
-  --app-accent-deep-soft: rgba(122, 96, 0, 0.2);
+  --app-accent-deep: #8a6200;
+  --app-accent-deep-hover: #9c7000;
+  --app-accent-deep-soft: rgba(138, 98, 0, 0.2);
   --app-accent-deep-contrast: #ffffff;
   --app-menu-grad-from: #b8860b;
-  --app-menu-grad-to: #7a6000;
+  --app-menu-grad-to: #8a6200;
   /* أزرار الحفظ نصّها أبيض ثابت، فيلزم التدرّج أن يبقى داكناً بما يكفي */
-  --app-save-grad-from: #8a6d00;
-  --app-save-grad-to: #6b5400;
+  --app-save-grad-from: #8a6200;
+  --app-save-grad-to: #6b4c00;
+
+  --counter-ring-color: var(--app-accent);
+  --sw-orange: #e8590c;   /* الصفحة البطيئة: يتميّز عن حلقة الذهبي */
 }
 
 /* ===== الذهبي — ليلي ===== */
 .app-container[data-accent="yellow"].night-mode {
-  --app-accent: #ffd700;
-  --app-accent-strong: #e6be00;
+  --app-accent: #d4af37;
+  --app-accent-strong: #c19b2c;
   --app-accent-contrast: #1a1400;
-  --app-accent-glow: rgba(255, 215, 0, 0.25);
-  --app-accent-shadow: rgba(255, 215, 0, 0.25);
-  --app-accent-border: rgba(255, 215, 0, 0.35);
+  --app-accent-glow: rgba(212, 175, 55, 0.25);
+  --app-accent-shadow: rgba(212, 175, 55, 0.25);
+  --app-accent-border: rgba(212, 175, 55, 0.35);
   /* على السطح الليلي الداكن يُقرأ الذهبي الفاتح مباشرةً بلا تعتيم */
-  --app-accent-ink: #ffd700;
+  --app-accent-ink: #d4af37;
   --app-icon-border: #1b222c;
-  --app-accent-deep: #8a6d00;
-  --app-accent-deep-hover: #a88600;
-  --app-accent-deep-soft: rgba(255, 215, 0, 0.2);
+  --app-accent-deep: #8a6200;
+  --app-accent-deep-hover: #9c7000;
+  --app-accent-deep-soft: rgba(212, 175, 55, 0.2);
   --app-accent-deep-contrast: #ffffff;
   --app-menu-grad-from: #d4af37;
-  --app-menu-grad-to: #8a6d00;
-  --app-save-grad-from: #8a6d00;
-  --app-save-grad-to: #6b5400;
+  --app-menu-grad-to: #8a6200;
+  --app-save-grad-from: #8a6200;
+  --app-save-grad-to: #6b4c00;
+  --counter-ring-color: var(--app-accent);
+  --sw-orange: #ff7a1a;
 }
 
 /* خلفية الصفحة خلف الحاوية (منطقة السحب الزائد والحوافّ الآمنة).
@@ -133,6 +136,201 @@ html:has(body[data-accent="orange"]:not(.night-mode)),
 body[data-accent="orange"]:not(.night-mode),
 body[data-accent="orange"]:not(.night-mode) #root {
   background-color: #f8f5f2;
+}
+
+/* ===== الأزرق والفيروزي والبنفسجي والوردي والرمادي (2026-12-24) =====
+   مقابل الخلفية نهاراً 5.05:1 فأكثر، وعلى السطح الليلي 7.8:1 فأكثر، والأبيض على الداكن 7.5:1 فأكثر.
+   لا أحمر: هو في العدّاد تجاوز الوقت، وفي الأزرار الحذف. */
+
+.app-container[data-accent="blue"]:not(.night-mode) {   /* الأزرق — نهاري */
+  --app-bg: #f3f6fb;
+  --app-surface-2: #f8fafd;
+  --app-surface-3: #eef3fa;
+  --app-accent: #1d4ed8;
+  --app-accent-strong: #1b45bf;
+  --app-accent-contrast: #ffffff;
+  --app-accent-glow: rgba(29, 78, 216, 0.15);
+  --app-accent-shadow: rgba(30, 64, 175, 0.25);
+  --app-accent-border: rgba(29, 78, 216, 0.4);
+  --app-accent-ink: #1d4ed8;
+}
+.app-container[data-accent="blue"].night-mode {   /* الأزرق — ليلي */
+  --app-accent: #7ab0ff;
+  --app-accent-strong: #5f9cf5;
+  --app-accent-contrast: #0b1117;
+  --app-accent-glow: rgba(122, 176, 255, 0.25);
+  --app-accent-shadow: rgba(122, 176, 255, 0.25);
+  --app-accent-border: rgba(122, 176, 255, 0.35);
+  --app-accent-ink: #7ab0ff;
+}
+.app-container[data-accent="blue"] {
+  --app-accent-deep: #1e40af;
+  --app-accent-deep-hover: #2450c4;
+  --app-accent-deep-soft: rgba(30, 64, 175, 0.2);
+  --app-accent-deep-contrast: #ffffff;
+  --app-menu-grad-from: #2450c4;
+  --app-menu-grad-to: #1e40af;
+  --app-save-grad-from: #2450c4;
+  --app-save-grad-to: #1e40af;
+  --counter-ring-color: var(--app-accent-ink);
+}
+html:has(body[data-accent="blue"]:not(.night-mode)),
+body[data-accent="blue"]:not(.night-mode),
+body[data-accent="blue"]:not(.night-mode) #root {
+  background-color: #f3f6fb;
+}
+
+.app-container[data-accent="teal"]:not(.night-mode) {   /* الفيروزي — نهاري */
+  --app-bg: #f1f7f7;
+  --app-surface-2: #f7fbfb;
+  --app-surface-3: #eaf3f3;
+  --app-accent: #0f766e;
+  --app-accent-strong: #0d655e;
+  --app-accent-contrast: #ffffff;
+  --app-accent-glow: rgba(15, 118, 110, 0.15);
+  --app-accent-shadow: rgba(17, 94, 89, 0.25);
+  --app-accent-border: rgba(15, 118, 110, 0.4);
+  --app-accent-ink: #0f766e;
+}
+.app-container[data-accent="teal"].night-mode {   /* الفيروزي — ليلي */
+  --app-accent: #2dd4cf;
+  --app-accent-strong: #22b8b3;
+  --app-accent-contrast: #0b1117;
+  --app-accent-glow: rgba(45, 212, 207, 0.25);
+  --app-accent-shadow: rgba(45, 212, 207, 0.25);
+  --app-accent-border: rgba(45, 212, 207, 0.35);
+  --app-accent-ink: #2dd4cf;
+}
+.app-container[data-accent="teal"] {
+  --app-accent-deep: #115e59;
+  --app-accent-deep-hover: #14716b;
+  --app-accent-deep-soft: rgba(17, 94, 89, 0.2);
+  --app-accent-deep-contrast: #ffffff;
+  --app-menu-grad-from: #14716b;
+  --app-menu-grad-to: #115e59;
+  --app-save-grad-from: #14716b;
+  --app-save-grad-to: #115e59;
+  --counter-ring-color: var(--app-accent-ink);
+}
+html:has(body[data-accent="teal"]:not(.night-mode)),
+body[data-accent="teal"]:not(.night-mode),
+body[data-accent="teal"]:not(.night-mode) #root {
+  background-color: #f1f7f7;
+}
+
+.app-container[data-accent="purple"]:not(.night-mode) {   /* البنفسجي — نهاري */
+  --app-bg: #f7f5fb;
+  --app-surface-2: #fbfafd;
+  --app-surface-3: #f2eef9;
+  --app-accent: #7e22ce;
+  --app-accent-strong: #6d1db3;
+  --app-accent-contrast: #ffffff;
+  --app-accent-glow: rgba(126, 34, 206, 0.15);
+  --app-accent-shadow: rgba(107, 33, 168, 0.25);
+  --app-accent-border: rgba(126, 34, 206, 0.4);
+  --app-accent-ink: #7e22ce;
+}
+.app-container[data-accent="purple"].night-mode {   /* البنفسجي — ليلي */
+  --app-accent: #c79bff;
+  --app-accent-strong: #b483f2;
+  --app-accent-contrast: #0b1117;
+  --app-accent-glow: rgba(199, 155, 255, 0.25);
+  --app-accent-shadow: rgba(199, 155, 255, 0.25);
+  --app-accent-border: rgba(199, 155, 255, 0.35);
+  --app-accent-ink: #c79bff;
+}
+.app-container[data-accent="purple"] {
+  --app-accent-deep: #6b21a8;
+  --app-accent-deep-hover: #7d2bc0;
+  --app-accent-deep-soft: rgba(107, 33, 168, 0.2);
+  --app-accent-deep-contrast: #ffffff;
+  --app-menu-grad-from: #7d2bc0;
+  --app-menu-grad-to: #6b21a8;
+  --app-save-grad-from: #7d2bc0;
+  --app-save-grad-to: #6b21a8;
+  --counter-ring-color: var(--app-accent-ink);
+}
+html:has(body[data-accent="purple"]:not(.night-mode)),
+body[data-accent="purple"]:not(.night-mode),
+body[data-accent="purple"]:not(.night-mode) #root {
+  background-color: #f7f5fb;
+}
+
+.app-container[data-accent="pink"]:not(.night-mode) {   /* الوردي — نهاري */
+  --sw-red: #e11900;   /* تجاوز الوقت في العدّاد: يتميّز عن حلقة الوردي */
+  --app-bg: #fbf5f8;
+  --app-surface-2: #fdfafc;
+  --app-surface-3: #f8eef3;
+  --app-accent: #be185d;
+  --app-accent-strong: #a31450;
+  --app-accent-contrast: #ffffff;
+  --app-accent-glow: rgba(190, 24, 93, 0.15);
+  --app-accent-shadow: rgba(157, 23, 77, 0.25);
+  --app-accent-border: rgba(190, 24, 93, 0.4);
+  --app-accent-ink: #be185d;
+}
+.app-container[data-accent="pink"].night-mode {   /* الوردي — ليلي */
+  --app-accent: #ff8fc0;
+  --app-accent-strong: #f573ab;
+  --app-accent-contrast: #0b1117;
+  --app-accent-glow: rgba(255, 143, 192, 0.25);
+  --app-accent-shadow: rgba(255, 143, 192, 0.25);
+  --app-accent-border: rgba(255, 143, 192, 0.35);
+  --app-accent-ink: #ff8fc0;
+}
+.app-container[data-accent="pink"] {
+  --app-accent-deep: #9d174d;
+  --app-accent-deep-hover: #b51c5a;
+  --app-accent-deep-soft: rgba(157, 23, 77, 0.2);
+  --app-accent-deep-contrast: #ffffff;
+  --app-menu-grad-from: #b51c5a;
+  --app-menu-grad-to: #9d174d;
+  --app-save-grad-from: #b51c5a;
+  --app-save-grad-to: #9d174d;
+  --counter-ring-color: var(--app-accent-ink);
+}
+html:has(body[data-accent="pink"]:not(.night-mode)),
+body[data-accent="pink"]:not(.night-mode),
+body[data-accent="pink"]:not(.night-mode) #root {
+  background-color: #fbf5f8;
+}
+
+.app-container[data-accent="graphite"]:not(.night-mode) {   /* الرمادي — نهاري */
+  --app-bg: #f5f6f7;
+  --app-surface-2: #fafbfb;
+  --app-surface-3: #eff1f3;
+  --app-accent: #475569;
+  --app-accent-strong: #3b4759;
+  --app-accent-contrast: #ffffff;
+  --app-accent-glow: rgba(71, 85, 105, 0.15);
+  --app-accent-shadow: rgba(51, 65, 85, 0.25);
+  --app-accent-border: rgba(71, 85, 105, 0.4);
+  --app-accent-ink: #475569;
+}
+.app-container[data-accent="graphite"].night-mode {   /* الرمادي — ليلي */
+  --app-accent: #b6c2d1;
+  --app-accent-strong: #9fadbf;
+  --app-accent-contrast: #0b1117;
+  --app-accent-glow: rgba(182, 194, 209, 0.25);
+  --app-accent-shadow: rgba(182, 194, 209, 0.25);
+  --app-accent-border: rgba(182, 194, 209, 0.35);
+  --app-accent-ink: #b6c2d1;
+}
+.app-container[data-accent="graphite"] {
+  --app-accent-deep: #334155;
+  --app-accent-deep-hover: #43526a;
+  --app-accent-deep-soft: rgba(51, 65, 85, 0.2);
+  --app-accent-deep-contrast: #ffffff;
+  --app-menu-grad-from: #43526a;
+  --app-menu-grad-to: #334155;
+  --app-save-grad-from: #43526a;
+  --app-save-grad-to: #334155;
+  --counter-ring-color: var(--app-accent-ink);
+}
+html:has(body[data-accent="graphite"]:not(.night-mode)),
+body[data-accent="graphite"]:not(.night-mode),
+body[data-accent="graphite"]:not(.night-mode) #root {
+  background-color: #f5f6f7;
 }
 
 /* لحظة تبديل اللون أو الوضع (useAppTheme): بلا حركات، فيتبدّل كلّ شيء معاً */
