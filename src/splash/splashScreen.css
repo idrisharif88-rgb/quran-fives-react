@@ -8,7 +8,7 @@
   direction: rtl;
   font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
   transition: opacity 350ms ease-out;
-  --verse-globe-size: 64px;
+  --splash-globe-size: 64px;
 }
 .splash-intro--leaving { opacity: 0; pointer-events: none; }
 

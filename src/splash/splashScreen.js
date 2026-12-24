@@ -4,7 +4,7 @@ import { splashThemeById, SPLASH_RECITATION } from '../constants/splashThemes';
 import { readSplashPrefs, tellNativeSplashColor, SPLASH_REPLAY_EVENT, splashBackRef } from '../utils/splashPrefs';
 import '../styles/fonts.css';
 import '../styles/tokens.css';   // الشاشة الأولى تُرسم قبل App
-import '../components/VerseGlobe/VerseGlobe.css';
+import './splashGlobe.css';
 import './splashScreen.css';
 
 // شاشة البداية بلا React: تُرسم وتبدأ تلاوتها قبل أن يُحمَّل التطبيق الثقيل (boot.js).

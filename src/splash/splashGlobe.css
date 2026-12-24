@@ -1,0 +1,58 @@
+/* أرض «5» المتحرّكة في شاشة البداية وحدها (splashArt.js) */
+.splash-globe {
+  position: relative;
+  display: inline-block;
+  width: var(--splash-globe-size, 57px);
+  height: var(--splash-globe-size, 57px);
+  vertical-align: middle;
+  margin-inline-start: 4px;
+  animation: splash-globe-enter 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.splash-globe svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.splash-globe-star {
+  transform-origin: 21px 21px;
+  animation: splash-globe-spin 12s linear infinite;
+}
+
+.splash-globe-land {
+  animation: splash-globe-drift 6s linear infinite;
+}
+
+.splash-globe-orbit {
+  fill: none;
+  stroke-linecap: round;
+  animation: splash-globe-run linear infinite;
+}
+
+.splash-globe-number {
+  font-family: var(--app-font-family, 'Tajawal', sans-serif);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  fill: #ffffff;
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.35);
+  stroke-width: 0.8px;
+}
+
+@keyframes splash-globe-spin { to { transform: rotate(360deg); } }
+@keyframes splash-globe-drift { to { transform: translateX(-24px); } }
+@keyframes splash-globe-run { to { stroke-dashoffset: -120; } }
+@keyframes splash-globe-enter {
+  from { transform: scale(0.3) rotate(-90deg); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-globe,
+  .splash-globe-star,
+  .splash-globe-land,
+  .splash-globe-orbit { animation: none; }
+}

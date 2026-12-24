@@ -117,7 +117,7 @@ export default function TextDisplay({ verses, cornerNumber, cornerAction, cardCl
           {!isBack && (
             <div className="verse-corner-number" aria-hidden="true">
               {shine && cornerNumber != null
-                ? <VerseGlobe number={cornerNumber} lines={false} className="verse-corner-globe" />
+                ? <VerseGlobe number={cornerNumber} className="verse-corner-globe" />
                 : cornerNumber ?? ''}
             </div>
           )}
