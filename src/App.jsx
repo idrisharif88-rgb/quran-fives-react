@@ -101,6 +101,7 @@ import WelcomeToast from './components/WelcomeToast';
 import AdminUsersPage from './components/AdminUsers/AdminUsersPage';
 import useCounterRangeEdit from './hooks/useCounterRangeEdit';
 import usePageStartNumbers from './hooks/usePageStartNumbers';
+import NightPrayerPage from './components/NightPrayer/NightPrayerPage';
 import VersesReadPage from './components/VersesRead/VersesReadPage';
 import VirtuesPage from './components/Virtues/VirtuesPage';
 import AmuletsPage from './components/Virtues/AmuletsPage';
@@ -296,6 +297,9 @@ function App() {
   const closeKhatmaProgress = useCallback(() => setIsKhatmaProgressOpen(false), []);
   // المكتبة و«وثائقي» تُفتحان من «المزيد»: الإغلاق يعود إليها لا إلى الخماسيات (ملاحظتا التجربة 2 و3)
   const closeLibrary = useCallback(() => { setIsLibraryOpen(false); setIsMoreMenuOpen(true); }, []);
+  const [isNightPrayerOpen, setIsNightPrayerOpen] = useState(false);   // «قيام الليل»
+  const nightPrayerBackRef = useRef(null);
+  const closeNightPrayer = useCallback(() => { setIsNightPrayerOpen(false); setIsMoreMenuOpen(true); }, []);
   const closeDocs = useCallback(() => { setIsDocsOpen(false); setIsMoreMenuOpen(true); }, []);
   // جلسات الجزء (المصدر: محلي، append-only، تُرفع مع المزامنة)
   const [sessions, setSessions] = useState(initial.sessions);
@@ -355,6 +359,7 @@ function App() {
   // ميزات المالك تُفتح لغيره بإذن في «المستخدمون» (2026-12-14)؛ السجلّان يبقيان للمالك
   const canDocs = Boolean(account && (accountStatus?.docs || accountStatus?.admin));
   const canNotebook = Boolean(account && (accountStatus?.notebook || accountStatus?.admin));
+  const canNightPrayer = Boolean(account && (accountStatus?.nightPrayer || accountStatus?.admin));
   const canFiqh = Boolean(account && (accountStatus?.fiqh || accountStatus?.admin));
   const canLibrary = Boolean(account && accountStatus?.library);   // «المكتبة» بإذن المشرف (والمشرف دائماً)   // بإذن المشرف: حفظ ⇄ خماسيات بلا خروج
   const hifzHome = useHifzHome();
@@ -1395,7 +1400,7 @@ function App() {
   useHardwareBack(backHandlerRef, {
     signOutBackRef, driveOfferBackRef, noteEditorBackRef, webUpdateBackRef, celebrationBackRef, scaleBackRef, splashSettingsBackRef,
     welcomeBackRef, contactBackRef, cornerNavBackRef, reviewRecordingsBackRef, counterMarksBackRef, adminUsersBackRef, hifzBackRef,
-    mushafBackRef, notebookBackRef, errorLogBackRef, securityLogBackRef, versesReadBackRef, amuletsBackRef, virtuesBackRef,
+    mushafBackRef, notebookBackRef, errorLogBackRef, securityLogBackRef, versesReadBackRef, nightPrayerBackRef, amuletsBackRef, virtuesBackRef,
     libraryBackRef, agentBackRef, docsBackRef, ijazatBackRef, counterSessionBackRef, returnToCounterRef,
     startupSyncChoice, needsSectionChoice: appSection.needsChoice, isAdminUsersOpen, setIsAdminUsersOpen, counterConfirm, setCounterConfirm,
     isResultsOpen, setIsResultsOpen, setActiveResultSession, isLapSheetOpen, setIsLapSheetOpen, isHifzOpen, isSyncPanelOpen, closeSyncPanel,
@@ -1449,7 +1454,7 @@ function App() {
   // «المزيد»: كلّ صفّ وما يفتحه (components/MoreMenu/moreMenuActions.js)
   const pickMoreOption = (option) => runMoreMenuOption(option, {
     closeKeyboard: mainKeyboard.closeKeyboard, setIsMoreMenuOpen, setIsFontMenuOpen, setViewMode, setIsMushafOpen,
-    setIsVersesReadOpen, setIsKhatmaListOpen, setIsIjazatOpen, setIsSavedSessionsOpen, setIsNotebookOpen, setIsErrorLogOpen,
+    setIsVersesReadOpen, setIsNightPrayerOpen, setIsKhatmaListOpen, setIsIjazatOpen, setIsSavedSessionsOpen, setIsNotebookOpen, setIsErrorLogOpen,
     setIsSecurityLogOpen, setIsVirtuesOpen, setIsAmuletsOpen, setIsDocsOpen, setIsLibraryOpen, setIsAgentOpen, setIsFiqhOpen,
     setIsFalOpen, setIsSearchOpen, setSurahFivesIndex, setIsNightMode, setAccentTheme, nextAccentTheme, setIsAudioSettingsOpen,
     setIsContactOpen, setIsSplashSettingsOpen, setIsScaleOpen, setActiveSurahNamesQuiz, setIsUserManualOpen, setIsQRSyncOpen,
@@ -1604,7 +1609,7 @@ function App() {
       <UpperActions {...{
         isQuizMode, viewMode, isPageStartsMode, isPageEndsMode, isNightCounterMode, isSurahFivesMode,
         setViewMode, pageStartNumbers, backHandlerRef, moreMenuRef, isMoreMenuOpen, setIsMoreMenuOpen,
-        setIsFontMenuOpen, setIsPageStartsMenuOpen, setIsAyahMenuOpen, canFiqh, canNotebook, canDocs,
+        setIsFontMenuOpen, setIsPageStartsMenuOpen, setIsAyahMenuOpen, canNightPrayer, canFiqh, canNotebook, canDocs,
         isOwner, canLibrary, canAgent, canVirtues, isNightMode, accentTheme, pickMoreOption, isFontMenuOpen,
         fontSize, setFontSize, fontFamily, setFontFamily, fontWeight, setFontWeight, fontColor, setFontColor,
         pageStartsMenuRef, isPageStartsMenuOpen, pageStartsOptions, handlePageStartsOptionClick, ayahMenuRef,
@@ -2048,6 +2053,7 @@ function App() {
       {isDocsOpen && canDocs && <DocsScreen onClose={closeDocs} backRef={docsBackRef} onAsk={canAgent ? (text) => { setAgentDraft(text); setIsAgentOpen(true); } : undefined} />}
       {isAgentOpen && canAgent && <AgentScreen initialQuestion={agentDraft} onClose={() => { setIsAgentOpen(false); setAgentDraft(''); }} backRef={agentBackRef} isOwner={isOwner} onJump={(surah, ayah) => { setCurrentIndex(indexForSurahAyah(surah, ayah, stepSize)); setViewMode('khmasiyat'); setIsAgentOpen(false); }} />}
       {isVersesReadOpen && <VersesReadPage onClose={closeVersesRead} backRef={versesReadBackRef} />}
+      {isNightPrayerOpen && canNightPrayer && <NightPrayerPage onClose={closeNightPrayer} backRef={nightPrayerBackRef} />}
       {isVirtuesOpen && canVirtues && <VirtuesPage onClose={closeVirtues} backRef={virtuesBackRef} />}
       {isAmuletsOpen && canVirtues && (
         <AmuletsPage

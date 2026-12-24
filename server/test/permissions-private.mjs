@@ -99,3 +99,11 @@ test('الكتب الخاصّة بإذن privateBooks، وأبواب الكتا�
   assert.equal(c.chapters[0].passageId, c.first);
   assert.equal(c.chapters[1].page, 2);
 });
+
+test('قيام الليل: مغلق حتى يفتحه المالك من «المستخدمون»، والمالك دائماً', async () => {
+  assert.equal((await get('/api/auth/me', owner)).json.nightPrayer, true);
+  assert.equal((await get('/api/auth/me', reader)).json.nightPrayer, false);
+  await accounts.setPermission('reader', 'nightPrayer', true);
+  assert.equal((await get('/api/auth/me', reader)).json.nightPrayer, true);
+  assert.equal((await accounts.list()).find((a) => a.user === 'reader').nightPrayer, true);
+});

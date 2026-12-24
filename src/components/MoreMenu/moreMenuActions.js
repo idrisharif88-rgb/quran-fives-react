@@ -8,6 +8,7 @@ export function runMoreMenuOption(option, a) {
     'المصحف': () => a.setIsMushafOpen(true),
     'العداد': () => a.setViewMode('night-counter'),
     'الآيات المقروءة': () => a.setIsVersesReadOpen(true),
+    'قيام الليل': () => a.setIsNightPrayerOpen(true),
     'ختماتي': () => a.setIsKhatmaListOpen(true),
     'إجازاتي': () => a.setIsIjazatOpen(true),
     'المحفوظات': () => a.setIsSavedSessionsOpen(true),

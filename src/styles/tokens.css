@@ -28,6 +28,10 @@
   --r-xl: 22px;
   --r-pill: 999px;
 
+  /* «made up» status (قضاء): the same yellow and dark ink in every theme, 9:1 */
+  --c-makeup: #f5c542;
+  --c-makeup-ink: #2b2000;
+
   /* neutral shadows: cards, menus, sheets */
   --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.12);
   --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.14);

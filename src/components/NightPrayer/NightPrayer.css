@@ -1,0 +1,62 @@
+/* «قيام الليل»: صفحة كاملة فوق التطبيق، تحت ModalDialog (13500) */
+.np-page {
+  position: fixed; inset: 0; z-index: 13300; display: flex; flex-direction: column;
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--app-bg); color: var(--app-text); font-family: 'Tajawal', sans-serif;
+}
+.np-page button { font-family: inherit; cursor: pointer; }
+.np-page button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.np-page h2, .np-page h3 { margin: 0; color: var(--app-text-strong); font-weight: 800; }
+.np-page h2 { font-size: var(--fs-2xl); }
+.np-page h3 { font-size: var(--fs-xl); }
+
+.np-bar { display: flex; align-items: center; gap: 6px; padding: 10px 10px 6px; }
+.np-icon-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--r-pill); background: none; color: var(--app-text); }
+.np-icon-btn:disabled { opacity: 0.25; cursor: default; }
+.np-scroll {
+  flex: 1; min-height: 0; overflow-y: auto; width: 100%; max-width: 560px; margin: 0 auto; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 12px; padding: 8px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+.np-scroll > * { flex-shrink: 0; }
+.np-card { margin: 0; padding: 14px; border: 1px solid var(--app-border); border-radius: var(--r-xl); background: var(--app-surface); }
+.np-hint { margin: 2px 0 0; font-size: var(--fs-base); color: var(--app-muted); }
+
+/* الأجوبة */
+.np-answers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.np-answer { min-height: 58px; padding: 4px; border: 1px solid var(--app-border-strong); border-radius: var(--r-lg); background: var(--app-surface-2); color: var(--app-text); font-size: var(--fs-md); font-weight: 700; line-height: 1.25; }
+.np-answer.is-prayed[aria-pressed="true"], .np-day.is-prayed { background: var(--app-accent-deep); border-color: var(--app-accent-deep); color: var(--app-accent-deep-contrast); }
+.np-answer.is-qada[aria-pressed="true"], .np-day.is-qada { background: var(--c-makeup); border-color: var(--c-makeup); color: var(--c-makeup-ink); }
+.np-answer.is-missed[aria-pressed="true"] { background: var(--app-muted); border-color: var(--app-muted); color: var(--app-surface); }
+
+/* الأعداد */
+.np-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); text-align: center; }
+.np-stats > div { display: flex; flex-direction: column-reverse; }
+.np-stats dt { font-size: var(--fs-sm); color: var(--app-muted); }
+.np-stats dd { margin: 0; font-size: var(--fs-3xl); font-weight: 800; color: var(--app-text-strong); font-variant-numeric: tabular-nums; }
+
+/* التقويم */
+.np-month { display: flex; align-items: center; justify-content: space-between; }
+.np-month + .np-hint { text-align: center; }
+.np-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 10px; text-align: center; }
+.np-grid small { font-size: var(--fs-sm); color: var(--app-muted); }
+.np-day { height: 44px; padding: 0; border: 1px solid var(--app-border); border-radius: var(--r-md); background: none; color: var(--app-text); font-size: var(--fs-lg); font-weight: 700; line-height: 1.1; }
+.np-day em { display: block; font-style: normal; font-size: var(--fs-sm); line-height: 1; }
+.np-day.is-missed { border: 2px solid var(--app-muted); }
+.np-day.is-open { border: 2px dashed var(--app-accent-ink); }
+.np-day.is-now { outline: 3px solid var(--app-accent-ink); outline-offset: 1px; }
+.np-day:disabled { border-color: transparent; color: var(--app-muted); opacity: 0.55; cursor: default; }
+
+/* المنبّه */
+.np-time { width: 100%; height: 54px; margin-top: 10px; padding: 2px 14px 0; box-sizing: border-box; border: 1px solid var(--app-border-strong); border-radius: var(--r-lg); background: var(--app-input-bg); color: var(--app-input-text); color-scheme: light; font: inherit; font-size: var(--fs-3xl); font-weight: 800; direction: ltr; }
+.np-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin: 10px 0; }
+.np-days button { height: 44px; padding: 0; border: 1px solid var(--app-border-strong); border-radius: var(--r-md); background: none; color: var(--app-text); font-size: var(--fs-base); font-weight: 700; }
+.np-days button[aria-pressed="true"] { background: var(--app-accent-deep); border-color: var(--app-accent-deep); color: var(--app-accent-deep-contrast); }
+
+.np-primary { width: 100%; min-height: 50px; border: 0; border-radius: var(--r-xl); background: var(--app-accent-deep); color: var(--app-accent-deep-contrast); font-size: var(--fs-lg); font-weight: 700; }
+.np-primary:disabled { opacity: 0.5; cursor: default; }
+.np-link { width: 100%; min-height: 44px; border: 0; border-radius: var(--r-md); background: none; color: var(--app-accent-ink); font-size: var(--fs-md); font-weight: 700; }
+
+.np-scrim { position: absolute; inset: 0; z-index: 1; display: flex; align-items: flex-end; justify-content: center; background: var(--app-overlay); }
+.np-sheet { width: 100%; max-width: 560px; box-sizing: border-box; padding: 20px 16px calc(14px + env(safe-area-inset-bottom, 0px)); border-radius: var(--r-xl) var(--r-xl) 0 0; background: var(--app-surface); }
+.np-toast { position: absolute; z-index: 2; inset: auto 16px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 528px; min-height: 48px; margin: 0 auto; padding: 4px 16px; box-sizing: border-box; border-radius: var(--r-lg); background: var(--app-tooltip-bg); color: var(--app-tooltip-text); box-shadow: var(--shadow-3); font-size: var(--fs-md); }
+.np-toast button { min-height: 44px; padding: 0 8px; border: 0; background: none; color: inherit; font-size: var(--fs-md); font-weight: 800; text-decoration: underline; }

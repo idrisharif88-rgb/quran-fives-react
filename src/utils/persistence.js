@@ -24,6 +24,7 @@ export const SYNCED_LOCAL_KEYS = [
   'quran-fives-library-places-v1',     // «تابع القراءة»: آخر موضع في كلّ كتاب (libraryPlaces.js)
   'quran-fives-verses-read-v1',        // الآيات المقروءة كل يوم في العدّاد (versesRead.js)
   'quran-fives-read-ranges-v1',        // الآيات المقروءة بأعيانها منذ الختمة (readRanges.js)
+  'quran-fives-night-prayer-v1',       // «قيام الليل»: جواب كلّ ليلة (nightPrayer.js)
   'quran-fives-keep-lap-v1',           // «أبقِ الجولة» في ساعة الحفظ (useStopwatch) — تركب مع الرفعة التالية
 ];
 export const LOCAL_SYNC_EVENT = 'quran-fives-local-sync';

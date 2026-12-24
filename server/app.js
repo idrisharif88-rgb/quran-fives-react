@@ -157,6 +157,7 @@ export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpO
       docsOcr: req.isAdmin || permissions.docsOcr,
       notebook: req.isAdmin || permissions.notebook,
       fiqh: req.isAdmin || permissions.fiqh,
+      nightPrayer: req.isAdmin || permissions.nightPrayer,
       privateBooks: req.isAdmin || permissions.privateBooks,
     });
   });

@@ -9,6 +9,7 @@ export const MORE_MENU_ICON_FOR = {
   'الآيات المقروءة': 'book_open_check',
   'المحفوظات': 'bookmarks',
   'إجازاتي': 'award',
+  'قيام الليل': 'moon_star',
   'فقهيات': 'gavel',
   'دفتر التحديثات': 'notebook_pen',
   'سجل الأخطاء': 'bug',

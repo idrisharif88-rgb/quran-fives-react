@@ -159,6 +159,7 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
                 runOnUiThread(() -> MainActivity.this.finish());
             }
         }, "AndroidApp");
+        this.bridge.getWebView().addJavascriptInterface(new PhoneAlarm(this), "AndroidAlarm");   // منبّه القيام
     }
 
     // مع edge-to-edge تصبح أشرطة النظام شفافة، فلوّن أيقوناتها بما يناسب خلفية الوضع

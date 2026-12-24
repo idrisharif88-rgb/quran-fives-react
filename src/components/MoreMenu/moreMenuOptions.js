@@ -1,9 +1,10 @@
 import { ACCENT_THEME_LABEL } from '../../constants/themes';
 
 // صفوف «المزيد» بترتيبها، حسب صلاحيات الحساب والمنصّة. نُقلت من App.jsx (2026-12-21).
-export function moreMenuOptions({ canFiqh, canNotebook, canDocs, isOwner, canLibrary, canAgent, canVirtues, isNative }) {
+export function moreMenuOptions({ canNightPrayer, canFiqh, canNotebook, canDocs, isOwner, canLibrary, canAgent, canVirtues, isNative }) {
   return [
     'المصحف', 'العداد', 'ختماتي', 'الآيات المقروءة', 'المحفوظات', 'إجازاتي',
+    ...(canNightPrayer ? ['قيام الليل'] : []),
     ...(canFiqh ? ['فقهيات'] : []),
     ...(canNotebook ? ['دفتر التحديثات'] : []),
     ...(canDocs ? ['وثائقي'] : []),
