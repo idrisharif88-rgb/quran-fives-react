@@ -108,6 +108,7 @@ export default function CounterScreen({
       <ReviewRecorder page={activeNightCounter?.value ?? 0} backRef={reviewRecordingsBackRef} />
       <CounterVerseSession
         page={activeNightCounter?.value ?? 0}
+        counter={activeNightCounter}
         backRef={counterSessionBackRef}
         switchRef={counterSwitchRef}
         readSinceAt={lastKhatmaTime(khatmaList)}
