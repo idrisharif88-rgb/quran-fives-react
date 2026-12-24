@@ -337,7 +337,7 @@ function App() {
   // ملاحظات الآيات المكتوبة باليد (ظهر البطاقة) — مفتاحها سورة:آية
   const pageStartNumbers = usePageStartNumbers();   // «بدايات الصفحات»: رقم الآية ظاهر دائماً أو باللمس
   const verseStyle = useVerseStyle();   // بطاقة الآيات: نصّ أو مصحف مدني
-  const { verseNotes, saveNote: saveVerseNote, mergeNotes: mergeVerseNotes, flippedCardKey, setFlippedCardKey } = useVerseNotes(persistedAppState.verseNotes);
+  const { verseNotes, replaceNotes: replaceVerseNotes, saveNote: saveVerseNote, mergeNotes: mergeVerseNotes, flippedCardKey, setFlippedCardKey } = useVerseNotes(persistedAppState.verseNotes);
   const [activeSurahNamesQuiz, setActiveSurahNamesQuiz] = useState(false);
   const [isUserManualOpen, setIsUserManualOpen] = useState(false);
   // مرساة الموضع قبل دخول مراجعة المثبتات { mode, index } للعودة إليه لاحقاً
@@ -683,9 +683,15 @@ function App() {
   const {
     syncUnlocked, syncFailed, isSyncing, setSyncCheckNonce, isSyncPanelOpen, setIsSyncPanelOpen, resetSyncPanel,
     syncNowResult, remoteSyncInfo, startupSyncChoice, startupSyncBusy, startupSyncError,
-    handleStartupFresh, handleStartupPush, handleStartupLater, handleSyncRetry, handleSyncNow, runSyncCheck, runCloudPush,
+    handleStartupFresh, handleStartupPush, handleStartupLater, handleSyncRetry, handleSyncNow, runSyncCheck, runCloudPush, liveArrivedRef,
   } = useCloudSync({
     account, auth, signOut, setAccountStatus, lastSnapshotRef, cloudSyncReadyRef, cloudPushBusyRef,
+    liveSetters: {
+      setStarredByStep, setNightCounters, setStopwatchTargetSeconds, setStopwatchTargetInput, setStopwatchBestAvgMs, setStopwatchBestJuzMs,
+      setStarredPages, setStarredPageEnds, setFontSize, setFontFamily, setFontWeight, setFontColor, setQuranicWondersNotes,
+      setVerseNotes: replaceVerseNotes, setHifz: hifz.replace, setHifzContacts: hifzContacts.replace, setIjazat: ijazatStore.replace,
+      setAccentTheme, setSessions,
+    },
   });
 
   // حفظ الحالة على الجهاز ورفعها عند كل تغيير (appSnapshot.js: ما يُحفظ وما لا يُطلق الرفع)
@@ -695,7 +701,7 @@ function App() {
     activeAyahTest, activePageStartsTest, currentPageIndex, currentPageEndIndex, starredPages, starredPageEnds,
     fontSize, fontFamily, fontWeight, fontColor, quranicWondersNotes, verseNotes, mushafPage,
     hifz: hifz.program, hifzContacts: hifzContacts.state, ijazat: ijazatStore.ijazat, isNightMode, accentTheme, sessions,
-  }, { localSyncTick, lastSnapshotRef, cloudSyncReadyRef, runCloudPush });
+  }, { localSyncTick, lastSnapshotRef, cloudSyncReadyRef, runCloudPush, liveArrivedRef });
 
   useAppTheme(isNightMode, accentTheme);
 

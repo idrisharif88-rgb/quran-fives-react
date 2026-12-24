@@ -1,16 +1,18 @@
 import { useState, useCallback, useMemo } from 'react';
 import { makeContact, sanitizeContacts } from '../utils/hifzContacts';
 
+const clean = (saved) => ({
+  contacts: sanitizeContacts(saved?.contacts),
+  askedIndex: Number.isInteger(saved?.askedIndex) ? saved.askedIndex : null,
+});
+
 /**
  * جهات اتصال الشيوخ + لأيّ آية فُتحت محادثة تنتظر التأكيد.
  * @param persisted { contacts, askedIndex } المخزّنة
  * @returns { state, add, remove, markAsked } — state هو ما يُحفظ ويُزامن
  */
 export default function useHifzContacts(persisted) {
-  const [state, setState] = useState(() => ({
-    contacts: sanitizeContacts(persisted?.contacts),
-    askedIndex: Number.isInteger(persisted?.askedIndex) ? persisted.askedIndex : null,
-  }));
+  const [state, setState] = useState(() => clean(persisted));
 
   // يعيد false إن كانت البيانات ناقصة
   const add = useCallback((draft) => {
@@ -29,5 +31,8 @@ export default function useHifzContacts(persisted) {
     setState((prev) => ({ ...prev, askedIndex: verseIndex }));
   }, []);
 
-  return useMemo(() => ({ state, add, remove, markAsked }), [state, add, remove, markAsked]);
+  // نسخة وصلت من جهاز آخر (المزامنة الحيّة)
+  const replace = useCallback((saved) => setState(clean(saved)), []);
+
+  return useMemo(() => ({ state, add, remove, markAsked, replace }), [state, add, remove, markAsked, replace]);
 }

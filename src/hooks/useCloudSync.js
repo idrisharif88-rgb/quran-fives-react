@@ -9,13 +9,16 @@ import { APP_STORAGE_KEY, loadStoredState, removeStoredState } from '../utils/pe
 import { REOPEN_SYNC_PANEL_KEY } from './useSignOut';
 import useSyncRecovery from './useSyncRecovery';
 import useResumeSync from './useResumeSync';
+import useLiveSync from './useLiveSync';
+import { pullLive } from '../utils/liveSync';
+import { applyLiveState } from '../utils/applyLiveState';
 
 /**
  * مزامنة حالة التطبيق مع الخادم: الفحص والدمج، الرفع، قرار أوّل فتح، ولوحة المزامنة.
  * نُقل من App.jsx كما هو (الخطوة 8، 2026-12-22). تبقى في App: لقطة الحالة وأثر الرفع عند كل تغيير
  * (بعد هذا الخطّاف بالترتيب: اللقطة ثم الرفع)، والمراجع الثلاثة لأنّ الخروج (useSignOut) يقرؤها قبله.
  */
-export default function useCloudSync({ account, auth, signOut, setAccountStatus, lastSnapshotRef, cloudSyncReadyRef, cloudPushBusyRef }) {
+export default function useCloudSync({ account, auth, signOut, setAccountStatus, lastSnapshotRef, cloudSyncReadyRef, cloudPushBusyRef, liveSetters }) {
   const [syncFailed, setSyncFailed] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncCheckNonce, setSyncCheckNonce] = useState(0);   // يعيد فحص الفتح («تحقّق الآن»)
@@ -39,6 +42,7 @@ export default function useCloudSync({ account, auth, signOut, setAccountStatus,
   const [syncDeferred, setSyncDeferred] = useState(false);          // «لاحقاً»: لا نعيد السؤال من أنفسنا
   const cloudPushSeqRef = useRef(0);
   const cloudPushPendingRef = useRef(null); // آخر لقطة وصلت أثناء الانشغال، تُرفع بعده
+  const liveArrivedRef = useRef(false);     // اللقطة التالية وصلت من جهاز آخر: لا تُرفع (useAppSnapshot)
 
   // المزامنة التلقائية (autoSync.js): عند الفتح، وعند العودة إلى التطبيق، وبالسحب للتحديث.
   // تحدّث صلاحيات الحساب (fetchMe) ثم تدمج نسختي الجهاز والسحابة بلا سؤال. جهاز بلا محتوى
@@ -81,8 +85,39 @@ export default function useCloudSync({ account, auth, signOut, setAccountStatus,
     } finally {
       cloudPushBusyRef.current = false;
       setIsSyncing(false);
+      flushPending();
     }
   };
+
+  // ما عُدّل أثناء فحصٍ يُرفع بعده، ولا ينتظر التعديل التالي
+  const flushPending = () => {
+    const pending = cloudPushPendingRef.current;
+    cloudPushPendingRef.current = null;
+    if (pending && cloudSyncReadyRef.current) runCloudPush(pending);
+  };
+
+  // المزامنة الحيّة (liveSync.js): ما كتبه جهاز آخر يظهر والتطبيق مفتوح، بلا إعادة تحميل ولا تغيير
+  // موضع القارئ. تعيد false حين تعذّر السؤال (مهلة أطول)؛ العطل لا يُعلن هنا، فالرفع والفتح يعلنانه.
+  const runLiveCheck = async () => {
+    if (!cloudSyncReadyRef.current || cloudPushBusyRef.current) return true;
+    cloudPushBusyRef.current = true;
+    try {
+      const result = await pullLive(() => lastSnapshotRef.current);
+      if (result) {
+        cloudPushPendingRef.current = null;   // دخل في الدمج
+        liveArrivedRef.current = !result.push;
+        applyLiveState(result, liveSetters);
+        return 'merged';
+      }
+      return true;
+    } catch {
+      return false;
+    } finally {
+      cloudPushBusyRef.current = false;
+      flushPending();
+    }
+  };
+  useLiveSync(SYNC_ENABLED && syncUnlocked, runLiveCheck);
 
   useEffect(() => {
     // المزامنة لا تعمل إلا بعد دخول المستخدم بحسابه (syncUnlocked)
@@ -152,11 +187,12 @@ export default function useCloudSync({ account, auth, signOut, setAccountStatus,
     cloudPushBusyRef.current = true;
     const token = ++cloudPushSeqRef.current;
     setIsSyncing(true);
+    let conflict = false;
     pushLocal(snapshot)
       .then(() => { if (token === cloudPushSeqRef.current) setSyncFailed(false); })
       .catch((e) => {
-        // تعارض: جهاز آخر كتب بعدنا. يُدمج تلقائياً بعد انتهاء هذه الرفعة (runSyncCheck)
-        if (e?.status === 409) { cloudPushPendingRef.current = null; setSyncCheckNonce(n => n + 1); return; }
+        // تعارض: جهاز آخر كتب بعدنا. يُدمج في مكانه بعد انتهاء هذه الرفعة، وإن تعذّر ففحص الفتح
+        if (e?.status === 409) { cloudPushPendingRef.current = null; conflict = true; return; }
         if (e?.status !== 401 && e?.status !== 403) logError('sync', e, 'runCloudPush');
         if (e?.status === 401) signOut();   // الخادم رفض بيانات الدخول
         if (e?.status === 403) setSyncCheckNonce(n => n + 1);   // سُحبت الموافقة: أعد فحص الحالة
@@ -166,10 +202,8 @@ export default function useCloudSync({ account, auth, signOut, setAccountStatus,
       .finally(() => {
         cloudPushBusyRef.current = false;
         if (token === cloudPushSeqRef.current) setIsSyncing(false);
-        // ما تجمّع أثناء الانشغال يُرفع الآن بأساس محدّث من الرفعة السابقة
-        const pending = cloudPushPendingRef.current;
-        cloudPushPendingRef.current = null;
-        if (pending) runCloudPush(pending);
+        if (conflict) { runLiveCheck().then((done) => { if (done !== 'merged') setSyncCheckNonce(n => n + 1); }); return; }
+        flushPending();   // ما تجمّع أثناء الانشغال، بأساس محدّث من الرفعة السابقة
       });
   };
 
@@ -221,6 +255,6 @@ export default function useCloudSync({ account, auth, signOut, setAccountStatus,
   return {
     syncUnlocked, syncFailed, isSyncing, setSyncCheckNonce, isSyncPanelOpen, setIsSyncPanelOpen, resetSyncPanel,
     syncNowResult, remoteSyncInfo, startupSyncChoice, startupSyncBusy, startupSyncError,
-    handleStartupFresh, handleStartupPush, handleStartupLater, handleSyncRetry, handleSyncNow, runSyncCheck, runCloudPush,
+    handleStartupFresh, handleStartupPush, handleStartupLater, handleSyncRetry, handleSyncNow, runSyncCheck, runCloudPush, liveArrivedRef,
   };
 }

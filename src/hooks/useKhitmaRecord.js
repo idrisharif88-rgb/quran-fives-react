@@ -4,7 +4,9 @@ import { SYNC_ENABLED } from '../utils/syncConfig';
 import { deepEqual } from '../utils/syncMerge';
 import { clearKhitmaCache, mergeKhitma, readKhitmaCache, syncKhitma, writeKhitmaCache } from '../utils/khitmaSync';
 import useSyncRecovery from './useSyncRecovery';
+import useLiveSync from './useLiveSync';
 
+const LIVE_MS = 60 * 1000;
 const PUSH_DELAY_MS = 1500;   // تجميع التعديلات المتتابعة في رفعة واحدة
 
 // عطل شبكة أو خادم يُصلحه الوقت، بخلاف رفض الدخول (401) والموافقة (403)
@@ -116,6 +118,9 @@ export default function useKhitmaRecord({ account, signOut, isKhatmaListOpen }) 
   }, [khatmaList, khitmaUnlocked, loadKhitmaWithCreds, enqueue]);
 
   useSyncRecovery(SYNC_ENABLED && needsRetry && Boolean(account), () => loadKhitmaWithCreds(account, { silent: true }));
+
+  // ختمة سُجّلت على جهاز آخر تظهر والتطبيق مفتوح
+  useLiveSync(SYNC_ENABLED && khitmaUnlocked && !needsRetry && Boolean(account), () => loadKhitmaWithCreds(account, { silent: true }), LIVE_MS);
 
   return { khatmaList, setKhatmaList, khitmaUnlocked, khitmaAuthError, khitmaLoading, loadKhitmaWithCreds };
 }

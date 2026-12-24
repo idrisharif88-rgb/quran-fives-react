@@ -74,5 +74,8 @@ export default function useHifz(persisted) {
 
   const method = program ? { taps: methodTaps(program), checked: methodChecked(program) } : { taps: 0, checked: 0 };
 
-  return { program, today, plan, celebrate, inSession, method, actions };
+  // نسخة وصلت من جهاز آخر (المزامنة الحيّة)
+  const replace = useCallback((saved) => setProgram(loadProgram(saved)), []);
+
+  return { program, replace, today, plan, celebrate, inSession, method, actions };
 }
