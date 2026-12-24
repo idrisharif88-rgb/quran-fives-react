@@ -69,7 +69,7 @@ export async function checkWebUpdate() {
 }
 
 // تبقى: التلاوات المنزّلة وصفحات المصحف — محتوى لا نسخة من الموقع
-const KEEP_CACHES = new Set(['quran-audio-cache', 'mushaf-pages']);
+const KEEP_CACHES = new Set(['quran-audio-cache', 'mushaf-pages', 'skins']);
 
 /**
  * يمسح ملفات الموقع المخزّنة وعامل الخدمة ثم يعيد التحميل من الخادم.

@@ -9,7 +9,7 @@ import baseline from './designTokens.baseline.json';
 // After removing some, refresh the baseline: UPDATE_DESIGN_BASELINE=1 npx vitest run src/styles/designTokens.test.js
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
-const EXEMPT = new Set(['styles/fonts.css', 'styles/tokens.css', 'styles/themes.css']);   // generated, or where tokens are defined
+const EXEMPT = new Set(['styles/fonts.css', 'styles/tokens.css', 'styles/themes.css', 'styles/skins.css']);   // generated, or where tokens are defined
 
 const RULES = {
   colour: /#[0-9a-fA-F]{3,8}\b/g,

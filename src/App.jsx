@@ -119,7 +119,7 @@ import HomeButton from './components/HomeButton';
 import QuranFal from './components/QuranFal';
 import QuranSearch from './components/QuranSearch';
 import useAccentTheme from './hooks/useAccentTheme';
-import { ACCENT_THEME_LABEL, accentOf } from './constants/themes';
+import { ACCENT_THEME_LABEL, accentOf, isSkin } from './constants/themes';
 import useAppTheme from './hooks/useAppTheme';
 import useAppearance from './hooks/useAppearance';
 import { shareCounterResultsPdf } from './utils/counterPdf';
@@ -158,6 +158,7 @@ import './styles/tokens.css';
 import './App.css';
 // بعد App.css كي تعلو تشكيلة الذهبي على تعريفات الأخضر الافتراضية
 import './styles/themes.css';
+import './styles/skins.css';
 // مقاس واحد لأزرار الصفّ العلوي (بعد App.css كي يعلو عليه)
 import './styles/upperActions.css';
 // الشاشات القصيرة (لوحيّ أفقي): بطاقة الآيات لا تنضغط إلى لا شيء
@@ -1454,7 +1455,7 @@ function App() {
   }); };
 
   return (
-    <div className={`app-container ${isNightMode ? 'night-mode' : ''}${showFloatingHome ? ' has-home-btn' : ''}`} data-accent={accentTheme} style={{
+    <div className={`app-container ${isNightMode ? 'night-mode' : ''}${showFloatingHome ? ' has-home-btn' : ''}`} data-accent={accentTheme} data-skin={isSkin(accentTheme) || undefined} data-view={viewMode} style={{
       '--app-font-size': `${fontSize}px`,
       '--app-font-family': fontFamily,
       '--app-font-weight': fontWeight,
@@ -2079,8 +2080,8 @@ function App() {
         />
       )}
       {isFiqhOpen && canFiqh && (
-        <div style={{
-          position: 'fixed', inset: 0, background: 'var(--app-bg)',
+        <div className="app-page" style={{
+          position: 'fixed', inset: 0,
           zIndex: 11000, display: 'flex', flexDirection: 'column', fontFamily: 'inherit',
         }} dir="rtl">
 

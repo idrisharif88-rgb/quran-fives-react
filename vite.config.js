@@ -45,7 +45,12 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
+        // صور «جلد الحيوان»: لمن اختارها وحده
         runtimeCaching: [{
+          urlPattern: /\/assets\/(skin|thumb)-/,
+          handler: 'CacheFirst',
+          options: { cacheName: 'skins', expiration: { maxEntries: 12 }, cacheableResponse: { statuses: [200] } },
+        }, {
           urlPattern: /\/mushaf\//,
           handler: 'CacheFirst',
           options: {

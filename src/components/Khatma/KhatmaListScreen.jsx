@@ -26,8 +26,8 @@ export default function KhatmaListScreen({
   const sharingIndex = khatmaList.findIndex((k) => k.id === sharingKhatmaId);
   return (
     isKhatmaListOpen && (
-      <div style={{
-        position: 'fixed', inset: 0, background: 'var(--app-bg)',
+      <div className="app-page" style={{
+        position: 'fixed', inset: 0,
         zIndex: 11000, display: 'flex', flexDirection: 'column', fontFamily: 'inherit',
       }} dir="rtl">
         <div style={{

@@ -24,7 +24,7 @@ describe('app colours', () => {
   });
 
   it('an unknown colour (from a newer version) falls back to green', () => {
-    expect(isValidAccentTheme('tiger')).toBe(false);
-    expect(accentOf('tiger').id).toBe('green');
+    expect(isValidAccentTheme('zebra')).toBe(false);
+    expect(accentOf('zebra').id).toBe('green');
   });
 });

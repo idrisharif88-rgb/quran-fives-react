@@ -1,0 +1,176 @@
+/* «جلد الحيوان»: صورة فرو حقيقية (src/assets/skins) خلف التطبيق كلّه، وألوان الأزرار من الفرو نفسه.
+   الرئيسية: الجلد كاملاً، والنصّ على بطاقات. كلّ شاشة أخرى: الجلد نفسه تحت غشاء يُبقي النصّ مقروءاً،
+   وشريط فرو صريح أعلى الشاشة. شاشة كاملة جديدة تُضاف إلى القائمة أدناه (skins.test.js يذكّر). */
+
+/* ===== النمر المرقّط ===== */
+body[data-accent="leopard"] { --skin: url("../assets/skins/skin-leopard.webp"); }
+.app-container[data-accent="leopard"]:not(.night-mode) {
+  --app-bg: #ecd6aa;
+  --skin-veil: rgba(255, 250, 240, 0.84);
+  --app-surface: #fffaf0;
+  --app-surface-2: #fbf1dd;
+  --app-surface-3: #f5e7cb;
+  --app-text: #2a1c10;
+  --app-text-strong: #2a1c10;
+  --app-muted: #5c4630;
+  --app-border: #dcc698;
+  --app-border-strong: #cbb07a;
+  --app-accent: #8a5a1c;
+  --app-accent-strong: #744a14;
+  --app-accent-contrast: #ffffff;
+  --app-accent-glow: rgba(138, 90, 28, 0.18);
+  --app-accent-shadow: rgba(58, 36, 21, 0.3);
+  --app-accent-border: rgba(138, 90, 28, 0.45);
+  --app-accent-ink: #6e4413;
+}
+.app-container[data-accent="leopard"].night-mode {
+  --skin-veil: rgba(12, 17, 22, 0.84);
+  --app-muted: #b4bcc6;
+  --app-accent: #dcb267;
+  --app-accent-strong: #c79a4c;
+  --app-accent-contrast: #0b1117;
+  --app-accent-glow: rgba(220, 178, 103, 0.25);
+  --app-accent-shadow: rgba(220, 178, 103, 0.25);
+  --app-accent-border: rgba(220, 178, 103, 0.35);
+  --app-accent-ink: #dcb267;
+}
+.app-container[data-accent="leopard"] {
+  --app-accent-deep: #3a2415;
+  --app-accent-deep-hover: #573721;
+  --app-accent-deep-soft: rgba(58, 36, 21, 0.2);
+  --app-accent-deep-contrast: #ffffff;
+  --app-menu-grad-from: #573721;
+  --app-menu-grad-to: #3a2415;
+  --app-save-grad-from: #573721;
+  --app-save-grad-to: #3a2415;
+  --counter-ring-color: var(--app-accent-ink);
+}
+html:has(body[data-accent="leopard"]:not(.night-mode)),
+body[data-accent="leopard"]:not(.night-mode),
+body[data-accent="leopard"]:not(.night-mode) #root {
+  background-color: #ecd6aa;
+}
+
+/* ===== الباندا ===== */
+body[data-accent="panda"] { --skin: url("../assets/skins/skin-panda.webp"); }
+.app-container[data-accent="panda"]:not(.night-mode) {
+  --app-bg: #ecdac5;
+  --skin-veil: rgba(255, 253, 249, 0.84);
+  --app-surface: #fffdf9;
+  --app-surface-2: #f8f1e7;
+  --app-surface-3: #f0e6d8;
+  --app-text: #1d1d21;
+  --app-text-strong: #1d1d21;
+  --app-muted: #55504c;
+  --app-border: #dccbb6;
+  --app-border-strong: #c7b39b;
+  --app-accent: #1d1d21;
+  --app-accent-strong: #000000;
+  --app-accent-contrast: #ffffff;
+  --app-accent-glow: rgba(29, 29, 33, 0.18);
+  --app-accent-shadow: rgba(29, 29, 33, 0.3);
+  --app-accent-border: rgba(29, 29, 33, 0.45);
+  --app-accent-ink: #1d1d21;
+}
+.app-container[data-accent="panda"].night-mode {
+  --skin-veil: rgba(12, 17, 22, 0.84);
+  --app-muted: #b4bcc6;
+  --app-accent: #efe3d2;
+  --app-accent-strong: #d9cab5;
+  --app-accent-contrast: #0b1117;
+  --app-accent-glow: rgba(239, 227, 210, 0.25);
+  --app-accent-shadow: rgba(239, 227, 210, 0.25);
+  --app-accent-border: rgba(239, 227, 210, 0.35);
+  --app-accent-ink: #efe3d2;
+}
+.app-container[data-accent="panda"] {
+  --app-accent-deep: #1d1d21;
+  --app-accent-deep-hover: #3a3a42;
+  --app-accent-deep-soft: rgba(29, 29, 33, 0.2);
+  --app-accent-deep-contrast: #ffffff;
+  --app-menu-grad-from: #3a3a42;
+  --app-menu-grad-to: #1d1d21;
+  --app-save-grad-from: #3a3a42;
+  --app-save-grad-to: #1d1d21;
+  --counter-ring-color: var(--app-accent-ink);
+}
+html:has(body[data-accent="panda"]:not(.night-mode)),
+body[data-accent="panda"]:not(.night-mode),
+body[data-accent="panda"]:not(.night-mode) #root {
+  background-color: #ecdac5;
+}
+
+/* ===== الزرافة ===== */
+body[data-accent="giraffe"] { --skin: url("../assets/skins/skin-giraffe.webp"); }
+.app-container[data-accent="giraffe"]:not(.night-mode) {
+  --app-bg: #dfd3c0;
+  --skin-veil: rgba(255, 252, 247, 0.84);
+  --app-surface: #fffcf7;
+  --app-surface-2: #f6eee3;
+  --app-surface-3: #ede2d3;
+  --app-text: #2e1d13;
+  --app-text-strong: #2e1d13;
+  --app-muted: #5e483a;
+  --app-border: #d9c7b3;
+  --app-border-strong: #c4ad95;
+  --app-accent: #7a4b2c;
+  --app-accent-strong: #653c22;
+  --app-accent-contrast: #ffffff;
+  --app-accent-glow: rgba(122, 75, 44, 0.18);
+  --app-accent-shadow: rgba(74, 44, 27, 0.3);
+  --app-accent-border: rgba(122, 75, 44, 0.45);
+  --app-accent-ink: #6a3f24;
+}
+.app-container[data-accent="giraffe"].night-mode {
+  --skin-veil: rgba(12, 17, 22, 0.84);
+  --app-muted: #b4bcc6;
+  --app-accent: #d8aa84;
+  --app-accent-strong: #c39168;
+  --app-accent-contrast: #0b1117;
+  --app-accent-glow: rgba(216, 170, 132, 0.25);
+  --app-accent-shadow: rgba(216, 170, 132, 0.25);
+  --app-accent-border: rgba(216, 170, 132, 0.35);
+  --app-accent-ink: #d8aa84;
+}
+.app-container[data-accent="giraffe"] {
+  --app-accent-deep: #4a2c1b;
+  --app-accent-deep-hover: #6b4129;
+  --app-accent-deep-soft: rgba(74, 44, 27, 0.2);
+  --app-accent-deep-contrast: #ffffff;
+  --app-menu-grad-from: #6b4129;
+  --app-menu-grad-to: #4a2c1b;
+  --app-save-grad-from: #6b4129;
+  --app-save-grad-to: #4a2c1b;
+  --counter-ring-color: var(--app-accent-ink);
+}
+html:has(body[data-accent="giraffe"]:not(.night-mode)),
+body[data-accent="giraffe"]:not(.night-mode),
+body[data-accent="giraffe"]:not(.night-mode) #root {
+  background-color: #dfd3c0;
+}
+
+/* ===== الرئيسية: الجلد كاملاً ===== */
+.app-container[data-skin] { background: var(--skin) center / cover no-repeat; }
+.app-container[data-skin].night-mode { background: linear-gradient(rgba(12, 17, 22, 0.45), rgba(12, 17, 22, 0.45)), var(--skin) center / cover no-repeat; }
+
+/* ===== كلّ شاشة أخرى: تحت غشاء ===== */
+.app-container[data-skin]:not([data-view="khmasiyat"]),
+.app-container[data-skin] :is(
+  .app-page, .more-page, .admin-page, .agent-overlay, .extra-fives-page, .cs-page, .library-overlay, .np-page,
+  .section-choice, .section-cover, .notebook-overlay, .vr-page, .virtues-page, .hifz-fives, .hifz-screen,
+  .ijazat-screen, .mushaf-reader, .verse-note-window, .welcome-screen, .hifz-listen, .audio-settings-card, .quran-search-card, .review-sheet
+) {
+  background: linear-gradient(var(--skin-veil), var(--skin-veil)), var(--skin) center / cover no-repeat;
+}
+
+/* شريط الفرو أعلى كلّ شاشة ونافذة */
+body[data-skin]::before {
+  content: ''; position: fixed; inset: 0 0 auto; z-index: 99999; height: 7px; pointer-events: none;
+  background: var(--skin) center 20% / 100% auto; box-shadow: var(--shadow-1);
+}
+
+/* ما يُكتب في الرئيسية فوق الجلد مباشرةً يأخذ لوحة تحته */
+.app-container[data-skin] .action-icon { box-shadow: var(--shadow-2); }
+.app-container[data-skin] .verse-style-grip { filter: drop-shadow(0 0 2px var(--app-surface)) drop-shadow(0 0 3px var(--app-surface)); }
+.app-container[data-skin] .progress-wrapper { width: fit-content; padding: 4px 16px; border-radius: var(--r-pill); background: var(--app-surface); box-shadow: var(--shadow-2); }
+.app-container[data-skin] .home-footer-date { padding: 4px 12px 2px; border-radius: var(--r-pill); background: var(--app-surface); box-shadow: var(--shadow-1); }

@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react';
-import { getPageBg } from '../constants/themes';
+import { getPageBg, isSkin } from '../constants/themes';
 import { applySystemBars } from '../utils/systemBars';
 
 /**
@@ -14,6 +14,7 @@ export default function useAppTheme(isNightMode, accentTheme) {
     html.classList.add('theme-switching');
     body.classList.toggle('night-mode', isNightMode);
     body.dataset.accent = accentTheme;
+    body.toggleAttribute('data-skin', isSkin(accentTheme));
     html.style.backgroundColor = pageBg;   // تتبع اللون أيضاً، وإلّا ظهرت حوافّ باردة حول الذهبي
     void body.offsetHeight;                // تُحسب الألوان الجديدة والحركات موقوفة
     html.classList.remove('theme-switching');
