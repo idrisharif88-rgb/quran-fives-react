@@ -152,6 +152,8 @@ body.night-mode #root {
   --app-tooltip-text: #e5e7eb;
 }
 
+.app-page { background: var(--app-bg); }   /* شاشة كاملة مكتوبة في JSX */
+
 .app-title {
   color: var(--app-text-strong);
   margin-bottom: 20px;

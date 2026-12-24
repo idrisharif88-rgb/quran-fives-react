@@ -9,6 +9,10 @@
 .colour-grid span { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; outline: 1px solid var(--app-border-strong); outline-offset: 0; }
 .colour-grid button[aria-pressed="true"] span { outline: 3px solid var(--app-accent-ink); outline-offset: 4px; }
 
+.colour-skins { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0; }
+.colour-skins span { width: 84px; height: 84px; }
+.colour-skins svg { filter: drop-shadow(0 0 3px black) drop-shadow(0 0 2px black); }
+
 .colour-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--app-border); border-radius: var(--r-xl); background: var(--app-surface); }
 .colour-modes button { min-height: 50px; border: 0; border-radius: var(--r-lg); background: none; color: var(--app-text); font-size: var(--fs-lg); font-weight: 700; }
 .colour-modes button[aria-pressed="true"] { background: var(--app-accent-deep); color: var(--app-accent-deep-contrast); }
