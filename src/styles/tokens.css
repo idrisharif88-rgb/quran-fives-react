@@ -1,5 +1,5 @@
 /* Design tokens — sizes, corners, shadows (owner approved the preview, 2026-12-21).
-   Colours stay on .app-container (App.css / themes.css) because they change with the theme.
+   Colours stay on .app-container (appBase.css / themes.css) because they change with the theme.
    These sit on :root so portals on <body> (ImageZoom, sheets) can use them too.
 
    Rules:

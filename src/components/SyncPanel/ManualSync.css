@@ -1,0 +1,92 @@
+/* قسم المزامنة في لوحة الحساب */
+
+/* ── المزامنة اليدوية: خطوة رفع وخطوة تنزيل داخل لوحة المزامنة ── */
+.manual-sync {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+  text-align: right;
+}
+.manual-sync-status {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--app-surface-2);
+  border: 1px solid var(--app-border);
+  border-radius: var(--r-md);
+  padding: 11px 13px;
+  font-size: var(--fs-sm);
+}
+.manual-sync-status > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.manual-sync-status-label { color: var(--app-muted); font-weight: 700; }
+.manual-sync-status-value { color: var(--app-text); font-weight: 700; }
+.manual-sync-badge {
+  margin-top: 2px;
+  align-self: flex-start;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  color: var(--app-warn);
+}
+.manual-sync-badge.is-ok { color: var(--app-accent-ink); }
+
+.manual-sync-actions { display: flex; flex-direction: column; gap: 8px; }
+.manual-sync-btn {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--app-accent);
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-family: inherit;
+  cursor: pointer;
+  text-align: right;
+}
+.manual-sync-btn:disabled { opacity: 0.55; cursor: default; }
+.manual-sync-btn-icon {
+  flex: 0 0 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--app-accent);
+  color: var(--app-accent-contrast);
+  font-size: var(--fs-xl);
+  font-weight: 900;
+  line-height: 1;
+}
+.manual-sync-btn--pull .manual-sync-btn-icon {
+  background: var(--app-surface-2);
+  color: var(--app-accent-ink);
+  border: 1.5px solid var(--app-accent);
+}
+.manual-sync-btn-title { display: block; font-size: var(--fs-md); font-weight: 800; }
+.manual-sync-btn-sub { display: block; font-size: var(--fs-xs); color: var(--app-muted); margin-top: 2px; }
+
+.manual-sync-confirm {
+  background: var(--app-surface-2);
+  border: 1.5px solid var(--app-warn);
+  border-radius: var(--r-md);
+  padding: 12px;
+}
+.manual-sync-confirm-text { margin: 0 0 10px; font-size: var(--fs-base); font-weight: 700; color: var(--app-text); line-height: 1.6; }
+.manual-sync-confirm-actions { display: flex; gap: 8px; }
+.manual-sync-confirm-actions .khmasiyat-quiz-btn { flex: 1; }
+
+.manual-sync-result {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  color: var(--app-danger);
+  text-align: center;
+}
+.manual-sync-result.is-ok { color: var(--app-accent-ink); }

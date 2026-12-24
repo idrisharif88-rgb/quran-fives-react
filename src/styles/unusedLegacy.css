@@ -1,0 +1,229 @@
+/* غير مستعمل: لا يذكره أيّ ملفّ jsx. مرشّح للحذف */
+
+.app-title {
+  color: var(--app-text-strong);
+  margin-bottom: 20px;
+}
+
+.night-counter-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.nc-khitma-label {
+  font-size: var(--fs-md);
+  font-weight: bold;
+  direction: rtl;
+}
+
+.night-timer {
+  display: flex;
+  align-items: center;
+  direction: ltr;
+  gap: 14px;
+  padding: 14px 20px;
+  border-radius: var(--r-lg);
+  background: var(--app-timer-bg);
+  border: 1px solid var(--app-accent-border);
+  color: var(--app-timer-text);
+}
+
+.night-timer-toolbar {
+  grid-column: 2;
+  justify-self: center;
+}
+
+.night-timer-display {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  min-width: 104px;
+  text-align: center;
+}
+
+.night-timer-btn {
+  border: none;
+  border-radius: var(--r-md);
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  background: var(--app-accent);
+  color: var(--app-accent-contrast);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.night-timer-btn svg {
+  width: 24px;
+  height: 24px;
+}
+
+.night-timer-btn.secondary {
+  background: var(--app-surface-3);
+  color: var(--app-text);
+  border: 1px solid var(--app-border-strong);
+}
+
+.settings-popover.night-counter-settings {
+  width: min(380px, calc(calc(100 * var(--vw)) - 45px));
+  gap: 12px;
+}
+
+.night-counter-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Font Settings Popover */
+.settings-popover {
+  position: absolute;
+  top: calc(100% + 15px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--app-popover);
+  border: 1px solid var(--app-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-3);
+  padding: 15px;
+  width: 240px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  animation: popoverFade 0.15s ease-out;
+  color: var(--app-popover-text);
+  cursor: default;
+}
+
+.settings-popover::after {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 8px;
+  border-style: solid;
+  border-color: transparent transparent var(--app-popover) transparent;
+}
+
+/* Style for the separator between range inputs */
+.range-separator {
+  font-size: var(--fs-2xl);
+  font-weight: bold;
+  color: var(--app-muted);
+}
+
+/* Visually hidden class for accessibility */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+@media (max-width: 600px) {
+  .night-timer-toolbar {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .night-timer-display {
+    font-size: var(--fs-3xl);
+    min-width: 84px;
+  }
+  .night-timer-btn {
+    width: 42px;
+    height: 42px;
+    font-size: var(--fs-lg);
+  }
+  .night-timer-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.exit-toast {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: rgba(0, 0, 0, 0.85);
+  color: #ffffff;
+  padding: 12px 24px;
+  border-radius: var(--r-xl);
+  font-size: var(--fs-lg);
+  font-weight: bold;
+  z-index: 9999;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: var(--shadow-2);
+  animation: exitToastFade 2s ease forwards;
+}
+
+@keyframes exitToastFade {
+  0% { opacity: 0; transform: translate(-50%, 20px); }
+  15% { opacity: 1; transform: translate(-50%, 0); }
+  85% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, 20px); }
+}
+
+/* ── لوحة أوقات الصلاة في قائمة المزيد ── */
+.prayer-panel {
+  border-bottom: 1px solid var(--app-border);
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  text-align: right;
+}
+.prayer-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.prayer-panel-head span {
+  font-weight: 800;
+  color: var(--app-accent-ink);
+  font-size: var(--fs-base);
+}
+.prayer-panel-head select {
+  border: 1px solid var(--app-border);
+  border-radius: var(--r-sm);
+  padding: 3px 4px;
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  background: var(--app-surface);
+  color: var(--app-text);
+  max-width: 110px;
+}
+.prayer-next {
+  font-size: var(--fs-xs);
+  color: var(--app-muted);
+  margin-bottom: 8px;
+}
+.prayer-next strong {
+  color: var(--app-accent-ink);
+}
+.prayer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.prayer-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-sm);
+  color: var(--app-text);
+  padding: 3px 0;
+}
+.prayer-row span:last-child {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}

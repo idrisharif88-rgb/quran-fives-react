@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import baseline from './designTokens.baseline.json';
 
 // Ratchet: hand-typed colours, font sizes, corners and neutral shadows may only go down.
-// A new stylesheet starts at zero — use the tokens (src/styles/tokens.css, colour tokens in App.css).
+// A new stylesheet starts at zero — use the tokens (src/styles/tokens.css, colour tokens in appBase.css).
 // After removing some, refresh the baseline: UPDATE_DESIGN_BASELINE=1 npx vitest run src/styles/designTokens.test.js
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');

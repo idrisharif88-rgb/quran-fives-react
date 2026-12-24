@@ -3,7 +3,7 @@ import panda from '../assets/skins/thumb-panda.webp';
 import giraffe from '../assets/skins/thumb-giraffe.webp';
 
 // ألوان التطبيق المتاحة. اللون مستقلّ تماماً عن الوضع الليلي: لكلّ لون تشكيلة نهارية وأخرى ليلية.
-// تعريف ألوان كلّ تشكيلة في src/styles/themes.css (الأخضر في App.css).
+// تعريف ألوان كلّ تشكيلة في src/styles/themes.css (الأخضر في appBase.css).
 
 // swatch: دائرة الاختيار، لون واحد في الوضعين. tick: علامة ✓ فوقها. pageBg: خلفية النهار خلف الحاوية،
 // تُضبط على <html> وعلى meta[theme-color] (شريط النظام في أندرويد) وتطابق --app-bg.

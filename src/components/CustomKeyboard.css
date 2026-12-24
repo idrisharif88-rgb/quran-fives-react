@@ -1,0 +1,210 @@
+/* لوحة الأرقام داخل التطبيق */
+
+.custom-keyboard-target {
+  caret-color: transparent;
+  cursor: pointer;
+  user-select: none;
+}
+
+.custom-keyboard-spacer {
+  height: calc(var(--custom-keyboard-height) + 16px);
+  pointer-events: none;
+}
+
+.custom-keyboard-shell {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  z-index: 13000;
+  pointer-events: none;
+}
+
+.custom-keyboard-sheet {
+  width: min(100%, 350px);
+  max-height: var(--custom-keyboard-height);
+  background: linear-gradient(180deg, var(--app-surface) 0%, var(--app-surface-2) 100%);
+  border: 1px solid var(--app-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-3);
+  padding: 12px;
+  pointer-events: auto;
+  animation: customKeyboardSlideUp 0.22s ease-out;
+}
+
+.custom-keyboard-entry-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-bottom: 10px;
+  direction: ltr;
+}
+
+.custom-keyboard-preview {
+  flex: 1 1 auto;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--r-md);
+  background: var(--app-input-bg);
+  color: var(--app-input-text);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  box-shadow: inset 0 1px 3px var(--app-shadow);
+  font-variant-numeric: tabular-nums;
+}
+
+.custom-keyboard-preview-text {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.custom-keyboard-cursor {
+  display: inline-block;
+  font-weight: 900;
+  color: var(--app-text);
+  animation: customKeyboardCursorBlink 1s steps(2, start) infinite;
+}
+
+@keyframes customKeyboardCursorBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.custom-keyboard-submit-top {
+  flex: 0 0 auto;
+  min-width: 90px;
+  min-height: 44px;
+  border: 1px solid var(--app-accent);
+  border-radius: var(--r-md);
+  background: var(--app-accent);
+  color: var(--app-accent-contrast);
+  font-family: inherit;
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 18px var(--app-accent-shadow);
+}
+
+.custom-keyboard-submit-top:hover {
+  background: var(--app-accent-strong);
+}
+
+.custom-keyboard-close-top {
+  flex: 0 0 auto;
+  min-width: 72px;
+  min-height: 44px;
+  border: 1px solid #e67e22;
+  border-radius: var(--r-md);
+  background: #f39c12;
+  color: #fff;
+  font-family: inherit;
+  font-size: var(--fs-md);
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(230, 126, 34, 0.35);
+}
+
+.custom-keyboard-close-top:hover {
+  background: #e67e22;
+}
+
+.custom-keyboard-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    'one two three'
+    'four five six'
+    'seven eight nine'
+    'erase zero colon';
+  gap: 8px;
+  direction: ltr;
+}
+
+.custom-keyboard-key {
+  min-height: 46px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--r-md);
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: var(--fs-2xl);
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+}
+
+.custom-keyboard-key:hover {
+  background: var(--app-popover-hover);
+}
+
+.custom-keyboard-key:active {
+  transform: scale(0.97);
+}
+
+.custom-keyboard-key:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.custom-keyboard-key-alt {
+  background: var(--app-surface-3);
+}
+
+.custom-keyboard-key-one { grid-area: one; }
+.custom-keyboard-key-two { grid-area: two; }
+.custom-keyboard-key-three { grid-area: three; }
+.custom-keyboard-key-four { grid-area: four; }
+.custom-keyboard-key-five { grid-area: five; }
+.custom-keyboard-key-six { grid-area: six; }
+.custom-keyboard-key-seven { grid-area: seven; }
+.custom-keyboard-key-eight { grid-area: eight; }
+.custom-keyboard-key-nine { grid-area: nine; }
+.custom-keyboard-key-erase { grid-area: erase; }
+.custom-keyboard-key-zero { grid-area: zero; }
+.custom-keyboard-key-colon { grid-area: colon; }
+
+@keyframes customKeyboardSlideUp {
+  from {
+    transform: translateY(calc(100% + 20px));
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .custom-keyboard-sheet {
+    width: 100%;
+    padding: 10px;
+    border-radius: var(--r-lg);
+  }
+  .custom-keyboard-key {
+    min-height: 44px;
+    font-size: var(--fs-2xl);
+  }
+  .custom-keyboard-preview {
+    font-size: var(--fs-xl);
+    min-height: 42px;
+  }
+  .custom-keyboard-submit-top {
+    min-height: 42px;
+    min-width: 78px;
+    font-size: var(--fs-base);
+  }
+  .custom-keyboard-close-top {
+    min-height: 42px;
+    min-width: 66px;
+    font-size: var(--fs-sm);
+  }
+}

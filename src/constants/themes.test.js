@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ACCENTS, accentOf, getPageBg, isValidAccentTheme } from './themes';
 
 const css = readFileSync('src/styles/themes.css', 'utf8');
-const app = readFileSync('src/App.css', 'utf8');
+const app = readFileSync('src/styles/appBase.css', 'utf8');
 const block = (src, selector) => src.slice(src.indexOf(selector), src.indexOf('}', src.indexOf(selector)));
 const token = (text, name) => text.match(new RegExp(`${name}: ([^;]+);`))?.[1].replace('darkgreen', '#006400');
 const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)

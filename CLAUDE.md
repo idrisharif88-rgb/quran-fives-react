@@ -9,7 +9,8 @@
 - **No Spaghetti Code:** Always prioritize readability and maintainability. If a file exceeds 200 lines, suggest breaking it down into smaller sub-components.
 - **Consistency:** Follow the existing project structure (Vite + React + Capacitor). 
 - **Refactoring:** Before implementing a new update, check if an existing file should be modified or if a new file is required to keep the structure clean.
-- **`App.jsx` is frozen in size.** The split of `App.jsx` / `App.css` is postponed on purpose. Until then, every new feature or section gets its own component (`src/components/<Feature>/`), hook (`src/hooks/`) and CSS file. `App.jsx` only receives the import, the mount line and minimal wiring — never the feature's state, effects or JSX. Hard ceiling: 6000 lines (4460 at the time of this rule). Same for `App.css`: new styles go next to their component.
+- **`App.jsx` is frozen in size.** The split of `App.jsx` is postponed on purpose. Until then, every new feature or section gets its own component (`src/components/<Feature>/`), hook (`src/hooks/`) and CSS file. `App.jsx` only receives the import, the mount line and minimal wiring — never the feature's state, effects or JSX. Hard ceiling: 6000 lines (4460 at the time of this rule).
+- **`App.css` is only an ordered list of imports** (split 2026-12-24, owner asked): write no rules in it; each section's styles sit beside its component. The order matters: later wins a tie (`HomeBars.css` after `CounterBoard.css`, because the counter's top buttons also carry `.action-icon`). Before reordering, compare computed styles old against new.
 - **Do not start splitting `App.jsx` unless the user asks.**
 
 # Verification Rules
@@ -198,7 +199,7 @@ Colour is a token system on `.app-container`. Two independent switches: accent (
 - **Sizes, corners and shadows are tokens too** (`src/styles/tokens.css`, owner approved the preview 2026-12-21): `--fs-2xs`…`--fs-4xl` (11–30px; 32px and up only for display numbers), `--r-xs`…`--r-pill`, `--shadow-1/2/3` (deeper under `.night-mode`), `--focus-ring`. They sit on `:root` so portals reach them; `splashScreen.js` imports the file because the splash paints before App. `designTokens.test.js` is a ratchet: hand-typed colours, font sizes, corners and neutral shadows per stylesheet may only fall (a new file starts at zero; a var() fallback doesn't count). Refresh the baseline after removing some: `UPDATE_DESIGN_BASELINE=1 npx vitest run src/styles/designTokens.test.js`.
 - **Text fields keep solid light colours in every theme** (Dua editor, hifz contacts, search): old WebView paints a themed focused field black (`docs/fixes/android-webview-black-input.md`). The dialog around them follows the theme. Section icons (fives green / hifz gold), WhatsApp/Telegram, the photo viewer and QR boxes keep their own colours on purpose.
 - **Animal skins** (`SKINS`: leopard, panda, giraffe; `src/styles/skins.css`; owner, 2026-12-24) are real fur photos (CC0, sources in `src/assets/skins/README.md`), never drawn patterns. The skin shows on every screen: whole on the fives home, under `--skin-veil` elsewhere, with button colours taken from the fur. No strip along the top (owner refused it: «make it smooth»). A new full screen joins the list in `skins.css` (`skins.test.js` fails otherwise); text written straight on the home page needs a plate behind it.
-- **New palettes go in `src/styles/themes.css`,** imported after `App.css` so they win the cascade. Green remains the default, defined in `App.css`.
+- **New palettes go in `src/styles/themes.css`,** imported after `App.css` so they win the cascade. Green remains the default, defined in `src/styles/appBase.css`.
 
 # Orientation Rules
 
