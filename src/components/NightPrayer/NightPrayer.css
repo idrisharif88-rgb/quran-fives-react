@@ -47,7 +47,7 @@
 .np-day:disabled { border-color: transparent; color: var(--app-muted); opacity: 0.55; cursor: default; }
 
 /* المنبّه */
-.np-time { width: 100%; height: 54px; margin-top: 10px; padding: 2px 14px 0; box-sizing: border-box; border: 1px solid var(--app-border-strong); border-radius: var(--r-lg); background: var(--app-input-bg); color: var(--app-input-text); color-scheme: light; font: inherit; font-size: var(--fs-3xl); font-weight: 800; direction: ltr; }
+.np-time { width: 100%; height: 54px; margin-top: 10px; padding: 2px 14px 0; box-sizing: border-box; border: 1px solid var(--app-border-strong); border-radius: var(--r-lg); background: var(--c-field); color: var(--c-field-ink); color-scheme: light; font: inherit; font-size: var(--fs-3xl); font-weight: 800; direction: ltr; }
 .np-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin: 10px 0; }
 .np-days button { height: 44px; padding: 0; border: 1px solid var(--app-border-strong); border-radius: var(--r-md); background: none; color: var(--app-text); font-size: var(--fs-base); font-weight: 700; }
 .np-days button[aria-pressed="true"] { background: var(--app-accent-deep); border-color: var(--app-accent-deep); color: var(--app-accent-deep-contrast); }

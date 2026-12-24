@@ -32,6 +32,10 @@
   --c-makeup: #f5c542;
   --c-makeup-ink: #2b2000;
 
+  /* text fields stay solid light in every theme (docs/fixes/android-webview-black-input.md) */
+  --c-field: #ffffff;
+  --c-field-ink: #1f2937;
+
   /* neutral shadows: cards, menus, sheets */
   --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.12);
   --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.14);
