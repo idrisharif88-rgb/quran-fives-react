@@ -1,0 +1,27 @@
+/* آخر آية مسجّلة، وسؤال الآيات التي فاتت، وإشعار «تراجع». الورقة نفسها من CounterSession.css */
+.mv-last {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border: 1px solid var(--app-border-strong); border-radius: var(--r-md); background: var(--app-surface-2);
+}
+.mv-last-text { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: var(--fs-sm); color: var(--app-muted); }
+.mv-last-text strong { font-size: var(--fs-lg); color: var(--app-text-strong); }
+.mv-resume {
+  flex: none; max-width: 55%; min-height: 44px; padding: 4px 14px; border-radius: var(--r-xl); cursor: pointer;
+  border: 1px solid var(--app-accent-ink); background: none; color: var(--app-accent-ink);
+  font: inherit; font-size: var(--fs-base); font-weight: 700;
+}
+.mv-path { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.mv-end { flex: none; max-width: 36%; display: flex; flex-direction: column; text-align: center; font-size: var(--fs-sm); color: var(--app-muted); }
+.mv-end strong { font-size: var(--fs-lg); color: var(--app-text-strong); }
+.mv-gap { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; color: var(--app-accent-ink); }
+.mv-gap::before, .mv-gap::after { content: ''; flex: 1; border-top: 3px dashed currentColor; }
+.mv-gap b { font-size: var(--fs-3xl); font-variant-numeric: tabular-nums; }
+.mv-toast {
+  position: fixed; z-index: 13400; left: 16px; right: 16px; bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; gap: 12px; min-height: 48px; padding-inline: 16px 8px;
+  border-radius: var(--r-md); background: var(--app-text-strong); color: var(--app-surface);
+  font-family: 'Tajawal', sans-serif; font-size: var(--fs-md); box-shadow: var(--shadow-3); animation: cs-fade 0.2s ease;
+}
+.mv-toast span { flex: 1; }
+.mv-toast button { min-height: 44px; padding: 0 14px; border: 0; background: none; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .mv-toast { animation: none; } }
