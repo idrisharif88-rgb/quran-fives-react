@@ -1,8 +1,5 @@
 import PageNumbersToggle from '../../components/PageStartNumber/PageNumbersToggle';
 import MoreMenu from '../../components/MoreMenu/MoreMenu';
-import { moreMenuOptions } from '../../components/MoreMenu/moreMenuOptions';
-import { Capacitor } from '@capacitor/core';
-import { ACCENT_THEME_LABEL, ACCENT_THEME_NAMES } from '../../constants/themes';
 import FontMenu from '../../components/MoreMenu/FontMenu';
 import menuMainIcon from '../../assets/menu-main-icon.png';
 
@@ -24,17 +21,6 @@ export default function UpperActions({
   setIsFontMenuOpen,
   setIsPageStartsMenuOpen,
   setIsAyahMenuOpen,
-  canNightPrayer,
-  canFiqh,
-  canNotebook,
-  canDocs,
-  isOwner,
-  canLibrary,
-  canAgent,
-  canVirtues,
-  isNightMode,
-  accentTheme,
-  pickMoreOption,
   isFontMenuOpen,
   fontSize,
   setFontSize,
@@ -88,16 +74,12 @@ export default function UpperActions({
           <MoreMenu
             wrapperRef={moreMenuRef}
             open={isMoreMenuOpen}
-            onToggle={() => {
-              setIsMoreMenuOpen(prev => !prev);
+            onOpen={() => {
+              setIsMoreMenuOpen(true);
               setIsFontMenuOpen(false);
               setIsPageStartsMenuOpen(false);
               setIsAyahMenuOpen(false);
             }}
-            options={moreMenuOptions({ canNightPrayer, canFiqh, canNotebook, canDocs, isOwner, canLibrary, canAgent, canVirtues, isNative: Capacitor.isNativePlatform() })}
-            isActive={(option) => (option === 'الوضع الليلي' && isNightMode) || (option === 'السور المتشابهة في العدد' && viewMode === 'shared-verses')}
-            labelOf={(option) => (option === ACCENT_THEME_LABEL ? `${option}: ${ACCENT_THEME_NAMES[accentTheme]}` : option)}
-            onPick={pickMoreOption}
           >
             {isFontMenuOpen && <FontMenu {...{ fontSize, setFontSize, fontFamily, setFontFamily, fontWeight, setFontWeight, fontColor, setFontColor }} />}
           </MoreMenu>

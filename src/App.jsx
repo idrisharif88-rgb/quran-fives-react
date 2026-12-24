@@ -101,6 +101,9 @@ import WelcomeToast from './components/WelcomeToast';
 import AdminUsersPage from './components/AdminUsers/AdminUsersPage';
 import useCounterRangeEdit from './hooks/useCounterRangeEdit';
 import usePageStartNumbers from './hooks/usePageStartNumbers';
+import { Capacitor } from '@capacitor/core';
+import MorePage from './components/MoreMenu/MorePage';
+import { moreMenuOptions } from './components/MoreMenu/moreMenuOptions';
 import NightPrayerPage from './components/NightPrayer/NightPrayerPage';
 import VersesReadPage from './components/VersesRead/VersesReadPage';
 import VirtuesPage from './components/Virtues/VirtuesPage';
@@ -111,7 +114,7 @@ import HomeButton from './components/HomeButton';
 import QuranFal from './components/QuranFal';
 import QuranSearch from './components/QuranSearch';
 import useAccentTheme from './hooks/useAccentTheme';
-import { nextAccentTheme, getPageBg } from './constants/themes';
+import { nextAccentTheme, getPageBg, ACCENT_THEME_LABEL, ACCENT_THEME_NAMES } from './constants/themes';
 import { applySystemBars } from './utils/systemBars';
 import { shareCounterResultsPdf } from './utils/counterPdf';
 import { buildSessionFromLaps, sameSession } from './utils/sessions';
@@ -375,6 +378,7 @@ function App() {
 
   const actionButtonsRef = useRef(null);
   const moreMenuRef = useRef(null);
+  const morePageBackRef = useRef(null);
   const pageStartsMenuRef = useRef(null);
   const ayahMenuRef = useRef(null);
   const swipeStartRef = useRef(null);
@@ -790,7 +794,6 @@ function App() {
         setActiveTooltip(null);
       }
       if (moreMenuRef.current && !moreMenuRef.current.contains(event.target)) {
-        setIsMoreMenuOpen(false);
         setIsFontMenuOpen(false);
       }
       if (ayahMenuRef.current && !ayahMenuRef.current.contains(event.target)) {
@@ -1400,7 +1403,7 @@ function App() {
   useHardwareBack(backHandlerRef, {
     signOutBackRef, driveOfferBackRef, noteEditorBackRef, webUpdateBackRef, celebrationBackRef, scaleBackRef, splashSettingsBackRef,
     welcomeBackRef, contactBackRef, cornerNavBackRef, reviewRecordingsBackRef, counterMarksBackRef, adminUsersBackRef, hifzBackRef,
-    mushafBackRef, notebookBackRef, errorLogBackRef, securityLogBackRef, versesReadBackRef, nightPrayerBackRef, amuletsBackRef, virtuesBackRef,
+    mushafBackRef, notebookBackRef, errorLogBackRef, securityLogBackRef, versesReadBackRef, nightPrayerBackRef, morePageBackRef, amuletsBackRef, virtuesBackRef,
     libraryBackRef, agentBackRef, docsBackRef, ijazatBackRef, counterSessionBackRef, returnToCounterRef,
     startupSyncChoice, needsSectionChoice: appSection.needsChoice, isAdminUsersOpen, setIsAdminUsersOpen, counterConfirm, setCounterConfirm,
     isResultsOpen, setIsResultsOpen, setActiveResultSession, isLapSheetOpen, setIsLapSheetOpen, isHifzOpen, isSyncPanelOpen, closeSyncPanel,
@@ -1609,8 +1612,7 @@ function App() {
       <UpperActions {...{
         isQuizMode, viewMode, isPageStartsMode, isPageEndsMode, isNightCounterMode, isSurahFivesMode,
         setViewMode, pageStartNumbers, backHandlerRef, moreMenuRef, isMoreMenuOpen, setIsMoreMenuOpen,
-        setIsFontMenuOpen, setIsPageStartsMenuOpen, setIsAyahMenuOpen, canNightPrayer, canFiqh, canNotebook, canDocs,
-        isOwner, canLibrary, canAgent, canVirtues, isNightMode, accentTheme, pickMoreOption, isFontMenuOpen,
+        setIsFontMenuOpen, setIsPageStartsMenuOpen, setIsAyahMenuOpen, isFontMenuOpen,
         fontSize, setFontSize, fontFamily, setFontFamily, fontWeight, setFontWeight, fontColor, setFontColor,
         pageStartsMenuRef, isPageStartsMenuOpen, pageStartsOptions, handlePageStartsOptionClick, ayahMenuRef,
         isAyahMenuOpen, ayahTestOptions, handleAyahOptionClick,
@@ -2053,6 +2055,16 @@ function App() {
       {isDocsOpen && canDocs && <DocsScreen onClose={closeDocs} backRef={docsBackRef} onAsk={canAgent ? (text) => { setAgentDraft(text); setIsAgentOpen(true); } : undefined} />}
       {isAgentOpen && canAgent && <AgentScreen initialQuestion={agentDraft} onClose={() => { setIsAgentOpen(false); setAgentDraft(''); }} backRef={agentBackRef} isOwner={isOwner} onJump={(surah, ayah) => { setCurrentIndex(indexForSurahAyah(surah, ayah, stepSize)); setViewMode('khmasiyat'); setIsAgentOpen(false); }} />}
       {isVersesReadOpen && <VersesReadPage onClose={closeVersesRead} backRef={versesReadBackRef} />}
+      {isMoreMenuOpen && (
+        <MorePage
+          options={moreMenuOptions({ canNightPrayer, canFiqh, canNotebook, canDocs, isOwner, canLibrary, canAgent, canVirtues, isNative: Capacitor.isNativePlatform() })}
+          labelOf={(option) => (option === ACCENT_THEME_LABEL ? `${option}: ${ACCENT_THEME_NAMES[accentTheme]}` : option)}
+          isOn={(option) => (option === 'الوضع الليلي' ? isNightMode : undefined)}
+          onPick={pickMoreOption}
+          onClose={() => setIsMoreMenuOpen(false)}
+          backRef={morePageBackRef}
+        />
+      )}
       {isNightPrayerOpen && canNightPrayer && <NightPrayerPage onClose={closeNightPrayer} backRef={nightPrayerBackRef} />}
       {isVirtuesOpen && canVirtues && <VirtuesPage onClose={closeVirtues} backRef={virtuesBackRef} />}
       {isAmuletsOpen && canVirtues && (

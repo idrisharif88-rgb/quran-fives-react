@@ -1169,18 +1169,6 @@ button.nc-khitma-circle:active {
   transform: translateX(0);
 }
 
-.ayah-menu-popover.more-menu-popover {
-  left: auto;
-  right: 0;
-  transform: translateX(0);
-}
-
-.ayah-menu-popover.more-menu-popover::after {
-  left: auto;
-  right: 16px;
-  transform: translateX(0);
-}
-
 .ayah-menu-item {
   border: none;
   border-bottom: 1px solid var(--app-accent-deep);

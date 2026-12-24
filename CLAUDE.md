@@ -129,6 +129,13 @@ Establish a baseline first, scope checks to changed files, and grep for orphaned
 - **Extra fives open their own page** (owner, 2026-12-06): with more than four fives on a page the circle shows three, and the fourth corner is a `VerseGlobe` showing «+N»; it opens `CounterExtraFivesPage` with only the rest (globe + surah name). ← and phone back (`counterMarksBackRef`) return to the counter.
 - **Returning from a five never asks again.** A five opened from the counter (the marks or the extra-fives page), or the page-head verse (`CounterPageHead` → `openVerseFromCounter`: the exact verse in the fives screen at step 1; the previous step is restored, converted by surah/ayah, on the return or `goHome` via `restoreStepRef`), unmounts the session; both call `holdCounterReturn()` (`counterReturn.js`), so the return resumes the session (no start or stop question, nothing counted) and reopens the extra-fives page if it was open, with no entry animation (`instant`) so the counter never flashes. No time limit. Going anywhere else (`goHome`, another view) calls `dropCounterReturn()`; a deliberate leave (back, «تم», «تخطَّ») releases it, so the next opening asks again.
 
+# «المزيد» Page Rules
+
+- **«المزيد» is a page, not a dropdown** (`components/MoreMenu/MorePage.jsx`, owner approved 2026-12-24): search, then places as icon tiles in four groups, then one «الإعدادات» row that opens the settings list. Places open a screen; anything that adjusts the app belongs in settings.
+- **A new option goes in `moreMenuOptions.js` (who sees it), `moreMenuGroups.js` (where), `moreMenuItems.js` (icon) and `moreMenuActions.js` (what it opens).** `moreMenuGroups.test.js` fails when one is in no group or in two. An empty group is not shown.
+- **Back steps down:** settings → «المزيد» → home (`morePageBackRef`). Night mode and app colour keep the page open (`STAYS_OPEN`); everything else closes it.
+- This replaces the row list described under Hifz Rules; the owner's icons stay as picked.
+
 # Night Prayer Rules
 
 - **«قيام الليل» is the owner's, and anyone given `nightPrayer`** (`components/NightPrayer/`, 2026-12-24). One answer per night: ✓ prayed, ↻ «قضاء قبل الشروق», – missed; always a mark with the colour. A past night with no answer is dashed, never counted as missed.

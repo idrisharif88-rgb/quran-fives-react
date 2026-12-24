@@ -75,6 +75,7 @@ export function backLayers(ctx) {
     byFlag('counter-settings', ctx.isNightCounterSettingsOpen, ctx.setIsNightCounterSettingsOpen),
     byFlag('audio-settings', ctx.isAudioSettingsOpen, ctx.setIsAudioSettingsOpen),
     byFlag('qr-sync', ctx.isQRSyncOpen, ctx.setIsQRSyncOpen),
+    byRef('more-page', ctx.morePageBackRef),   // الإعدادات ← «المزيد» ← الرئيسية
     ['menus', ctx.isMoreMenuOpen || ctx.isFontMenuOpen || ctx.isPageStartsMenuOpen || ctx.isAyahMenuOpen, ctx.closeMenus],
 
     // ─── الاختبارات والدليل ───
