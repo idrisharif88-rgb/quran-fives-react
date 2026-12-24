@@ -24,6 +24,16 @@ export function addRead(store, day, count) {
   return { ...store, [day]: (store[day] || 0) + count };
 }
 
+/** يضيف أعداد أيام { يوم: عدد } أو يطرحها (sign = -1)؛ يوم يصير صفراً يُحذف */
+export function addDays(store, days, sign = 1) {
+  const next = { ...store };
+  for (const [day, n] of Object.entries(normalizeRead(days))) {
+    next[day] = Math.max(0, (next[day] || 0) + sign * n);
+    if (!next[day]) delete next[day];
+  }
+  return next;
+}
+
 const shift = (day, n) => { const [y, m, d] = day.split('-').map(Number); return dayKey(new Date(y, m - 1, d + n)); };
 
 /** إحصاء بسيط: اليوم، آخر 7 أيام، هذا الشهر، المجموع، الأيام المتتالية، أفضل يوم، وأعمدة 7 أيام */

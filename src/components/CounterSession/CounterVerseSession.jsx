@@ -3,6 +3,8 @@ import useCounterVerseSession from '../../hooks/useCounterVerseSession';
 import VerseChoiceSheet from './VerseChoiceSheet';
 import VersePickPage from './VersePickPage';
 import SessionDone from './SessionDone';
+import MissedVersesSheet from './MissedVersesSheet';
+import CountedToast from './CountedToast';
 import './CounterSession.css';
 
 /**
@@ -12,15 +14,17 @@ import './CounterSession.css';
  * switchRef: أسهم الأقسام تمرّ منه (go, اسم القسم) فيُسأل «أين توقّفت؟» قبل التبديل.
  * readSinceAt: وقت آخر ختمة؛ الآيات المقروءة بعده باهتة معطَّلة في سؤال البدء.
  * nextPage/onNextPage: صفحة قُرئت آياتها كلّها تعرض الانتقال إلى التالية، ويبقى سؤال البدء لها.
+ * counter: القسم الجاري؛ آخر توقّف يُبحث عنه داخله (missedVerses.js).
  */
-export default function CounterVerseSession({ page, backRef, switchRef, readSinceAt, nextPage, onNextPage, onLeave }) {
-  const s = useCounterVerseSession(page, readSinceAt);
+export default function CounterVerseSession({ page, counter, backRef, switchRef, readSinceAt, nextPage, onNextPage, onLeave }) {
+  const s = useCounterVerseSession(page, readSinceAt, counter);
   const valid = s.verses.length > 0;
   const leave = () => { s.forget(); onLeave(); };
 
   const back = !valid ? null : {
     askStart: s.skipStart,
     pickStart: s.closePick,
+    askMissed: s.closeMissed,
     reading: s.askStop,
     askStop: s.switching ? s.cancelSwitch : leave,
     pickStop: s.closePick,
@@ -64,12 +68,18 @@ export default function CounterVerseSession({ page, backRef, switchRef, readSinc
         skipText={skipText}
         sub={sub}
         notice={notice}
+        recorded={isStart ? s.recorded : null}
+        onResume={s.resume}
         nextPage={isStart ? nextPage : null}
         onNextPage={onNextPage}
       />
     );
   }
   if (picking) return <VersePickPage title={title} page={page} verses={s.choices} onPick={onPick} onBack={s.closePick} />;
+  if (s.step === 'askMissed') {
+    return <MissedVersesSheet gap={s.gap} start={s.start} onCount={s.countMissed} onSkip={s.skipMissed} onBack={s.closeMissed} />;
+  }
+  if (s.step === 'reading' && s.counted) return <CountedToast count={s.counted.count} onUndo={s.undoMissed} onHide={s.hideCounted} />;
   if (s.step === 'done') return <SessionDone count={s.count} today={s.today} start={s.start} stop={s.stop} onDone={leave} />;
   return null;
 }

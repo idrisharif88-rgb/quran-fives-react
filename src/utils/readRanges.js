@@ -26,6 +26,11 @@ export function addRange(store, f, t, at = Date.now(), id = `${at.toString(36)}-
   return next;
 }
 
+/** بلا المدى id («تراجع» عن آيات فاتت) */
+export function removeRange(store, id) {
+  return Object.fromEntries(Object.entries(store).filter(([key]) => key !== id));
+}
+
 /** ترتيب كل آية قُرئت بعد الوقت since (آخر ختمة) */
 export function readSince(store, since = 0) {
   const read = new Set();
