@@ -1,0 +1,58 @@
+/* مؤشّر المزامنة ومثلّث الفشل */
+
+/* مؤشّر المزامنة — بلون التطبيق الأخضر الداكن وخطّه الموحّد */
+.sync-status-pill {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 20px;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--app-accent-deep);
+  background: var(--app-surface-2);
+  color: var(--app-accent-deep);
+  font-size: var(--fs-md);
+  font-weight: 800;
+  font-family: inherit;
+  box-shadow: var(--shadow-2);
+}
+/* مثلّث فشل المزامنة: أصفر بعلامة تعجّب خضراء داكنة، الضغط يعيد المحاولة */
+.sync-status-warning {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  padding: 4px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  line-height: 0;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+.sync-status-spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.6px solid var(--app-accent-deep-soft);
+  border-top-color: var(--app-accent-deep);
+  animation: sharePrepSpin 0.8s linear infinite;
+}
+
+/* ليلاً تُعكس ألوان المؤشّر: اللون الداكن (--app-accent-deep) على السطح الليلي
+   الداكن لا يتجاوز ٢٫٤:١ فلا يكاد يُرى. نملأ الحبّة بلون التطبيق الفاتح ونكتب
+   عليه بلون التبايُن — أخضر #22a45d على #0b1117، وذهبي #d4af37 على #1a1400. */
+.app-container.night-mode .sync-status-pill {
+  background: var(--app-accent);
+  color: var(--app-accent-contrast);
+  border-color: var(--app-accent);
+}
+.app-container.night-mode .sync-status-spinner {
+  border-color: var(--app-accent-contrast);
+  border-top-color: transparent;
+  opacity: 0.85;
+}

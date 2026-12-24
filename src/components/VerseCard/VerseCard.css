@@ -1,0 +1,259 @@
+/* بطاقة الآيات: النصّ والأسهم والنجوم والتغطية */
+
+.verse-container {
+  /* Used by shared-verses, surah-fives, loading and error states.
+     TextDisplay uses .verse-card / .verse-scroll instead. */
+  position: relative;
+  margin: 0 auto;
+  padding: 30px 70px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--r-md);
+  max-width: 800px;
+  width: 100%;
+  background-color: var(--app-surface);
+  line-height: 2.4;
+  font-size: var(--app-font-size, 38px);
+  font-family: var(--app-font-family, 'Tajawal', sans-serif);
+  box-shadow: var(--shadow-2);
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  animation: fadeIn 0.4s ease-out;
+}
+
+.verse-text {
+  color: var(--app-font-color, darkgreen);
+  font-weight: var(--app-font-weight, bold);
+  margin: auto 0;
+}
+
+.expand-btn {
+  background-color: var(--app-surface-3);
+  border: 1px solid var(--app-border);
+  color: var(--app-accent-ink);
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  font-size: var(--fs-3xl);
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin: 0 12px;
+  transition: all 0.2s ease;
+  vertical-align: middle;
+  font-family: inherit;
+}
+
+.expand-btn:hover {
+  background-color: var(--app-popover-hover);
+  color: var(--app-accent-strong);
+  transform: scale(1.05);
+}
+
+.expand-btn:active {
+  transform: scale(0.95);
+}
+
+.content-layout {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-width: 800px;
+  width: 100%;
+  margin: 8px auto;
+  min-height: 0;
+}
+
+.nav-arrow {
+  position: absolute;
+  top: 50%;
+  margin-top: -25px;
+  z-index: 20;
+  background-color: transparent;
+  color: var(--app-accent-ink);
+  width: 50px;
+  height: 50px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.prev-arrow {
+  right: 15px;
+}
+
+.next-arrow {
+  left: 15px;
+}
+
+.nav-arrow svg {
+  width: 45px;
+  height: 45px;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+}
+
+.next-arrow svg {
+  transform: scaleX(-1);
+}
+
+.nav-arrow:hover:not(:disabled) {
+  color: var(--app-accent-strong);
+  transform: scale(1.1);
+}
+
+.nav-arrow:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+.nav-arrow:disabled {
+  color: var(--app-border-strong);
+  cursor: not-allowed;
+}
+
+.nav-arrow:disabled svg {
+  filter: none;
+}
+
+/* Top Stars Styling */
+.top-stars-container {
+  display: flex;
+  justify-content: space-between;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0;
+  position: relative;
+  z-index: 10;
+}
+
+.top-stars-container.inside-text-field {
+  position: absolute;
+  top: 10px;
+  left: 15px;
+  right: 15px;
+  z-index: 20;
+}
+
+.khmasiyat-page-display {
+  color: var(--app-muted);
+  font-weight: bold;
+  font-size: var(--fs-3xl);
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+  text-shadow: 0 1px 2px var(--app-shadow);
+}
+
+.top-star-btn {
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  font-family: inherit;
+}
+
+.top-star-btn:hover:not(:disabled) {
+  transform: scale(1.1);
+}
+
+.top-star-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Blur wrapper in main خماسيات section */
+.kh-blur-wrapper {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.kh-blur-wrapper > * {
+  filter: blur(8px);
+  user-select: none;
+  pointer-events: none;
+}
+
+.kh-blur-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  filter: none !important;
+  /* pass-through: overlay div itself must not capture any pointer events
+     so nav arrows, star button, and all other siblings remain fully clickable */
+  pointer-events: none;
+  z-index: 5;
+}
+
+.kh-reveal-btn {
+  background: #1B4332;
+  color: #fff;
+  border: none;
+  border-radius: var(--r-xl);
+  padding: 10px 32px;
+  font-size: var(--fs-xl);
+  font-weight: bold;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: var(--shadow-2);
+  transition: opacity 0.15s;
+  pointer-events: auto; /* re-enable only on the button itself */
+}
+
+.kh-reveal-btn:active {
+  opacity: 0.75;
+}
+
+@media (max-width: 600px) {
+
+/* Mobile Responsiveness */
+
+  .verse-container {
+    font-size: calc(var(--app-font-size, 38px) * 0.75);
+    padding: 20px 45px;
+  }
+  .nav-arrow {
+    width: 40px;
+    height: 40px;
+    margin-top: -20px;
+  }
+  .prev-arrow {
+    right: 5px;
+  }
+  .next-arrow {
+    left: 5px;
+  }
+  .nav-arrow svg {
+    width: 35px;
+    height: 35px;
+  }
+  .top-stars-container.inside-text-field {
+    top: 8px;
+    left: 10px;
+    right: 10px;
+  }
+  .top-star-btn svg {
+    width: 24px;
+    height: 24px;
+  }
+}

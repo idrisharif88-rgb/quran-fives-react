@@ -1,0 +1,203 @@
+/* أزرار الرئيسية العلوية والسفلية وقوائمها وتلميحاتها */
+
+.action-buttons-container {
+  display: flex;
+  justify-content: center;
+  align-items: center; /* Keep vertical alignment */
+  gap: 50px; /* Increased space between icons */
+  margin-top: 25px;
+}
+
+.action-buttons-container.upper-actions {
+  margin-top: 0;
+  margin-bottom: 25px;
+}
+
+.action-icon {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background-color: var(--app-accent);
+  color: var(--app-accent-contrast);
+  border: 3px solid var(--app-icon-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-2);
+  transition: all 0.2s ease;
+  padding: 0;
+}
+
+.action-icon svg {
+  width: 32px;
+  height: 32px;
+}
+
+.action-icon:hover,
+.night-counter-btn:hover,
+button.nc-khitma-circle:hover {
+  background-color: var(--app-accent-strong); /* درجة أغمق عند التمرير */
+  transform: translateY(-3px);
+  box-shadow: 0 6px 12px var(--app-accent-shadow);
+}
+
+.action-icon:active,
+.night-counter-btn:active,
+button.nc-khitma-circle:active {
+  transform: translateY(1px) scale(0.95);
+}
+
+.menu-main-btn {
+  padding: 0;
+  overflow: hidden;
+  background: linear-gradient(145deg, var(--app-menu-grad-from), var(--app-menu-grad-to));
+}
+
+.menu-main-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+
+/* Tooltip Styling */
+.icon-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.surah-tooltip {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  background-color: var(--app-tooltip-bg);
+  color: var(--app-tooltip-text);
+  padding: 6px 14px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-lg);
+  font-family: inherit;
+  white-space: nowrap;
+  box-shadow: var(--shadow-2);
+  z-index: 10;
+  animation: fadeIn 0.2s ease;
+}
+
+.surah-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 6px;
+  border-style: solid;
+  border-color: var(--app-tooltip-bg) transparent transparent transparent;
+}
+
+.ayah-menu-popover {
+  position: absolute;
+  top: calc(100% + 15px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--app-popover);
+  border: 1px solid var(--app-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-3);
+  padding: 0;
+  width: max-content;
+  min-width: 0;
+  max-width: calc(calc(100 * var(--vw)) - 24px);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  animation: popoverFade 0.15s ease-out;
+}
+
+.ayah-menu-popover::after {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 8px;
+  border-style: solid;
+  border-color: transparent transparent var(--app-popover) transparent;
+}
+
+.ayah-menu-popover.popover-align-right {
+  left: auto;
+  right: -70px; /* Moved even more to the right */
+  transform: translateX(0);
+}
+
+.ayah-menu-popover.popover-align-right::after {
+  left: auto;
+  right: 20px; /* Center arrow over 55px icon */
+  transform: translateX(0);
+}
+
+.ayah-menu-item {
+  border: none;
+  border-bottom: 1px solid var(--app-accent-deep);
+  background: transparent;
+  color: var(--app-popover-text);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  font-family: inherit;
+  padding: 8px 12px;
+  border-radius: 0;
+  text-align: right;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.ayah-menu-item:last-child {
+  border-bottom: none;
+}
+
+.ayah-menu-item.active {
+  background-color: var(--app-popover-hover);
+  color: var(--app-accent-ink);
+}
+
+.ayah-menu-item:hover {
+  background-color: var(--app-popover-hover);
+  color: var(--app-accent-ink);
+}
+
+.ayah-menu-item:active {
+  background-color: var(--app-popover-active);
+}
+
+@keyframes popoverFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 600px) {
+  .action-buttons-container {
+    gap: 35px; /* Increased space for mobile */
+    margin-top: 15px;
+  }
+  .action-buttons-container.upper-actions {
+    margin-top: 0;
+    margin-bottom: 15px;
+  }
+  .action-icon {
+    width: 56px;
+    height: 56px;
+  }
+  .action-icon svg {
+    width: 26px;
+    height: 26px;
+  }
+  .ayah-menu-popover {
+    max-height: calc(60 * var(--vh)); /* تحديد أقصى ارتفاع للقائمة */
+    overflow-y: auto; /* إضافة شريط تمرير عمودي عند الحاجة */
+    padding-right: 4px; /* تعديل بسيط لتجنب التصاق شريط التمرير بالحافة */
+  }
+}

@@ -1,7 +1,4 @@
 {
-  "App.css": {
-    "colour": 72
-  },
   "components/AccountDelete/AccountDelete.css": {
     "colour": 1
   },
@@ -31,6 +28,9 @@
   },
   "components/CounterSession/CounterSession.css": {
     "colour": 9
+  },
+  "components/CustomKeyboard.css": {
+    "colour": 4
   },
   "components/Docs/Docs.css": {
     "colour": 16
@@ -98,6 +98,9 @@
   "components/UserManual.css": {
     "colour": 1
   },
+  "components/VerseCard/VerseCard.css": {
+    "colour": 2
+  },
   "components/VerseGlobe/KhatmaCountGlobe.css": {
     "colour": 1
   },
@@ -142,5 +145,11 @@
   },
   "splash/splashScreen.css": {
     "colour": 3
+  },
+  "styles/appBase.css": {
+    "colour": 65
+  },
+  "styles/unusedLegacy.css": {
+    "colour": 1
   }
 }

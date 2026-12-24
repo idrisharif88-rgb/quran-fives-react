@@ -1,0 +1,240 @@
+/* بطاقات إدارة العدادات (CounterSettingsSheet) ونافذة التأكيد (.session-*) */
+
+.session-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--app-overlay);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+}
+
+.session-card {
+  width: min(100%, 420px);
+  padding: 24px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(180deg, var(--app-surface) 0%, var(--app-surface-2) 100%);
+  box-shadow: var(--shadow-3);
+  border: 1px solid var(--app-border);
+  text-align: center;
+}
+
+.session-title {
+  margin: 0 0 10px;
+  color: var(--app-accent-ink);
+  font-size: var(--fs-4xl);
+  font-weight: 800;
+}
+
+.night-counter-manager-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.night-counter-manager-title {
+  color: var(--app-text-strong);
+  font-size: var(--fs-md);
+  font-weight: 800;
+}
+
+.night-counter-manager-add {
+  border: 1px solid var(--app-accent);
+  border-radius: var(--r-md);
+  padding: 7px 12px;
+  background: var(--app-accent);
+  color: var(--app-accent-contrast);
+  font-size: var(--fs-base);
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.night-counter-manager-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.night-counter-manager-card {
+  border: 1px solid var(--app-border);
+  border-radius: var(--r-md);
+  background: var(--app-surface-3);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.night-counter-manager-card.active {
+  border-color: var(--app-accent-ink);
+  box-shadow: 0 0 0 1px var(--app-accent-border);
+  background: var(--app-surface);
+}
+
+.night-counter-manager-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.night-counter-manager-name {
+  color: var(--app-text);
+  font-size: var(--fs-md);
+  font-weight: 800;
+}
+
+.night-counter-manager-badge {
+  border-radius: var(--r-pill);
+  padding: 3px 8px;
+  background: var(--app-accent-glow);
+  color: var(--app-accent-ink);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+
+.night-counter-manager-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--app-muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.night-counter-manager-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.night-counter-manager-btn {
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--r-md);
+  padding: 8px 10px;
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.night-counter-manager-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.night-counter-manager-btn.primary {
+  border-color: var(--app-accent-ink);
+  background: var(--app-accent);
+  color: var(--app-accent-contrast);
+}
+
+.night-counter-manager-btn.danger {
+  border-color: rgba(220, 38, 38, 0.35);
+  color: var(--app-danger);
+}
+
+.night-counter-manager-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.night-counter-editor-label {
+  color: var(--app-muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.night-counter-chip {
+  border: 1px solid var(--app-border);
+  background: var(--app-surface-3);
+  color: var(--app-text);
+  padding: 6px 10px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-base);
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.night-counter-chip.active {
+  background: var(--app-accent);
+  color: var(--app-accent-contrast);
+  border-color: var(--app-accent-ink);
+}
+
+.night-counter-chip.add {
+  background: var(--app-surface);
+  border-color: var(--app-border-strong);
+  color: var(--app-text);
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-2xl);
+}
+
+.night-counter-input {
+  width: 100%;
+  border: 1px solid var(--app-border);
+  border-radius: var(--r-md);
+  padding: 8px 10px;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  font-family: inherit;
+  background: var(--app-input-bg);
+  color: var(--app-input-text);
+}
+
+.night-counter-numbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.night-counter-numbers .night-counter-input {
+  width: 100%;
+}
+
+.night-counter-apply {
+  border: none;
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+  background: var(--app-accent);
+  color: var(--app-accent-contrast);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.settings-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .session-card {
+    padding: 20px 16px;
+  }
+  .session-title {
+    font-size: var(--fs-3xl);
+  }
+}

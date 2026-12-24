@@ -1,0 +1,223 @@
+/* شاشة العدّاد: الشريط والدائرة والأزرار */
+
+.night-counter-mode {
+  /* قطر أزرار الأعلى — يقرؤه شريط الساعة ليضع زرّيه تحتها على خطّ واحد */
+  --nc-top-btn: 70px; /* .action-icon (70px) يغلب .night-counter-top-btn في الشاشات الواسعة */
+  width: min(100%, 920px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  justify-content: space-between;
+  padding-bottom: 10px;
+}
+
+.night-counter-toolbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  direction: ltr;
+  gap: 22px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.night-counter-toolbar-side {
+  display: flex;
+  align-items: center;
+}
+
+.night-counter-toolbar-left {
+  grid-column: 1;
+  justify-content: flex-start;
+  position: relative;
+}
+
+.night-counter-toolbar-right {
+  grid-column: 3;
+  justify-content: flex-end;
+}
+
+.night-counter-toolbar-center {
+  grid-column: 2;
+  justify-content: center;
+}
+
+.night-counter-screen {
+  margin: 0 auto;
+  width: 100%;
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  min-height: 0;
+  /* الدائرة لا تتجاوز ارتفاع ما بقي بين الشريطين (cqh): على الشاشات العريضة مع حجم العرض
+     كان قطرها من العرض يدفع أزرار الأسفل خارج الشاشة */
+  container-type: size;
+}
+
+.night-counter-circle {
+  width: clamp(200px, min(calc(80 * var(--vw)), calc(55 * var(--vh)), 96cqh), 600px);
+  height: clamp(200px, min(calc(80 * var(--vw)), calc(55 * var(--vh)), 96cqh), 600px);
+  border-radius: 50%;
+  border: clamp(12px, 3vmin, 26px) solid var(--app-accent);
+  background: var(--app-surface-3);
+  color: var(--app-accent-ink);
+  font-size: clamp(40px, min(calc(12 * var(--vw)), calc(8 * var(--vh))), 96px);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.2s ease;
+  margin-top: 0;
+}
+
+.night-counter-circle:active {
+  transform: scale(0.97);
+  box-shadow: 0 0 0 6px var(--app-accent-glow);
+}
+
+.night-counter-limit {
+  margin-top: 0;
+  margin-bottom: 10px;
+  font-size: 38px;
+  font-weight: 900;
+  color: var(--app-accent-ink);
+  letter-spacing: 1.5px;
+  text-align: center;
+  text-shadow: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  border-radius: 0;
+  display: inline-flex;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: center;
+  direction: ltr;
+  unicode-bidi: plaintext;
+}
+
+.night-counter-pagination {
+  font-weight: 900;
+}
+
+.night-counter-separator {
+  font-weight: 900;
+}
+
+.night-counter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  align-items: center;
+  gap: 6px;
+  direction: ltr;
+  width: 100%;
+  margin-top: 0;
+}
+
+.night-counter-top-btn {
+  width: var(--nc-top-btn);
+  height: var(--nc-top-btn);
+}
+
+/* الأزرار الأربعة أسفل العدّاد تأخذ نفس مظهر أيقونتَي الأعلى (.action-icon):
+   إطار خارجي بلون السمة وظلّ ناعم — بلا حلقة بيضاء داخليّة */
+.night-counter-btn,
+.nc-khitma-circle {
+  border: 3px solid var(--app-icon-border);
+  box-shadow: var(--shadow-2);
+  transition: all 0.2s ease;
+}
+
+.night-counter-btn {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  padding: 0;
+  background: var(--app-accent);
+  color: var(--app-accent-contrast);
+  font-size: 52px;
+  font-weight: 900;
+  cursor: pointer;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.night-counter-btn svg {
+  width: 40px;
+  height: 40px;
+}
+
+.night-counter-minus-btn {
+  line-height: 1;
+}
+
+/* دائرتا الختمة (إضافة الختمة + ختماتي): 2.5سم × 2.5سم */
+.nc-khitma-circle {
+  width: 2.5cm;
+  height: 2.5cm;
+  border-radius: 50%;
+  flex-shrink: 0;
+  padding: 0;
+  background: var(--app-accent);
+  color: var(--app-accent-contrast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+button.nc-khitma-circle {
+  cursor: pointer;
+}
+
+.nc-khitma-circle svg {
+  width: 72px;
+  height: 72px;
+}
+
+.content-layout.night-counter-layout {
+  display: flex;
+  flex-direction: column;
+  overflow-y: hidden !important;
+  margin: 0 auto;
+}
+
+@media (max-width: 600px) {
+  .night-counter-toolbar {
+    gap: 12px;
+  }
+  .night-counter-screen {
+  }
+  .night-counter-circle {
+    width: min(calc(86 * var(--vw)), calc(50 * var(--vh)), 96cqh);
+    height: min(calc(86 * var(--vw)), calc(50 * var(--vh)), 96cqh);
+    border-width: 16px;
+    font-size: clamp(40px, 12vmin, 80px);
+    margin-top: 0;
+  }
+  .night-counter-limit {
+    font-size: var(--fs-4xl);
+  }
+  .night-counter-actions {
+  }
+  .night-counter-mode {
+    --nc-top-btn: 56px;
+  }
+  .night-counter-btn {
+    width: 72px;
+    height: 72px;
+    font-size: 40px;
+  }
+  .night-counter-btn svg {
+    width: 32px;
+    height: 32px;
+  }
+}

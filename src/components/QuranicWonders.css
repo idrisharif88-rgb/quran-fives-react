@@ -1,0 +1,165 @@
+/* عجائب قرآنية */
+
+/* Quranic Wonders Styling */
+.quranic-wonders-container {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-width: 800px;
+  margin: 20px auto;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-2);
+  padding: 16px;
+  flex-grow: 1; /* يسمح للمكون بأخذ المساحة المتاحة */
+  overflow-y: auto; /* يسمح بالتمرير الداخلي إذا تجاوز المحتوى الارتفاع */
+}
+
+.quranic-wonders-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.quranic-wonders-title {
+  margin: 0;
+  color: var(--app-accent-ink);
+  font-size: var(--fs-4xl);
+  font-family: inherit;
+  font-weight: 700;
+}
+
+.quranic-wonders-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--app-muted);
+  cursor: pointer;
+  padding: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
+}
+
+.quranic-wonders-close-btn:hover {
+  color: var(--app-text);
+}
+
+.quranic-wonders-notes-list {
+  flex-grow: 1; /* يسمح لقائمة الملاحظات بأخذ المساحة المتاحة */
+  overflow-y: auto; /* يجعل قائمة الملاحظات نفسها قابلة للتمرير */
+  padding-right: 5px; /* لمساحة شريط التمرير */
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quranic-wonders-empty {
+  color: var(--app-muted);
+  font-size: var(--fs-xl);
+  text-align: center;
+  margin-top: 20px;
+}
+
+.quranic-wonders-note-item {
+  background: var(--app-surface-2);
+  border: 1px solid var(--app-border);
+  border-radius: var(--r-md);
+  padding: 12px;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quranic-wonders-note-text {
+  margin: 0;
+  line-height: 1.6;
+  white-space: pre-wrap; /* يحافظ على المسافات البيضاء ويسمح بالالتفاف */
+  word-break: break-word; /* يكسر الكلمات الطويلة */
+}
+
+.quranic-wonders-note-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--fs-sm);
+  color: var(--app-muted);
+  border-top: 1px solid var(--app-border-strong);
+  padding-top: 8px;
+  margin-top: 4px;
+}
+
+.quranic-wonders-note-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.quranic-wonders-action-btn {
+  background: transparent;
+  border: none;
+  color: var(--app-muted);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
+}
+
+.quranic-wonders-action-btn.edit-btn:hover {
+  color: var(--app-accent-ink);
+}
+
+.quranic-wonders-action-btn.delete-btn:hover {
+  color: var(--app-danger);
+}
+
+.quranic-wonders-input-area {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.quranic-wonders-main-btn {
+  border: none;
+  border-radius: var(--r-md);
+  padding: 10px 16px;
+  background: var(--app-accent);
+  color: var(--app-accent-contrast);
+  font-size: var(--fs-xl);
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.quranic-wonders-main-btn:hover {
+  background: var(--app-accent-strong);
+}
+
+@media (max-width: 600px) {
+
+/* Mobile responsiveness for Quranic Wonders */
+
+  .quranic-wonders-container {
+    padding: 10px;
+    margin: 10px auto;
+  }
+  .quranic-wonders-title {
+    font-size: var(--fs-3xl);
+  }
+  .quranic-wonders-note-text {
+    font-size: calc(var(--app-font-size, 38px) * 0.7);
+  }
+  .quranic-wonders-note-meta {
+    font-size: var(--fs-xs);
+  }
+  .quranic-wonders-main-btn {
+    font-size: var(--fs-lg);
+    padding: 8px 12px;
+  }
+}

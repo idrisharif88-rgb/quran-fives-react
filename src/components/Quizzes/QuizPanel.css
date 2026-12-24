@@ -1,0 +1,301 @@
+/* الاختبارات: اللوحة والحقول والأزرار (.khmasiyat-quiz-btn يستعملها غيرها أيضاً) */
+
+.khmasiyat-quiz-panel {
+  max-width: 800px;
+  margin: 0 auto 20px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-2);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.khmasiyat-quiz-title {
+  margin: 0;
+  text-align: center;
+  color: var(--app-accent-ink);
+  font-size: var(--fs-4xl);
+  font-family: inherit;
+  font-weight: 700;
+}
+
+.khmasiyat-quiz-verse {
+  text-align: center;
+  color: var(--app-font-color, darkgreen);
+  font-family: var(--app-font-family, 'Tajawal', sans-serif);
+  font-weight: var(--app-font-weight, bold);
+  font-size: calc(var(--app-font-size, 38px) * 0.8);
+  line-height: 1.8;
+  background: var(--app-surface-2);
+  border-radius: var(--r-md);
+  padding: 10px;
+}
+
+.khmasiyat-quiz-range {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.khmasiyat-range-label {
+  font-size: var(--fs-xl);
+  font-weight: bold;
+  color: var(--app-text);
+  white-space: nowrap;
+}
+
+.khmasiyat-range-apply {
+  white-space: nowrap;
+}
+
+.khmasiyat-quiz-progress {
+  text-align: center;
+  color: var(--app-muted);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  font-family: inherit;
+}
+
+.quiz-stat-reset-btn {
+  background: transparent;
+  border: none;
+  color: var(--app-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 50%;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+.quiz-stat-reset-btn:hover {
+  color: var(--app-accent-ink);
+  transform: rotate(-45deg);
+}
+
+.khmasiyat-quiz-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+/* بعد حذف حقل رقم السورة بقي حقل واحد: عمود واحد في الوسط بعرض محدود،
+   وإلّا امتدّ على نصف الشبكة فبدا معلّقاً في جهة. */
+.khmasiyat-quiz-inputs.khmasiyat-quiz-guess-row--single {
+  grid-template-columns: minmax(0, 280px);
+  justify-content: center;
+}
+
+.khmasiyat-quiz-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.khmasiyat-quiz-label {
+  color: var(--app-text);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  font-family: inherit;
+  text-align: right;
+}
+
+.khmasiyat-quiz-input {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  border: 2px solid var(--app-border-strong);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+  font-size: var(--fs-xl);
+  font-family: inherit;
+  outline: none;
+  background: var(--app-input-bg);
+  color: var(--app-input-text);
+}
+
+.khmasiyat-quiz-input:focus {
+  border-color: var(--app-accent-ink);
+  box-shadow: 0 0 0 3px var(--app-accent-glow);
+}
+
+.khmasiyat-quiz-input.border-error {
+  border-color: var(--app-danger);
+}
+
+.khmasiyat-quiz-input.shake {
+  animation: shake 0.5s;
+}
+
+/* Style for the compact range inputs */
+.khmasiyat-quiz-input.khmasiyat-range-input {
+  width: 60px; /* Fixed width for a small square look */
+  height: 40px; /* Fixed height */
+  padding: 5px; /* Smaller padding */
+  font-size: var(--fs-lg); /* Smaller font size */
+  text-align: center; /* Center text */
+}
+
+/* Adjust apply button for the new layout */
+.khmasiyat-range-apply {
+  padding: 8px 15px; /* Slightly smaller padding for the button */
+  font-size: var(--fs-lg); /* Smaller font size for the button */
+}
+
+/* Adjust khmasiyat-quiz-field to ensure input is centered if label is hidden */
+.khmasiyat-quiz-field {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+@media (max-width: 600px) {
+
+/* Mobile responsiveness for the new layout */
+
+  .khmasiyat-quiz-range {
+    flex-wrap: nowrap; /* Keep من/إلى/تطبيق on one line */
+    justify-content: center;
+    gap: 8px;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .khmasiyat-quiz-input.khmasiyat-range-input {
+    width: 50px;
+    height: 35px;
+    font-size: var(--fs-base);
+  }
+  .khmasiyat-range-apply {
+    padding: 6px 12px;
+    font-size: var(--fs-base);
+  }
+}
+
+.khmasiyat-quiz-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.khmasiyat-quiz-btn {
+  border: none;
+  border-radius: var(--r-md);
+  padding: 10px 16px;
+  background: var(--app-accent);
+  color: var(--app-accent-contrast);
+  font-size: var(--fs-xl);
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.khmasiyat-quiz-btn.secondary {
+  background: var(--app-surface-3);
+  color: var(--app-text);
+  border: 1px solid var(--app-border-strong);
+}
+
+.khmasiyat-quiz-result {
+  text-align: center;
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  color: var(--app-text);
+  font-family: inherit;
+}
+
+.surah-count-mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.surah-count-mode-switch .khmasiyat-quiz-btn.active {
+  background: var(--app-accent);
+  color: var(--app-accent-contrast);
+  border-color: var(--app-accent-ink);
+}
+
+.page-starts-quiz-check {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.page-starts-quiz-check .input-inner-wrapper {
+  width: 140px;
+  flex-grow: 0;
+}
+
+.page-starts-quiz-check .jump-input {
+  padding: 10px 12px;
+  font-size: var(--fs-2xl);
+}
+
+@media (max-width: 600px) {
+  .khmasiyat-quiz-title {
+    font-size: var(--fs-3xl);
+  }
+  .khmasiyat-quiz-range {
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .khmasiyat-range-label {
+    font-size: var(--fs-lg);
+    flex-basis: auto;
+    white-space: nowrap;
+  }
+  .khmasiyat-quiz-input.khmasiyat-range-input {
+    width: 50px;
+    height: 35px;
+    font-size: var(--fs-base);
+  }
+  .khmasiyat-quiz-progress {
+    font-size: var(--fs-lg);
+  }
+  .khmasiyat-range-apply {
+    width: auto;
+  }
+  .khmasiyat-quiz-inputs {
+    grid-template-columns: 1fr;
+  }
+  .khmasiyat-quiz-inputs.khmasiyat-quiz-guess-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .khmasiyat-quiz-inputs.khmasiyat-quiz-guess-row--single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .khmasiyat-quiz-inputs.khmasiyat-quiz-guess-row .khmasiyat-quiz-label {
+    font-size: var(--fs-sm);
+  }
+  .khmasiyat-quiz-inputs.khmasiyat-quiz-guess-row .khmasiyat-quiz-input {
+    font-size: var(--fs-md);
+    padding: 8px 10px;
+  }
+  .surah-count-mode-switch {
+    grid-template-columns: 1fr;
+  }
+  .khmasiyat-quiz-label {
+    font-size: var(--fs-md);
+  }
+  .khmasiyat-quiz-actions {
+    flex-direction: column;
+  }
+  .khmasiyat-quiz-btn {
+    width: 100%;
+  }
+  .khmasiyat-quiz-input {
+    font-size: var(--fs-xl);
+  }
+}
