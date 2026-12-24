@@ -3,7 +3,7 @@ import { moreMenuOptions, KEEPS_KEYBOARD } from './moreMenuOptions';
 import { MORE_MENU_ICON_FOR } from '../../constants/moreMenuItems';
 import { MORE_MENU_ICONS } from './moreMenuIcons';
 
-const all = { canFiqh: true, canNotebook: true, canDocs: true, isOwner: true, canLibrary: true, canAgent: true, canVirtues: true };
+const all = { canNightPrayer: true, canFiqh: true, canNotebook: true, canDocs: true, isOwner: true, canLibrary: true, canAgent: true, canVirtues: true };
 
 describe('moreMenuOptions', () => {
   it('a plain account on the phone sees the base rows in order', () => {
@@ -16,7 +16,7 @@ describe('moreMenuOptions', () => {
 
   it('permissions add their rows in place; the website adds «تحديث الموقع»', () => {
     const list = moreMenuOptions({ ...all, isNative: false });
-    expect(list.slice(6, 16)).toEqual(['فقهيات', 'دفتر التحديثات', 'وثائقي', 'سجل الأخطاء', 'سجل الأمان', 'المكتبة', 'المساعد', 'خواص السور', 'الأحراز والتعاويذ', 'فأل القرآن']);
+    expect(list.slice(6, 17)).toEqual(['قيام الليل', 'فقهيات', 'دفتر التحديثات', 'وثائقي', 'سجل الأخطاء', 'سجل الأمان', 'المكتبة', 'المساعد', 'خواص السور', 'الأحراز والتعاويذ', 'فأل القرآن']);
     expect(list.at(-2)).toBe('تحديث الموقع');
   });
 

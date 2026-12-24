@@ -39,6 +39,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- تذكير الحفظ لا يحتاج منبّهاً دقيقاً: بلا هذه الصلاحية يُجدوَل بمنبّه عادي، ولا يطلب Google Play تبريرها -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+    <!-- «منبّه القيام»: يضيف منبّهاً إلى تطبيق الساعة. إذن عادي لا يُسأل عنه المستخدم -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- تسجيل الآية في برنامج الحفظ (الميكروفون عبر WebView) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />

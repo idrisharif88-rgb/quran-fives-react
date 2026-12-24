@@ -24,6 +24,7 @@ export default function UpperActions({
   setIsFontMenuOpen,
   setIsPageStartsMenuOpen,
   setIsAyahMenuOpen,
+  canNightPrayer,
   canFiqh,
   canNotebook,
   canDocs,
@@ -93,7 +94,7 @@ export default function UpperActions({
               setIsPageStartsMenuOpen(false);
               setIsAyahMenuOpen(false);
             }}
-            options={moreMenuOptions({ canFiqh, canNotebook, canDocs, isOwner, canLibrary, canAgent, canVirtues, isNative: Capacitor.isNativePlatform() })}
+            options={moreMenuOptions({ canNightPrayer, canFiqh, canNotebook, canDocs, isOwner, canLibrary, canAgent, canVirtues, isNative: Capacitor.isNativePlatform() })}
             isActive={(option) => (option === 'الوضع الليلي' && isNightMode) || (option === 'السور المتشابهة في العدد' && viewMode === 'shared-verses')}
             labelOf={(option) => (option === ACCENT_THEME_LABEL ? `${option}: ${ACCENT_THEME_NAMES[accentTheme]}` : option)}
             onPick={pickMoreOption}

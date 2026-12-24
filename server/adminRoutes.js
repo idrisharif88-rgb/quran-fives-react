@@ -28,7 +28,7 @@ export function registerAdminRoutes(app, { accounts, signedIn, adminName }) {
 
   // صلاحية لحساب بعينه: hifzCustomStart (بدء الحفظ من آية يختارها)، googleBackup (نسخة في جوجل درايف)،
   // hifzExtraPortion (فتح ورد الغد في اليوم نفسه)، sectionSwitch (التنقّل بين الحفظ والخماسيات)، library (المكتبة)، qummi (تفسير القمي)، virtues (خواص السور)، agent (المساعد)
-  const PERMISSIONS = ['hifzCustomStart', 'googleBackup', 'hifzExtraPortion', 'sectionSwitch', 'library', 'qummi', 'virtues', 'agent', 'libraryVoice', 'docs', 'docsOcr', 'notebook', 'fiqh', 'privateBooks'];
+  const PERMISSIONS = ['hifzCustomStart', 'googleBackup', 'hifzExtraPortion', 'sectionSwitch', 'library', 'qummi', 'virtues', 'agent', 'libraryVoice', 'docs', 'docsOcr', 'notebook', 'fiqh', 'nightPrayer', 'privateBooks'];
   app.post('/api/admin/users/permission', requireAdmin, async (req, res) => {
     const { user, permission, allowed } = req.body || {};
     if (typeof user !== 'string' || !PERMISSIONS.includes(permission) || typeof allowed !== 'boolean') {
