@@ -21,7 +21,7 @@ export default function CounterExtraFivesPage({ page, marks, instant = false, on
           const name = SURAH_METADATA[m.surah - 1].name;
           return (
             <button key={`${m.surah}:${m.ayah}`} type="button" className="extra-fives-item" onClick={() => onOpen(m)} aria-label={`${name} ${m.ayah}`}>
-              <VerseGlobe number={m.ayah} lines={false} className="extra-fives-globe" />
+              <VerseGlobe number={m.ayah} className="extra-fives-globe" />
               <span className="extra-fives-name">{name}</span>
             </button>
           );

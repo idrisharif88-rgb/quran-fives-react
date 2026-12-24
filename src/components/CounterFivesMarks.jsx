@@ -43,7 +43,7 @@ export default function CounterFivesMarks({ page, onOpen, backRef, children }) {
       title={labelOf(m)}
       aria-label={labelOf(m)}
     >
-      <VerseGlobe number={m.ayah} lines={false} className="counter-five-globe" />
+      <VerseGlobe number={m.ayah} className="counter-five-globe" />
     </button>
   );
 
@@ -59,7 +59,7 @@ export default function CounterFivesMarks({ page, onOpen, backRef, children }) {
           aria-expanded={isMoreOpen}
           aria-label={`بقية الخماسيات: ${rest.length}`}
         >
-          <VerseGlobe number={`+${rest.length}`} lines={false} className="counter-five-globe" />
+          <VerseGlobe number={`+${rest.length}`} className="counter-five-globe" />
         </button>
       )}
       {isMoreOpen && (

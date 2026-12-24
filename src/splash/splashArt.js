@@ -29,25 +29,25 @@ export function artSvg(theme) {
   </svg>`;
 }
 
-// الخمسة على الأرض: شكل VerseGlobe نفسه (src/components/VerseGlobe) بلا React
+// الخمسة على الأرض: أنماطها في splashGlobe.css، مستقلّة عن أرقام الآيات
 export function fiveGlobeSvg() {
   const land = [0, 24].map((o) => `<path d="M${4 + o} 15 q4 -3 8 0 t8 2 M${10 + o} 24 q3 3 7 1 t6 -3" stroke="#bff5d6" stroke-width="1.2" fill="none"/>`).join('');
-  return `<span class="verse-globe splash-five-globe"><svg viewBox="0 0 42 42" aria-hidden="true">
+  return `<span class="splash-globe splash-five-globe"><svg viewBox="0 0 42 42" aria-hidden="true">
     <defs><linearGradient id="splash-gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5b301"/><stop offset=".5" stop-color="#f0567f"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
     <radialGradient id="splash-ge" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#3ee08a"/><stop offset=".55" stop-color="#0f7a43"/><stop offset="1" stop-color="#033d22"/></radialGradient>
     <clipPath id="splash-gc"><circle cx="21" cy="21" r="13"/></clipPath></defs>
-    <g class="verse-globe-star" fill="url(#splash-gs)"><rect x="7" y="7" width="28" height="28" rx="3"/><rect x="7" y="7" width="28" height="28" rx="3" transform="rotate(45 21 21)"/></g>
+    <g class="splash-globe-star" fill="url(#splash-gs)"><rect x="7" y="7" width="28" height="28" rx="3"/><rect x="7" y="7" width="28" height="28" rx="3" transform="rotate(45 21 21)"/></g>
     <circle cx="21" cy="21" r="13" fill="url(#splash-ge)"/>
-    <g clip-path="url(#splash-gc)" opacity=".35"><g class="verse-globe-land">${land}</g></g>
-    <g transform="rotate(-25 21 21)"><ellipse class="verse-globe-orbit" cx="21" cy="21" rx="20" ry="6" stroke="#f5b301" stroke-width="1.5" stroke-dasharray="30 90" style="animation-duration:2.4s"/></g>
-    <g transform="rotate(35 21 21)"><ellipse class="verse-globe-orbit" cx="21" cy="21" rx="20" ry="6" stroke="#f0567f" stroke-width="1.5" stroke-dasharray="24 96" style="animation-duration:3s"/></g>
-    <text class="verse-globe-number" x="21" y="26.3" direction="ltr" font-size="15">5</text>
+    <g clip-path="url(#splash-gc)" opacity=".35"><g class="splash-globe-land">${land}</g></g>
+    <g transform="rotate(-25 21 21)"><ellipse class="splash-globe-orbit" cx="21" cy="21" rx="20" ry="6" stroke="#f5b301" stroke-width="1.5" stroke-dasharray="30 90" style="animation-duration:2.4s"/></g>
+    <g transform="rotate(35 21 21)"><ellipse class="splash-globe-orbit" cx="21" cy="21" rx="20" ry="6" stroke="#f0567f" stroke-width="1.5" stroke-dasharray="24 96" style="animation-duration:3s"/></g>
+    <text class="splash-globe-number" x="21" y="26.3" direction="ltr" font-size="15">5</text>
   </svg></span>`;
 }
 
 // يوسّط حبر الرقم على مركز الأرض بالخطّ الفعليّ (كما في useInkCentre)
 export function centreFive(root) {
-  const t = root.querySelector('.verse-globe-number');
+  const t = root.querySelector('.splash-globe-number');
   const ctx = document.createElement('canvas').getContext('2d');
   if (!t || !ctx) return;
   const style = getComputedStyle(t);

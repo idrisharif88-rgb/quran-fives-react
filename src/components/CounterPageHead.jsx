@@ -3,7 +3,7 @@ import { PAGE_STARTS } from '../data/pageStarts';
 import VerseGlobe from './VerseGlobe/VerseGlobe';
 import './CounterPageHead.css';
 
-// مطلع الصفحة الجارية فوق دائرة العدّاد: أول ثلاث كلمات منها، ثمّ رقم آيتها على أرضٍ تدور.
+// مطلع الصفحة الجارية فوق دائرة العدّاد: أول ثلاث كلمات منها، ثمّ رقم آيتها على نجمة ساكنة.
 // الضغط عليه يفتح آية المطلع نفسها (onOpen = openPageStartFromCounter)، والرجوع يعيد إلى العدّاد بلا سؤال.
 export default function CounterPageHead({ page, onOpen }) {
   const words = pageOpening(page);

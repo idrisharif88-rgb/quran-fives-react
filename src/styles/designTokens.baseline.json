@@ -101,12 +101,6 @@
   "components/VerseCard/VerseCard.css": {
     "colour": 2
   },
-  "components/VerseGlobe/KhatmaCountGlobe.css": {
-    "colour": 1
-  },
-  "components/VerseGlobe/VerseGlobe.css": {
-    "colour": 1
-  },
   "components/VerseNotesBack.css": {
     "colour": 1
   },
@@ -142,6 +136,9 @@
   },
   "components/mushaf/MushafReader.css": {
     "colour": 7
+  },
+  "splash/splashGlobe.css": {
+    "colour": 1
   },
   "splash/splashScreen.css": {
     "colour": 3
