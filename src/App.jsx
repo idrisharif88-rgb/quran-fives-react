@@ -105,7 +105,7 @@ import { Capacitor } from '@capacitor/core';
 import FontPage from './components/MoreMenu/FontPage';
 import PageHeader from './components/MoreMenu/PageHeader';
 import MorePage from './components/MoreMenu/MorePage';
-import { OPEN_STATE } from './components/MoreMenu/moreMenuOpenState';
+import { DRAWN_IN_HOME } from './components/MoreMenu/moreMenuOpenState';
 import useMoreTrail from './hooks/useMoreTrail';
 import { moreMenuOptions } from './components/MoreMenu/moreMenuOptions';
 import NightPrayerPage from './components/NightPrayer/NightPrayerPage';
@@ -118,8 +118,8 @@ import HomeButton from './components/HomeButton';
 import QuranFal from './components/QuranFal';
 import QuranSearch from './components/QuranSearch';
 import useAccentTheme from './hooks/useAccentTheme';
-import { nextAccentTheme, getPageBg, ACCENT_THEME_LABEL, ACCENT_THEME_NAMES } from './constants/themes';
-import { applySystemBars } from './utils/systemBars';
+import { nextAccentTheme, ACCENT_THEME_LABEL, ACCENT_THEME_NAMES } from './constants/themes';
+import useAppTheme from './hooks/useAppTheme';
 import { shareCounterResultsPdf } from './utils/counterPdf';
 import { buildSessionFromLaps, sameSession } from './utils/sessions';
 import { counterStart, stepDownValue } from './utils/counterStart';
@@ -697,15 +697,7 @@ function App() {
     hifz: hifz.program, hifzContacts: hifzContacts.state, ijazat: ijazatStore.ijazat, isNightMode, accentTheme, sessions,
   }, { localSyncTick, lastSnapshotRef, cloudSyncReadyRef, runCloudPush });
 
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    document.body.classList.toggle('night-mode', isNightMode);
-    // الخلفية تتبع الوضع واللون معاً، وإلّا ظهرت حوافّ رمادية باردة حول التشكيلة الذهبية
-    const pageBg = getPageBg(isNightMode, accentTheme);
-    document.documentElement.style.backgroundColor = pageBg;
-    // meta[theme-color] وأيقونات أشرطة النظام وخلفية النافذة الأصلية في أندرويد
-    applySystemBars(pageBg, isNightMode);
-  }, [isNightMode, accentTheme]);
+  useAppTheme(isNightMode, accentTheme);
 
   // اتّباع وضع النظام الداكن دائماً — زرّ الهاتف يقلب وضع التطبيق في كل مرة
   useEffect(() => {
@@ -1382,14 +1374,8 @@ function App() {
   };
 
   // ما فُتح من «المزيد» يعود إليها (useMoreTrail)
-  const moreOpenState = {
-    viewMode, isMushafOpen, isVersesReadOpen, isNightPrayerOpen, isKhatmaListOpen, isIjazatOpen, isSavedSessionsOpen, isNotebookOpen,
-    isErrorLogOpen, isSecurityLogOpen, isVirtuesOpen, isAmuletsOpen, isDocsOpen, isLibraryOpen, isAgentOpen, isFiqhOpen, isFalOpen,
-    isSearchOpen, isAudioSettingsOpen, isContactOpen, isSplashSettingsOpen, isScaleOpen, isFontMenuOpen, activeSurahNamesQuiz,
-    isUserManualOpen, isQRSyncOpen, isSyncPanelOpen, isResetConfirmOpen,
-  };
   const moreTrail = useMoreTrail({
-    isOptionOpen: (option) => Boolean(OPEN_STATE[option]?.(moreOpenState)),
+    isOptionOpen: (option) => DRAWN_IN_HOME[option]?.({ viewMode, activeSurahNamesQuiz }),
     viewMode,
     isAway: () => returnToCounterRef.current,
     setOpen: setIsMoreMenuOpen,
@@ -1423,7 +1409,7 @@ function App() {
     isResetConfirmOpen, setIsResetConfirmOpen, mainKeyboard, deletingKhatmaId, cancelDeleteKhatma, showKhatmaInput, handleCancelKhatmaInput,
     sharingKhatmaId, setSharingKhatmaId, editingKhatmaId, setEditingKhatmaId, isKhatmaListOpen, setIsKhatmaListOpen, isFiqhOpen, setIsFiqhOpen,
     isIjazatOpen, setIsIjazatOpen, isFalOpen, setIsFalOpen, isSearchOpen, setIsSearchOpen, isNightCounterSettingsOpen, setIsNightCounterSettingsOpen,
-    isAudioSettingsOpen, setIsAudioSettingsOpen, isQRSyncOpen, setIsQRSyncOpen, isMoreMenuOpen, isFontMenuOpen, isPageStartsMenuOpen, isAyahMenuOpen,
+    isAudioSettingsOpen, setIsAudioSettingsOpen, isQRSyncOpen, setIsQRSyncOpen, isMoreMenuOpen, isFontMenuOpen, setIsFontMenuOpen, isPageStartsMenuOpen, isAyahMenuOpen,
     closeMenus, setIsPageStartsMenuOpen, activeAyahTest, setActiveAyahTest, activePageStartsTest, setActivePageStartsTest,
     activeSurahNamesQuiz, setActiveSurahNamesQuiz, isUserManualOpen, setIsUserManualOpen,
     isCardFlipped: Boolean(flippedCardKey) && flippedCardKey === cardKeyOf(currentVersesText), setFlippedCardKey,
@@ -1673,7 +1659,7 @@ function App() {
       )}
 
       {isUserManualOpen && (
-        <div className="more-page" role="dialog" aria-modal="true" aria-label="شرح البرنامج" dir="rtl">
+        <div className="more-page is-over" role="dialog" aria-modal="true" aria-label="شرح البرنامج" dir="rtl">
           <PageHeader title="شرح البرنامج" onBack={() => setIsUserManualOpen(false)} />
           <div className="more-scroll"><UserManual onClose={() => setIsUserManualOpen(false)} /></div>
         </div>

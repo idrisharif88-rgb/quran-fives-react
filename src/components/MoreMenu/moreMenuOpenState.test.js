@@ -1,20 +1,33 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { OPEN_STATE } from './moreMenuOpenState';
-import { PLACE_GROUPS, SETTING_GROUPS, STAYS_OPEN } from './moreMenuGroups';
+import { DRAWN_IN_HOME } from './moreMenuOpenState';
+import { PLACE_GROUPS, SETTING_GROUPS } from './moreMenuGroups';
+import { runMoreMenuOption } from './moreMenuActions';
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const options = [...PLACE_GROUPS, ...SETTING_GROUPS].flatMap((g) => g.options);
 
 describe('way back to «المزيد»', () => {
-  it('knows when every option that closes the page is open', () => {
-    const leaving = [...PLACE_GROUPS, ...SETTING_GROUPS].flatMap((g) => g.options).filter((o) => !STAYS_OPEN.has(o));
-    expect(Object.keys(OPEN_STATE).sort()).toEqual(leaving.sort());
+  it('stays open under every screen, except what is drawn in the home page', () => {
+    for (const option of options) {
+      const a = new Proxy({}, { get: (t, k) => (t[k] ??= vi.fn()) });
+      runMoreMenuOption(option, a);
+      expect(a.setIsMoreMenuOpen.mock.calls, option).toEqual(option in DRAWN_IN_HOME ? [[false]] : []);
+    }
+    for (const option of Object.keys(DRAWN_IN_HOME)) expect(options).toContain(option);
   });
 
-  it('App passes every flag it reads', () => {
-    const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-    const used = new Set([...read('./moreMenuOpenState.js').matchAll(/\bs\.(\w+)/g)].map((m) => m[1]));
-    const app = read('../../App.jsx');
-    const start = app.indexOf('const moreOpenState = {');
-    const passed = app.slice(start, app.indexOf('};', start));
-    for (const name of used) expect(passed, name).toMatch(new RegExp(`\\b${name}\\b`));
+  it('an option that changes the view is listed as drawn in the home page', () => {
+    for (const option of options) {
+      const a = new Proxy({}, { get: (t, k) => (t[k] ??= vi.fn()) });
+      runMoreMenuOption(option, a);
+      if (a.setViewMode.mock.calls.length) expect(Object.keys(DRAWN_IN_HOME)).toContain(option);
+    }
+  });
+
+  it('back closes the guide and the font page before the page under them', () => {
+    const order = read('../../utils/backLayers.js');
+    const at = (name) => order.indexOf(`'${name}'`);
+    for (const name of ['font', 'manual', 'contact', 'sync-panel', 'qr-sync', 'audio-settings']) expect(at(name), name).toBeLessThan(at('more-page'));
   });
 });

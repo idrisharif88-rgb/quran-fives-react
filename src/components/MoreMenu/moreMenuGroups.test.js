@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLACE_GROUPS, SETTING_GROUPS, STAYS_OPEN, searchOptions, visibleGroups } from './moreMenuGroups';
+import { PLACE_GROUPS, SETTING_GROUPS, searchOptions, visibleGroups } from './moreMenuGroups';
 import { moreMenuOptions } from './moreMenuOptions';
 
 const every = moreMenuOptions({
@@ -10,7 +10,6 @@ const grouped = [...PLACE_GROUPS, ...SETTING_GROUPS].flatMap((g) => g.options);
 describe('«المزيد» groups', () => {
   it('every option sits in exactly one group', () => {
     expect([...grouped].sort()).toEqual([...every].sort());
-    for (const o of STAYS_OPEN) expect(grouped).toContain(o);
   });
 
   it('a plain account sees no private option and no empty group', () => {

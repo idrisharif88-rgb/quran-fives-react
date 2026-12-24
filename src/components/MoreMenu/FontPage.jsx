@@ -19,7 +19,7 @@ const MAX = 100;
 /** «الخط» في الإعدادات: الحجم والنوع والسماكة واللون، والآية فوقها تتغيّر فوراً */
 export default function FontPage({ fontSize, setFontSize, fontFamily, setFontFamily, fontWeight, setFontWeight, fontColor, setFontColor, onClose }) {
   return (
-    <div className="more-page" role="dialog" aria-modal="true" aria-label="الخط" dir="rtl">
+    <div className="more-page is-over" role="dialog" aria-modal="true" aria-label="الخط" dir="rtl">
       <PageHeader title="الخط" onBack={onClose} />
       <div className="more-scroll">
         <p className="font-sample">إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ</p>

@@ -3,11 +3,11 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 const TOP = { inSettings: false, text: '', scroll: 0 };
 
 /**
- * طريق الرجوع إلى «المزيد»: ما فُتح منها يعود إليها حيث كان المستخدم (الإعدادات، البحث، موضع التمرير).
- * الشاشات تُغلق بطرق كثيرة (السهم، زرّ الرجوع، «تم»)، فلا يُطلب من كلٍّ منها أن تعرف طريقها:
- * يُراقَب إغلاق ما فُتح فقط. من ينتقل عمداً إلى مكان آخر (الرئيسية، آية) يستدعي leave().
+ * صفحة «المزيد» وطريق الرجوع إليها. ما يُفتح فوقها لا يحتاج شيئاً: هي باقية تحته.
+ * وما يُرسم في الصفحة الرئيسية (DRAWN_IN_HOME) يغلقها، فيُراقَب إغلاقه بأيّ طريق ثم تعود حيث كان
+ * المستخدم. من ينتقل عمداً إلى مكان آخر (الرئيسية، آية) يستدعي leave().
  *
- * @param isOptionOpen (option) => bool — moreMenuOpenState.js
+ * @param isOptionOpen (option) => bool | undefined — DRAWN_IN_HOME؛ undefined لما يُفتح فوقها
  * @param viewMode وضع القراءة: إن تبدّل إلى غير ما فُتح منه فقد ذهب المستخدم إلى مكان آخر
  * @param isAway () => bool — غادر الشاشة مؤقّتاً وسيعود إليها (آية فُتحت من العدّاد)
  */
@@ -31,6 +31,6 @@ export default function useMoreTrail({ isOptionOpen, viewMode, isAway, setOpen }
     open: useCallback(() => { trail.current = null; setView(TOP); setOpen(true); }, [setOpen]),
     /** قبل فتح خيار: from = موضع المستخدم في الصفحة */
     follow: useCallback((option, from) => { trail.current = { option, viewMode, seen: false }; setView(from); }, [viewMode]),
-    leave: useCallback(() => { trail.current = null; }, []),
+    leave: useCallback(() => { trail.current = null; setOpen(false); }, [setOpen]),
   };
 }

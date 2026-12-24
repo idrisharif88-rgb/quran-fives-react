@@ -18,9 +18,6 @@ export const SETTING_GROUPS = [
   { title: 'إعادة التعيين', options: ['إعادة تعيين التطبيق'] },
 ];
 
-// لا تُغلق الصفحة: أثرها يُرى فيها، أو نافذتها تُفتح فوقها
-export const STAYS_OPEN = new Set(['الوضع الليلي', ACCENT_THEME_LABEL, 'تحديث الموقع']);
-
 /** ما يراه هذا الحساب من الأقسام؛ القسم الفارغ لا يظهر */
 export function visibleGroups(groups, options) {
   const allowed = new Set(options);

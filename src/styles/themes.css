@@ -134,3 +134,6 @@ body[data-accent="orange"]:not(.night-mode),
 body[data-accent="orange"]:not(.night-mode) #root {
   background-color: #f8f5f2;
 }
+
+/* لحظة تبديل اللون أو الوضع (useAppTheme): بلا حركات، فيتبدّل كلّ شيء معاً */
+.theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }

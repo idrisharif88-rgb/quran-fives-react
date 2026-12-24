@@ -1,35 +1,10 @@
-// أمفتوح ما فتحه هذا الخيار من «المزيد»؟ s: حالة App. يقرؤه useMoreTrail ليعرف متى يعود إليها.
-// خيار جديد في moreMenuActions.js يحتاج سطراً هنا (moreMenuOpenState.test.js يفشل إن نُسي).
-export const OPEN_STATE = {
-  'المصحف': (s) => s.isMushafOpen,
+// أكثر خيارات «المزيد» تُفتح فوقها وهي باقية تحتها، فالإغلاق يكشفها كما كانت.
+// هذه الخمسة وحدها تُرسم في الصفحة الرئيسية نفسها: تُغلق «المزيد» لها، ثم يعيدها useMoreTrail.
+// القيمة: أهو مفتوح؟ s: حالة App.
+export const DRAWN_IN_HOME = {
   'العداد': (s) => s.viewMode === 'night-counter',
-  'الآيات المقروءة': (s) => s.isVersesReadOpen,
-  'قيام الليل': (s) => s.isNightPrayerOpen,
-  'ختماتي': (s) => s.isKhatmaListOpen,
-  'إجازاتي': (s) => s.isIjazatOpen,
-  'المحفوظات': (s) => s.isSavedSessionsOpen,
-  'دفتر التحديثات': (s) => s.isNotebookOpen,
-  'سجل الأخطاء': (s) => s.isErrorLogOpen,
-  'سجل الأمان': (s) => s.isSecurityLogOpen,
-  'خواص السور': (s) => s.isVirtuesOpen,
-  'الأحراز والتعاويذ': (s) => s.isAmuletsOpen,
-  'وثائقي': (s) => s.isDocsOpen,
-  'المكتبة': (s) => s.isLibraryOpen,
-  'المساعد': (s) => s.isAgentOpen,
-  'فقهيات': (s) => s.isFiqhOpen,
-  'فأل القرآن': (s) => s.isFalOpen,
-  'البحث في القرآن': (s) => s.isSearchOpen,
   'خماسيات - سور': (s) => s.viewMode === 'surah-fives',
-  'إعدادات الصوت': (s) => s.isAudioSettingsOpen,
-  'تواصل معنا': (s) => s.isContactOpen,
-  'شاشة البداية': (s) => s.isSplashSettingsOpen,
-  'حجم العرض': (s) => s.isScaleOpen,
-  'الخط': (s) => s.isFontMenuOpen,
+  'السور المتشابهة في العدد': (s) => s.viewMode === 'shared-verses',
   'عجائب قرآنية': (s) => s.viewMode === 'quranic-wonders',
   'اختبار سور': (s) => Boolean(s.activeSurahNamesQuiz),
-  'شرح البرنامج': (s) => s.isUserManualOpen,
-  'مزامنة QR': (s) => s.isQRSyncOpen,
-  'المزامنة السحابية': (s) => s.isSyncPanelOpen,
-  'السور المتشابهة في العدد': (s) => s.viewMode === 'shared-verses',
-  'إعادة تعيين التطبيق': (s) => s.isResetConfirmOpen,
 };
