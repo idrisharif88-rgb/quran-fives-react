@@ -11,7 +11,6 @@ export default function UserManual() {
   const [tab, setTab] = useState('guide');
   return (
     <div className="khmasiyat-quiz-panel" dir="rtl" style={{ textAlign: 'right', lineHeight: '1.8', padding: '20px', maxWidth: '800px', margin: '0 auto' }}>
-      <h2 className="khmasiyat-quiz-title" style={{ marginBottom: '20px' }}>شرح البرنامج</h2>
       <div className="manual-tabs" role="tablist">
         {TABS.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={`manual-tab ${tab === t.id ? 'active' : ''}`.trim()} onClick={() => setTab(t.id)}>
