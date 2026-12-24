@@ -80,6 +80,11 @@ test('المالك يحتفظ ببياناته وطوابعها بعد النق�
   assert.deepEqual(state.json, { updatedAt: 111, state: { currentIndex: 7 }, writeId: 'w0' });
   const khitma = await call('GET', '/api/khitma', { headers: legacy });
   assert.deepEqual(khitma.json, { updatedAt: 222, list: [{ id: '1' }] });
+  // ?since= الطابع نفسه: لا جديد بلا الحالة؛ طابع آخر: الحالة كاملة
+  const same = await call('GET', '/api/state?since=111', { headers: basic('owner', '12345') });
+  assert.deepEqual(same.json, { updatedAt: 111, unchanged: true });
+  const older = await call('GET', '/api/state?since=110', { headers: basic('owner', '12345') });
+  assert.deepEqual(older.json.state, { currentIndex: 7 });
 });
 
 test('طلب بلا حساب مرفوض، والرمز المشترك القديم لا يفتح شيئاً', async () => {

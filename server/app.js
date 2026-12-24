@@ -182,7 +182,12 @@ export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpO
   // سجلّ بطابع زمني لكل مستخدم: الحالة (state) وسجلّ الختمات (list) بالعقد نفسه
   function versioned(route, file, field, isValid, empty) {
     app.get(route, requireAccount, async (req, res) => {
-      res.json(await store.read(req.userKey, file, empty));
+      const current = await store.read(req.userKey, file, empty);
+      // ?since= طابع ما عند الجهاز: لا جديد، فلا تُنزَّل الحالة كلها (المزامنة الحيّة تسأل كل 15 ثانية)
+      if (current.updatedAt && req.query.since === String(current.updatedAt)) {
+        return res.json({ updatedAt: current.updatedAt, unchanged: true });
+      }
+      res.json(current);
     });
 
     app.put(route, requireAccount, async (req, res) => {

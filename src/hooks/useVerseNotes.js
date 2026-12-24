@@ -27,5 +27,8 @@ export default function useVerseNotes(initialNotes) {
     setVerseNotes((prev) => ({ ...prev, ...sanitizeNotes(incoming) }));
   }, []);
 
-  return { verseNotes, saveNote, mergeNotes, flippedCardKey, setFlippedCardKey };
+  // نسخة وصلت من جهاز آخر (المزامنة الحيّة)
+  const replaceNotes = useCallback((notes) => setVerseNotes(sanitizeNotes(notes)), []);
+
+  return { verseNotes, replaceNotes, saveNote, mergeNotes, flippedCardKey, setFlippedCardKey };
 }

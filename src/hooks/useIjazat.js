@@ -26,5 +26,8 @@ export default function useIjazat(initial) {
     }));
   }, []);
 
-  return { ijazat, addIjaza, removeIjaza, saveNote };
+  // نسخة وصلت من جهاز آخر (المزامنة الحيّة)
+  const replace = useCallback((saved) => setIjazat(sanitizeIjazat(saved)), []);
+
+  return { ijazat, replace, addIjaza, removeIjaza, saveNote };
 }

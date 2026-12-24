@@ -122,7 +122,8 @@ export async function forcePushLocal(state) {
 }
 
 // ─── المزامنة التلقائية (autoSync.js): قراءة نسخة الخادم، وكتابة بأساس صريح ───
-export const fetchRemoteState = () => api('/api/state', { method: 'GET' });
+// since: طابع ما عند الجهاز، فيردّ الخادم { unchanged } بلا الحالة. خادم قديم يتجاهله ويعيدها كاملة.
+export const fetchRemoteState = (since = 0) => api(`/api/state${since ? `?since=${since}` : ''}`, { method: 'GET' });
 
 // remoteState: نسخة الخادم التي قُرئت للتوّ عند baseUpdatedAt، فيُرفع الفرق عنها وحده
 export async function putState(state, baseUpdatedAt, remoteState = null) {

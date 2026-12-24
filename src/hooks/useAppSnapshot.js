@@ -9,10 +9,16 @@ import { getSyncBase, lastLocalEdit, noteLocalEdit, setSyncBase } from '../utils
  * (cloudPushBusyRef في useCloudSync يجمع التغييرات المتتابعة في رفعة واحدة).
  * يُستدعى بعد useCloudSync، ليسبق فحصُ الفتح أوّلَ لقطة.
  */
-export default function useAppSnapshot(state, { localSyncTick, lastSnapshotRef, cloudSyncReadyRef, runCloudPush }) {
+export default function useAppSnapshot(state, { localSyncTick, lastSnapshotRef, cloudSyncReadyRef, runCloudPush, liveArrivedRef }) {
   useEffect(() => {
     const snapshot = buildAppSnapshot(state, readSyncedLocal());
     saveStoredState(APP_STORAGE_KEY, snapshot);
+    // وصل من جهاز آخر (المزامنة الحيّة) وهو على الخادم: يُحفظ ولا يُرفع، وإلا تبادل جهازان الرفع بلا نهاية
+    if (liveArrivedRef.current) {
+      liveArrivedRef.current = false;
+      lastSnapshotRef.current = snapshot;
+      return;
+    }
     if (lastSnapshotRef.current) noteLocalEdit();
     // اللقطة الأولى تحميلٌ لا تعديل: إن لم يُعدَّل شيء منذ آخر مزامنة صارت هي الأساس، فما يضيفه
     // التحميل من قيم افتراضية لا يُعدّ تغييراً يُرفع (وإلا تبادل جهازان الرفع وإعادة التحميل بلا نهاية)
