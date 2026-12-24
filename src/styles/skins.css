@@ -1,6 +1,6 @@
 /* «جلد الحيوان»: صورة فرو حقيقية (src/assets/skins) خلف التطبيق كلّه، وألوان الأزرار من الفرو نفسه.
-   الرئيسية: الجلد كاملاً، والنصّ على بطاقات. كلّ شاشة أخرى: الجلد نفسه تحت غشاء يُبقي النصّ مقروءاً،
-   وشريط فرو صريح أعلى الشاشة. شاشة كاملة جديدة تُضاف إلى القائمة أدناه (skins.test.js يذكّر). */
+   الرئيسية: الجلد كاملاً، والنصّ على بطاقات. كلّ شاشة أخرى: الجلد نفسه تحت غشاء يُبقي النصّ مقروءاً.
+   شاشة كاملة جديدة تُضاف إلى القائمة أدناه (skins.test.js يذكّر). */
 
 /* ===== النمر المرقّط ===== */
 body[data-accent="leopard"] { --skin: url("../assets/skins/skin-leopard.webp"); }
@@ -161,12 +161,6 @@ body[data-accent="giraffe"]:not(.night-mode) #root {
   .ijazat-screen, .mushaf-reader, .verse-note-window, .welcome-screen, .hifz-listen, .audio-settings-card, .quran-search-card, .review-sheet
 ) {
   background: linear-gradient(var(--skin-veil), var(--skin-veil)), var(--skin) center / cover no-repeat;
-}
-
-/* شريط الفرو أعلى كلّ شاشة ونافذة */
-body[data-skin]::before {
-  content: ''; position: fixed; inset: 0 0 auto; z-index: 99999; height: 7px; pointer-events: none;
-  background: var(--skin) center 20% / 100% auto; box-shadow: var(--shadow-1);
 }
 
 /* ما يُكتب في الرئيسية فوق الجلد مباشرةً يأخذ لوحة تحته */
