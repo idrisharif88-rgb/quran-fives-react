@@ -49,6 +49,7 @@ import GoogleBackup from './components/GoogleBackup/GoogleBackup';
 import UpdatesNotebook from './components/UpdatesNotebook/UpdatesNotebook';
 import ErrorLogScreen from './components/ErrorLog/ErrorLogScreen';
 import SecurityLogScreen from './components/SecurityLog/SecurityLogScreen';
+import DevicesScreen from './components/Devices/DevicesScreen';
 import Library from './components/Library/Library';
 import AgentScreen from './components/Agent/AgentScreen';
 import DocsScreen from './components/Docs/DocsScreen';
@@ -241,6 +242,9 @@ function App() {
   const [isSecurityLogOpen, setIsSecurityLogOpen] = useState(false);   // «سجل الأمان» للمالك
   const securityLogBackRef = useRef(null);
   const closeSecurityLog = useCallback(() => setIsSecurityLogOpen(false), []);
+  const [isDevicesOpen, setIsDevicesOpen] = useState(false);   // «أجهزتي»
+  const devicesBackRef = useRef(null);
+  const closeDevices = useCallback(() => setIsDevicesOpen(false), []);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);   // «المكتبة» — لمن أذن له المشرف
   const libraryBackRef = useRef(null);
   const [isAgentOpen, setIsAgentOpen] = useState(false);   // «المساعد» — لمن أذن له المشرف
@@ -1392,7 +1396,7 @@ function App() {
   useHardwareBack(backHandlerRef, {
     signOutBackRef, driveOfferBackRef, noteEditorBackRef, webUpdateBackRef, celebrationBackRef, scaleBackRef, splashSettingsBackRef,
     welcomeBackRef, contactBackRef, cornerNavBackRef, reviewRecordingsBackRef, counterMarksBackRef, adminUsersBackRef, hifzBackRef,
-    mushafBackRef, notebookBackRef, errorLogBackRef, securityLogBackRef, versesReadBackRef, nightPrayerBackRef, morePageBackRef, amuletsBackRef, virtuesBackRef,
+    mushafBackRef, notebookBackRef, errorLogBackRef, securityLogBackRef, devicesBackRef, versesReadBackRef, nightPrayerBackRef, morePageBackRef, amuletsBackRef, virtuesBackRef,
     libraryBackRef, agentBackRef, docsBackRef, ijazatBackRef, counterSessionBackRef, returnToCounterRef,
     startupSyncChoice, needsSectionChoice: appSection.needsChoice, isAdminUsersOpen, setIsAdminUsersOpen, counterConfirm, setCounterConfirm,
     isResultsOpen, setIsResultsOpen, setActiveResultSession, isLapSheetOpen, setIsLapSheetOpen, isHifzOpen, isSyncPanelOpen, closeSyncPanel,
@@ -1448,7 +1452,7 @@ function App() {
   const pickMoreOption = (option, from) => { moreTrail.follow(option, from); runMoreMenuOption(option, {
     closeKeyboard: mainKeyboard.closeKeyboard, setIsMoreMenuOpen, setIsFontMenuOpen, setViewMode, setIsMushafOpen,
     setIsVersesReadOpen, setIsNightPrayerOpen, setIsKhatmaListOpen, setIsIjazatOpen, setIsSavedSessionsOpen, setIsNotebookOpen, setIsErrorLogOpen,
-    setIsSecurityLogOpen, setIsVirtuesOpen, setIsAmuletsOpen, setIsDocsOpen, setIsLibraryOpen, setIsAgentOpen, setIsFiqhOpen,
+    setIsSecurityLogOpen, setIsDevicesOpen, setIsVirtuesOpen, setIsAmuletsOpen, setIsDocsOpen, setIsLibraryOpen, setIsAgentOpen, setIsFiqhOpen,
     setIsFalOpen, setIsSearchOpen, setSurahFivesIndex, toggleNight, setIsColourPageOpen, setIsAudioSettingsOpen,
     setIsContactOpen, setIsSplashSettingsOpen, setIsScaleOpen, setActiveSurahNamesQuiz, setIsUserManualOpen, setIsQRSyncOpen,
     setIsSyncPanelOpen, openWebUpdateSheet, setIsResetConfirmOpen,
@@ -2041,13 +2045,14 @@ function App() {
       {isNotebookOpen && canNotebook && <UpdatesNotebook onClose={() => setIsNotebookOpen(false)} backRef={notebookBackRef} />}
       {isErrorLogOpen && isOwner && <ErrorLogScreen onClose={closeErrorLog} backRef={errorLogBackRef} />}
       {isSecurityLogOpen && isOwner && <SecurityLogScreen onClose={closeSecurityLog} backRef={securityLogBackRef} />}
+      {isDevicesOpen && account && <DevicesScreen onClose={closeDevices} backRef={devicesBackRef} />}
       {isLibraryOpen && canLibrary && <Library onClose={closeLibrary} backRef={libraryBackRef} isOwner={isOwner} canVoice={Boolean(accountStatus?.libraryVoice)} />}
       {isDocsOpen && canDocs && <DocsScreen onClose={closeDocs} backRef={docsBackRef} onAsk={canAgent ? (text) => { setAgentDraft(text); setIsAgentOpen(true); } : undefined} />}
       {isAgentOpen && canAgent && <AgentScreen initialQuestion={agentDraft} onClose={() => { setIsAgentOpen(false); setAgentDraft(''); }} backRef={agentBackRef} isOwner={isOwner} onJump={(surah, ayah) => { setCurrentIndex(indexForSurahAyah(surah, ayah, stepSize)); setViewMode('khmasiyat'); moreTrail.leave(); setIsAgentOpen(false); }} />}
       {isVersesReadOpen && <VersesReadPage onClose={closeVersesRead} backRef={versesReadBackRef} />}
       {isMoreMenuOpen && (
         <MorePage
-          options={moreMenuOptions({ canNightPrayer, canFiqh, canNotebook, canDocs, isOwner, canLibrary, canAgent, canVirtues, isNative: Capacitor.isNativePlatform() })}
+          options={moreMenuOptions({ canNightPrayer, canFiqh, canNotebook, canDocs, isOwner, canLibrary, canAgent, canVirtues, hasAccount: Boolean(account), isNative: Capacitor.isNativePlatform() })}
           labelOf={(option) => (option === ACCENT_THEME_LABEL ? `${option}: ${accentOf(accentTheme).name}` : option)}
           isOn={(option) => (option === 'الوضع الليلي' ? isNightMode : undefined)}
           onPick={pickMoreOption}

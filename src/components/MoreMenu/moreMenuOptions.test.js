@@ -3,7 +3,7 @@ import { moreMenuOptions, KEEPS_KEYBOARD } from './moreMenuOptions';
 import { MORE_MENU_ICON_FOR } from '../../constants/moreMenuItems';
 import { MORE_MENU_ICONS } from './moreMenuIcons';
 
-const all = { canNightPrayer: true, canFiqh: true, canNotebook: true, canDocs: true, isOwner: true, canLibrary: true, canAgent: true, canVirtues: true };
+const all = { canNightPrayer: true, canFiqh: true, canNotebook: true, canDocs: true, isOwner: true, canLibrary: true, canAgent: true, canVirtues: true, hasAccount: true };
 
 describe('moreMenuOptions', () => {
   it('a plain account on the phone sees the base rows in order', () => {

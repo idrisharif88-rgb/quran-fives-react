@@ -20,6 +20,7 @@ const ACTIONS = {
   'POST /api/auth/reset/request': 'reset_requested',
   'POST /api/auth/reset/confirm': 'password_reset',
   'POST /api/auth/session': 'web_session',
+  'POST /api/auth/devices/remove': 'device_removed',
   'POST /api/account/delete': 'account_deleted',
   'POST /api/account/delete/confirm': 'account_deleted',
   'POST /api/admin/users/approval': 'admin_change',
