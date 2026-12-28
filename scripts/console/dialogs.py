@@ -99,3 +99,13 @@ def ask_migrations(parent, on_ok):
     dialog.set_default_response("cancel")
     dialog.connect("response", lambda _d, r: r == "ok" and on_ok())
     dialog.present(parent)
+
+
+def ask_server_first(parent, on_ok):
+    """The website deploy stops (exit 4) while the server still waits for its own updates."""
+    dialog = make_dialog("Server first",
+                         "The server has updates that are not live yet. "
+                         "Please deploy it first, then the website.", "Deploy server")
+    dialog.set_response_label("cancel", "Not now")
+    dialog.connect("response", lambda _d, r: r == "ok" and on_ok())
+    dialog.present(parent)

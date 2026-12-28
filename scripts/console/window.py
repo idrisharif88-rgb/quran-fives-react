@@ -5,7 +5,7 @@ import time
 from gi.repository import Adw, Gio, Gtk
 
 import progress
-from dialogs import ask_flavor, ask_migrations, ask_version
+from dialogs import ask_flavor, ask_migrations, ask_server_first, ask_version
 from merge_dialog import ask_merge
 from projects import all_projects, last_project, remember
 from run_panel import RunPanel
@@ -148,6 +148,14 @@ class ConsoleWindow(Adw.ApplicationWindow):
             self.panel.finish(False, False)
             play("bad")
             ask_migrations(self, lambda: self.start(cmd, [*self.args, "migrated"]))
+            return
+        # Website: exit 4 = the server's own updates are not live yet; nothing was changed
+        if code == 4 and not cancelled and cmd.id == "web":
+            self.sidebar.set_busy(False)
+            self.panel.finish(False, False, "Waiting for the server")
+            play("bad")
+            server = next(c for _t, group in self.project.groups for c in group if c.id == "server")
+            ask_server_first(self, lambda: self.start(server))
             return
         self.sidebar.set_busy(False)
         self.panel.finish(ok, cancelled)
