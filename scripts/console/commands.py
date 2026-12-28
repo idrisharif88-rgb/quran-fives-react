@@ -23,8 +23,8 @@ FIVES = [
     ]),
     ("Deploy", [
         Command("server", "Deploy server", "Upload, install, restart and verify", "network-server-symbolic", 2, True, "Server deployed"),
-        Command("web", "Deploy website", "Build, upload and verify the live site", "web-browser-symbolic", 2, True, "Website deployed"),
-        Command("release", "Deploy everything", "Server first, then the website", "send-to-symbolic", 4, True, "Release deployed"),
+        Command("web", "Deploy website", "Build, upload and verify — after the server", "web-browser-symbolic", 3, True, "Website deployed"),
+        Command("release", "Deploy everything", "Server first, then the website", "send-to-symbolic", 5, True, "Release deployed"),
     ]),
     ("Release", [
         Command("version", "New version", "Set versionCode and versionName, open its pull request", "software-update-available-symbolic", 2, done="Version pull request opened", ask="version"),

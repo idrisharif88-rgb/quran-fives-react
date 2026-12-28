@@ -44,6 +44,26 @@ require_current_main() {
     || die "Branch '$(git branch --show-current)' is behind origin/main — rebase or pull first."
 }
 
+# The website must not go live before the server it talks to (owner, 2026-12-28).
+# cmd_server leaves the deployed commit on the server; newer server commits here stop the website.
+# Exit 4: the console offers «Deploy server».
+DEPLOYED_FILE="$SERVER_DIR/.deployed-commit"
+require_server_deployed() {
+  step "Check the server is up to date"
+  local live waiting
+  live=$(remote "cat $DEPLOYED_FILE 2>/dev/null || true") || die "SSH to $SERVER failed"
+  if [[ "$live" =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "$live^{commit}" 2>/dev/null; then
+    waiting=$(git log --oneline --no-merges "$live..HEAD" -- server ':(exclude)server/test' ':(exclude)server/library/test' ':(exclude)server/*.md')
+    if [ -z "$waiting" ]; then ok "Server is up to date"; return; fi
+    warn "Server updates not live yet:"
+    sed 's/^/      /' <<<"$waiting"
+  else
+    warn "No record of the last server deploy"
+  fi
+  bad "Server first: deploy the server, then the website."
+  exit 4
+}
+
 do_build() { npm run build 2>&1 | grep -E "built in|error" || die "Build failed."; }
 
 # ── Commands ────────────────────────────────────────────────────────────────
@@ -98,12 +118,14 @@ cmd_server() {
   remote "cd $SERVER_DIR && npm install --omit=dev --no-audit --no-fund 2>&1 | tail -1 | sed 's/^/    /' && pm2 restart $PM2_NAME >/dev/null && sleep 3"
   if curl -fsS -m 10 "$SYNC_URL/api/health" | grep -q '"ok":true'; then
     ok "Server is up"
+    remote "echo $(git rev-parse HEAD) > $DEPLOYED_FILE" || warn "Could not record this deploy — the website stays locked; deploy the server again"
   else
     bad "Server not responding — last log lines:"; remote "pm2 logs $PM2_NAME --lines 30 --nostream"; exit 1
   fi
 }
 
 cmd_web() {
+  require_server_deployed
   step "Build website"; do_build | sed 's/^/  /'
   step "Upload to $SERVER:$WEB_DIR"
   info "mushaf pages are static and skipped"

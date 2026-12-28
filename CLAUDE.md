@@ -249,6 +249,11 @@ The APK must work with no network. Only recitation audio may hit the internet �
 - **A PR that must wait is a GitHub draft** (`gh pr ready <n> --undo`): shown «On hold», not mergeable, and it does not block newer ones. Mark it so when telling the owner not to merge yet; `gh pr ready <n>` releases it.
 - Test: `python3 scripts/console/test_merge_order.py` (`DEPLOY_SH=<path>` for Daftar's script).
 
+# Deploy Order Rules
+
+- **The website never goes live before the server** (owner, 2026-12-28): `cmd_server` writes the deployed commit to `$SERVER_DIR/.deployed-commit`; `require_server_deployed` in `deploy.sh` stops `web` (exit 4) while newer commits touch `server/` (tests and .md excepted), and the console shows «Server first» with a «Deploy server» button.
+- Test: `python3 scripts/console/test_server_first.py`.
+
 # Hijri Calendar Rules
 
 - **The owner's moon table is the calendar for every user.** `src/constants/hijriMonths.js` holds each month's moon (date + time); `monthStart` in `src/utils/hijriDate.js` turns it into day 1 by the dawn rule: before 04:00 the same day, from 05:00 the next day, between 04:00 and 05:00 the owner decides (written as `start`). Every Hijri date in the app goes through `hijriFromTable` first; Umm al-Qura is only the fallback past the table's end.

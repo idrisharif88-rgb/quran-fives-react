@@ -98,7 +98,7 @@ class RunPanel(Gtk.Box):
         self.view.scroll_to_mark(self.buffer.get_insert(), 0, False, 0, 1)
         self.buffer.place_cursor(self.buffer.get_end_iter())
 
-    def finish(self, ok, cancelled):
+    def finish(self, ok, cancelled, waiting=""):
         self.stop_ticking()
         seconds = round(time.monotonic() - self.started)
         self.spinner.set_visible(False)
@@ -112,6 +112,10 @@ class RunPanel(Gtk.Box):
         elif cancelled:
             self.bar.set_fraction(1)
             self.bar.set_text("Cancelled")
+            self.bar.set_css_classes(["warning"])
+        elif waiting:   # stopped on purpose before changing anything
+            self.bar.set_fraction(1)
+            self.bar.set_text(waiting)
             self.bar.set_css_classes(["warning"])
         else:
             self.bar.set_fraction(1)
