@@ -70,7 +70,8 @@ const maskIp = (ip) => (ip ? ip.replace(/\.\d+$/, '.x').replace(/:[\da-f]*$/i, '
 // المعرّفات في المسار (ملف، مقطع) لا تفيد المراجعة
 const cleanPath = (p) => p.replace(/\/[A-Za-z0-9_-]{16,}(?=\/|$)/g, '/:id').slice(0, 120);
 
-export function createSecurityLog(dataDir) {
+// onEvent: يُخبَر بكل حدث يُسجَّل (تنبيه المالك، securityAlerts.js)
+export function createSecurityLog(dataDir, { onEvent } = {}) {
   const dir = path.join(dataDir, 'security');
   let lastPrune = 0;
 
@@ -112,7 +113,7 @@ export function createSecurityLog(dataDir) {
         const detail = event.type === 'admin_change'
           ? [body.user, body.permission, body.approved ?? body.allowed ?? body.enabled].filter((v) => v !== undefined).join(' · ').slice(0, 160)
           : undefined;
-        write({
+        const entry = {
           at: Date.now(),
           ...event,
           method: req.method,
@@ -123,7 +124,9 @@ export function createSecurityLog(dataDir) {
           ip: maskIp(clientIp(req)),
           ua: (req.get('User-Agent') || '').slice(0, 200) || undefined,
           detail,
-        }).catch(() => { /* السجلّ لا يُسقط الخادم */ });
+        };
+        write(entry).catch(() => { /* السجلّ لا يُسقط الخادم */ });
+        Promise.resolve(onEvent?.(entry)).catch(() => { /* ولا التنبيه */ });
       });
       next();
     };

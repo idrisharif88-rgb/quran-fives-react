@@ -22,6 +22,7 @@ import { registerTafsirRoutes } from './tafsirRoutes.js';
 import { registerAgentRoutes } from './agentRoutes.js';
 import { registerErrorLogRoutes } from './errorLogRoutes.js';
 import { createSecurityLog, registerSecurityRoutes } from './securityLog.js';
+import { createSecurityAlerts } from './securityAlerts.js';
 
 const DEFAULT_LIMITS = {
   ipMail: { windowMs: 60 * 60 * 1000, max: 10 },     // رسائل تأكيد/استرجاع لكل عنوان
@@ -71,7 +72,9 @@ export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpO
   app.use(cors());
   // سجلّ الأمان: يراقب كل طلب ويكتب المرفوض والحسّاس بعد انتهاء الردّ (securityLog.js).
   // قبل قارئ JSON، فتُسجَّل الحمولات التالفة التي يرفضها هو أيضاً.
-  const securityLog = createSecurityLog(dataDir);
+  // المالك باسم بلا بريد: لا تنبيه (لا عنوان يُرسل إليه).
+  const ownerEmail = adminName && validateEmail(adminName) === null ? adminName : '';
+  const securityLog = createSecurityLog(dataDir, { onEvent: createSecurityAlerts({ sendMail, to: ownerEmail }) });
   app.use(securityLog.middleware(clientIp));
   app.use(express.json({ limit: '4mb' }));
 
