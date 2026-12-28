@@ -11,6 +11,7 @@ import { createDevices } from './devices.js';
 import { createSessions } from './sessions.js';
 import { securityHeaders } from './securityHeaders.js';
 import { registerAuthRoutes } from './authRoutes.js';
+import { registerDeviceRoutes } from './deviceRoutes.js';
 import { registerAdminRoutes } from './adminRoutes.js';
 import { registerFileRoutes } from './fileRoutes.js';
 import { registerAccountDeleteRoutes } from './accountDeleteRoutes.js';
@@ -115,7 +116,7 @@ export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpO
 
   // البيانات تتطلّب بيانات الدخول ومفتاح جهاز موثوق معاً
   async function checkDevice(req, res, next) {
-    if (req.needsDevice && !await devices.has(req.userKey, req.get('X-Device'))) {
+    if (req.needsDevice && !await devices.has(req.userKey, req.get('X-Device'), req.get('User-Agent'))) {
       return res.status(401).json({ error: 'جهاز غير موثوق — ادخل من جديد' });
     }
     next();
@@ -165,6 +166,7 @@ export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpO
     });
   });
 
+  registerDeviceRoutes(app, { devices, signedIn });
   registerAdminRoutes(app, { accounts, signedIn, adminName });
   registerErrorLogRoutes(app, { dataDir, signedIn, clientIp });
   registerSecurityRoutes(app, { log: securityLog, signedIn });

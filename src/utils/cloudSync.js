@@ -193,6 +193,10 @@ export const setUserApproval = (user, approved) =>
 export const setUserPermission = (user, permission, allowed) =>
   api('/api/admin/users/permission', { method: 'POST', body: JSON.stringify({ user, permission, allowed }) });
 
+// «أجهزتي» (server/deviceRoutes.js)
+export const fetchDevices = () => api('/api/auth/devices', { method: 'GET' });
+export const removeDevice = (id) => api('/api/auth/devices/remove', { method: 'POST', body: JSON.stringify({ id }) });
+
 // حذف الحساب وكل بياناته وملفاته من الخادم. creds بكلمة السر كما أعاد المستخدم كتابتها،
 // ومعها مفتاح الجهاز. يعمل ولو لم يوافق المشرف على الحساب بعد.
 // سجلّ الأخطاء للمالك (server/errorLogRoutes.js)

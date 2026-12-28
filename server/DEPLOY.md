@@ -107,6 +107,7 @@ Auth is `Authorization: Basic base64(user:code)` (UTF-8). Old app versions send
 - `POST /api/auth/login` → 202 and a login code is emailed (new device), 200 for a
   trusted device, or 401 / 429
 - `POST /api/auth/login/confirm` ← `{ otp }` → 200 with `{ device }`
+- `GET /api/auth/devices` → the account's trusted devices; `POST /api/auth/devices/remove` ← `{ id }` removes one
 
 Two-step sign-in: every email account needs, besides its password, an `X-Device` header
 holding a trusted-device key. The server hands one out whenever an emailed code is

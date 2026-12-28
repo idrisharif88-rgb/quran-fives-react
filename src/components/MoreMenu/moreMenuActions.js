@@ -37,6 +37,7 @@ export function runMoreMenuOption(option, a) {
     'شرح البرنامج': () => a.setIsUserManualOpen(true),
     'مزامنة QR': () => a.setIsQRSyncOpen(true),
     'المزامنة السحابية': () => a.setIsSyncPanelOpen(true),
+    'أجهزتي': () => a.setIsDevicesOpen(true),
     'السور المتشابهة في العدد': () => a.setViewMode(prev => prev === 'shared-verses' ? 'khmasiyat' : 'shared-verses'),
     'تحديث الموقع': () => a.openWebUpdateSheet(),
     'إعادة تعيين التطبيق': () => a.setIsResetConfirmOpen(true),

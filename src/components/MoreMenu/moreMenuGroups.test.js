@@ -3,7 +3,7 @@ import { PLACE_GROUPS, SETTING_GROUPS, searchOptions, visibleGroups } from './mo
 import { moreMenuOptions } from './moreMenuOptions';
 
 const every = moreMenuOptions({
-  canNightPrayer: true, canFiqh: true, canNotebook: true, canDocs: true, isOwner: true, canLibrary: true, canAgent: true, canVirtues: true, isNative: false,
+  canNightPrayer: true, canFiqh: true, canNotebook: true, canDocs: true, isOwner: true, canLibrary: true, canAgent: true, canVirtues: true, hasAccount: true, isNative: false,
 });
 const grouped = [...PLACE_GROUPS, ...SETTING_GROUPS].flatMap((g) => g.options);
 

@@ -62,13 +62,13 @@ export function registerAuthRoutes(app, { accounts, otps, devices, sessions, sen
     const result = await accounts.createFromHash(email, hashed);
     if (result === 'full') return res.status(403).json({ error: 'اكتمل عدد المستخدمين' });
     if (result === 'taken') return res.status(409).json({ error: 'هذا البريد مسجّل' });
-    res.status(201).json({ ok: true, device: await devices.issue(userKey(email)), name: hashed.name });
+    res.status(201).json({ ok: true, device: await devices.issue(userKey(email), req.get('User-Agent')), name: hashed.name });
   });
 
   // الدخول، الخطوة 1: كلمة السر صحيحة (checkPassword). جهاز موثوق أو حساب بلا بريد
   // يدخل مباشرة؛ غيرهما يُرسل إليه رمز.
   const login = async (req, res) => {
-    if (!req.needsDevice || await devices.has(req.userKey, req.get('X-Device'))) {
+    if (!req.needsDevice || await devices.has(req.userKey, req.get('X-Device'), req.get('User-Agent'))) {
       return res.json({ ok: true, name: await accounts.nameOf(req.email) });
     }
     const status = await mailOtp(req, 'login', req.email, await accounts.nameOf(req.email));
@@ -84,7 +84,7 @@ export function registerAuthRoutes(app, { accounts, otps, devices, sessions, sen
     if (typeof otp !== 'string' || !await otps.consume('login', req.userKey, otp)) {
       return res.status(400).json(BAD_OTP);
     }
-    res.json({ ok: true, device: await devices.issue(req.userKey), name: await accounts.nameOf(req.email) });
+    res.json({ ok: true, device: await devices.issue(req.userKey, req.get('User-Agent')), name: await accounts.nameOf(req.email) });
   });
 
   // استرجاع كلمة السر، الخطوة 1. الردّ واحد سواء وُجد الحساب أم لا، فلا يكشف
@@ -113,7 +113,7 @@ export function registerAuthRoutes(app, { accounts, otps, devices, sessions, sen
     const key = userKey(email);
     await devices.clear(key);
     await sessions.clear(key);
-    res.json({ ok: true, device: await devices.issue(key), name: await accounts.nameOf(email) });
+    res.json({ ok: true, device: await devices.issue(key, req.get('User-Agent')), name: await accounts.nameOf(email) });
   });
 
   return { mailOtp, fail };

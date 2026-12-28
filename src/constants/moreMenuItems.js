@@ -34,6 +34,7 @@ export const MORE_MENU_ICON_FOR = {
   'تواصل معنا': 'support_agent',
   'مزامنة QR': 'qr_code_scanner',
   'المزامنة السحابية': 'cloud',
+  'أجهزتي': 'devices',
   'السور المتشابهة في العدد': 'similar_surahs',
   'تحديث الموقع': 'download',
   'إعادة تعيين التطبيق': 'restart_alt',

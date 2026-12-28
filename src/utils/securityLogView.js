@@ -11,6 +11,7 @@ export const EVENT_LABEL = {
   account_created: 'حساب جديد',
   login: 'تسجيل دخول',
   new_device: 'جهاز جديد للحساب',
+  device_removed: 'إزالة جهاز من الحساب',
   reset_requested: 'طلب استرجاع كلمة السر',
   password_reset: 'تغيير كلمة السر',
   web_session: 'دخول من الموقع',
