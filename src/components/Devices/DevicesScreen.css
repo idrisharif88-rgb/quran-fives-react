@@ -4,6 +4,7 @@
   color: var(--app-muted);
   font-size: var(--fs-base);
   line-height: 1.8;
+  text-align: start;
 }
 
 .devices-failed { color: var(--app-danger); font-weight: 800; }
@@ -36,5 +37,5 @@
 .device-line { font-size: var(--fs-base); color: var(--app-muted); }
 
 .device-confirm { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
-.device-confirm p { flex-basis: 100%; margin: 6px 0 0; font-size: var(--fs-base); line-height: 1.7; }
+.device-confirm p { flex-basis: 100%; margin: 6px 0 0; font-size: var(--fs-base); line-height: 1.7; text-align: start; }
 .device-confirm .notebook-btn { flex: 1; }
