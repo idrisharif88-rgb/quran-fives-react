@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createApp } from './app.js';
 import { migrateLegacyOwner, validateEmail } from './accounts.js';
 import { createMailer } from './mailer.js';
+import { createBackupWatch } from './backup/backupWatch.js';
 import { loadDataKey, createDataCrypto, verifyDataKey } from './dataCrypto.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -87,6 +88,9 @@ const migrated = await migrateLegacyOwner({
   name: process.env.OWNER_NAME || process.env.KHITMA_USER,
 });
 if (migrated) console.log(`نُقلت بيانات المالك إلى حسابه: ${owner}`);
+
+// يراسل المالك إن فشلت النسخة الاحتياطية أو توقّفت (backup/backupWatch.js)
+if (OWNER_EMAIL) createBackupWatch({ dataDir: DATA_DIR, sendMail, to: OWNER_EMAIL }).start();
 
 app.listen(PORT, HOST, () => {
   console.log(`خادم المزامنة يعمل على المنفذ ${PORT} — الحدّ الأقصى ${MAX_USERS} مستخدم`);

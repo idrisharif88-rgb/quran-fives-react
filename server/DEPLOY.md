@@ -231,6 +231,8 @@ chmod +x /opt/quran-sync/backup/backup-data.sh
 BACKUP_REMOTE=gdrive:quran-sync-backups /opt/quran-sync/backup/backup-data.sh   # test once
 ( crontab -l 2>/dev/null; echo '17 3 * * * BACKUP_REMOTE=gdrive:quran-sync-backups /opt/quran-sync/backup/backup-data.sh >> /var/log/quran-sync-backup.log 2>&1' ) | crontab -
 ```
+Each run checks its own copy (`backup/verify-backup.js`: it opens, holds every account, and its files decrypt), compares the uploaded file, and only then deletes old copies. The result is in `data/backup-status.json`; the server mails `OWNER_EMAIL` when a run fails or none succeeded for 36 hours. If the log says node was not found, add `NODE=/path/to/node` (from `which node`) to the cron line.
+
 Restore: `tar -xzf data-YYYY-MM-DD.tar.gz -C /opt/quran-sync` with the server stopped, then start it with the same key.
 
 ## Notes
