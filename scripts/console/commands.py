@@ -49,8 +49,8 @@ DAFTAR = [
     ]),
     ("Deploy", [
         Command("server", "Deploy server", "Server pulls GitHub master, restarts, verified", "network-server-symbolic", 2, True, "Server deployed"),
-        Command("web", "Deploy website", "Build here, upload to falyaktub and verify", "web-browser-symbolic", 2, True, "Website deployed"),
-        Command("release", "Deploy everything", "Server first, then the website", "send-to-symbolic", 4, True, "Release deployed"),
+        Command("web", "Deploy website", "Build here, upload and verify — after the server", "web-browser-symbolic", 3, True, "Website deployed"),
+        Command("release", "Deploy everything", "Server first, then the website", "send-to-symbolic", 5, True, "Release deployed"),
     ]),
     ("Release", [
         Command("version", "New version", "Grocery or contractor: code and name, then its pull request", "software-update-available-symbolic", 2, done="Version pull request opened", ask="version"),
