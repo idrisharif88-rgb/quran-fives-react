@@ -50,6 +50,12 @@ public class AlertBridge {
         activity.getSystemService(NotificationManager.class).createNotificationChannel(channel);
     }
 
+    /** هل في التطبيق ملفّ بهذا الاسم في res/raw؟ (الأذان لا يُعرض بلا ملفّه) */
+    @JavascriptInterface
+    public boolean hasSound(String sound) {
+        return activity.getResources().getIdentifier(sound, "raw", activity.getPackageName()) != 0;
+    }
+
     @JavascriptInterface
     public boolean canExact() {
         return AlertScheduler.canExact(activity);
