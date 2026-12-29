@@ -233,8 +233,8 @@ Colour is a token system on `.app-container`. Two independent switches: accent (
 
 # Orientation Rules
 
-- **No orientation lock in the manifest.** Play flags `screenOrientation` because Android 16 ignores it on tablets and foldables. Phones (smallest width under 600dp) are locked portrait in `MainActivity.onCreate`; tablets rotate.
-- **Landscape tablets are about 528px tall.** The verse card is the flexible item of the page column and was squeezed to nothing; `src/styles/shortScreen.css` gives it a minimum height on short landscape screens and the page scrolls. Check any new full-height layout at 960x528.
+- **No orientation lock in the manifest.** Play flags `screenOrientation` because Android 16 ignores it on tablets and foldables. Phones rotate too since 2026-12-29 (owner; they were locked portrait in `MainActivity`), following the phone's auto-rotate switch.
+- **Landscape tablets are about 528px tall.** The verse card is the flexible item of the page column and was squeezed to nothing; `src/styles/shortScreen.css` gives it a minimum height on short landscape screens and the page scrolls. Check any new full-height layout at 960x528 and at 846x412 (a phone sideways).
 
 - **Capacitor and `@capacitor/keyboard` move together.** Capacitor 8.7.1 hangs its system-bar spacing on the window's DecorView; keyboard 8.0.2 hooked the same view at startup and replaced it, so every screen slid under the status and navigation bars (PR #80 → fixed in #82 with keyboard 8.0.6). After updating either, check on the Note 9 that the top buttons and the bottom account badge sit between the bars.
 
