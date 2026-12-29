@@ -150,3 +150,11 @@ export function getPassage(db, id) {
   // bookUri: اسم الكتاب الثابت — أرقام الكتب والمقاطع تتغيّر بإعادة البناء، فموضع القراءة يُحفظ به
   return { ...rest, book: bookInfo(uri, rest.book).name, ...sourceOf(uri, p.vol, p.page, source), bookId: book_id, bookUri: uri, pos, total, chapterPath: path, prevId, nextId };
 }
+
+/** المقاطع التالية لمقطع في كتابه، كاملة كما في getPassage: صفحات القراءة المتّصلة في طلب واحد */
+export function nextPassages(db, id, count) {
+  const from = stmt(db, 'SELECT book_id, seq FROM passage WHERE id = ?').get(id);
+  if (!from) return null;
+  return stmt(db, 'SELECT id FROM passage WHERE book_id = ? AND seq > ? ORDER BY seq ASC LIMIT ?')
+    .all(from.book_id, from.seq, count).map((r) => getPassage(db, r.id));
+}

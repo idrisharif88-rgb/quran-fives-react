@@ -1,5 +1,6 @@
 import { SYNC_URL, SYNC_ENABLED } from './syncConfig';
 import { readAccount, authHeaders } from './syncAccount';
+import { createReadAhead } from './readAhead';
 
 // المكتبة على السيرفر (server/libraryRoutes.js)، و«ملازم السيد حسين» بالمسارات نفسها (libraryShelf.js). الطلبات بحساب المستخدم كالمزامنة.
 // الخطأ يحمل kind ليعرض الشاشة المناسبة: offline | signin | pending | locked | busy | unavailable | error
@@ -94,6 +95,14 @@ export function createLibraryApi(base) {
     return load(id).catch(() => null);
   }
 
+  /** الصفحات التالية قبل الوصول إليها، عشراً في طلب */
+  const readAhead = createReadAhead({
+    cached: peekPassage,
+    fetchNext: (id, count) => get(`passage/${id}/next?count=${count}`).then((r) => r.passages),
+    remember,
+    fallback: prefetchPassage,
+  });
+
   // «اقرأ من البداية»: { first: رقم أوّل مقطع، chapters: [{ title, passageId, vol, page }] }
   const fetchBookContents = (bookId, signal) => get(`book/${bookId}/contents`, signal);
 
@@ -101,7 +110,7 @@ export function createLibraryApi(base) {
   const fetchBookPages = (bookId, signal) => get(`book/${bookId}/pages`, signal);
   const fetchPassageAtPage = (bookId, vol, page, signal) => get(`book/${bookId}/at?vol=${vol}&page=${page}`, signal);
 
-  return { fetchLibraryBooks, searchLibrary, fetchLibraryGrouped, peekPassage, fetchLibraryPassage, prefetchPassage, fetchBookContents, fetchBookPages, fetchPassageAtPage };
+  return { fetchLibraryBooks, searchLibrary, fetchLibraryGrouped, peekPassage, fetchLibraryPassage, prefetchPassage, readAhead, fetchBookContents, fetchBookPages, fetchPassageAtPage };
 }
 
 export const libraryApi = createLibraryApi('library');

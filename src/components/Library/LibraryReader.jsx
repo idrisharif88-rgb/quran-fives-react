@@ -50,11 +50,11 @@ export default function LibraryReader({ id, query, onBack, canVoice = false, bac
     onGo: (side) => { markSwipeHint(); setHint(false); go(side === 'next' ? passage.nextId : passage.prevId); },
   });
 
-  // الموضع، ثم التالي ومن بعده والسابق في الخلفية
+  // الموضع، ثم الصفحات التالية والسابقة في الخلفية
   useEffect(() => {
     if (!ready) return;
     places.savePlace(passage);
-    api.prefetchPassage(passage.nextId).then((next) => api.prefetchPassage(next?.nextId));
+    api.readAhead(passage);
     api.prefetchPassage(passage.prevId);
   }, [ready, passage, api, places]);
 
