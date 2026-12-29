@@ -43,10 +43,11 @@ export function toFtsQuery(q, { exact = false } = {}) {
 export function phraseQueries(q) {
   const words = queryWords(q);
   if (words.length < 2 || words.length > 12) return null;
-  const rest = words.slice(1).join(' ');
   const main = mainWords(words);
+  // «ما هي معرفة الله»: السؤال كما كُتب، أو «معرفة الله» وحدها
+  const phrases = main.length > 1 && main.length < words.length ? [words, main] : [words];
   return {
-    phrase: variantsOf(words[0]).map((v) => `"${v} ${rest}"*`).join(' OR '),
+    phrase: phrases.flatMap(([first, ...rest]) => variantsOf(first).map((v) => `"${v} ${rest.join(' ')}"*`)).join(' OR '),
     near: main.length > 1 ? `NEAR(${main.map((w) => `"${w}"`).join(' ')}, 10)` : `"${main[0]}"`,
   };
 }

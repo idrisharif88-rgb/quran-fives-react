@@ -17,7 +17,9 @@ export function snippetAround(text, q) {
   const is = (w, t) => Boolean(w) && ((forms.get(t)?.has(w) ?? w === t) || (t === last && [...(forms.get(t) ?? [t])].some((f) => w.startsWith(f))));
   const plain = words.map(bare);
 
-  let hit = all.length > 1 ? plain.findIndex((_, i) => all.every((t, k) => is(plain[i + k], t))) : -1;
+  const phraseAt = (list) => (list.length > 1 ? plain.findIndex((_, i) => list.every((t, k) => is(plain[i + k], t))) : -1);
+  let hit = phraseAt(all);
+  if (hit < 0) hit = phraseAt(terms);
   if (hit < 0) {
     const found = [];   // [موضع، رقم الكلمة]
     plain.forEach((w, i) => { const t = terms.findIndex((x) => is(w, x)); if (t >= 0) found.push([i, t]); });
