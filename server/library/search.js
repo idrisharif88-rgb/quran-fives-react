@@ -1,20 +1,6 @@
-import { toFtsQuery, normalizeArabic } from './normalize.js';
+import { toFtsQuery, phraseQueries } from './normalize.js';
+import { snippetAround } from './snippet.js';
 import { sourceOf, bookInfo, SECTIONS } from './sources.js';
-
-const WINDOW = 40; // كلمات المقطع المعروض في النتيجة
-
-// مقطع حول أول كلمة مطابقة، لا أول النص: المطابقة قد تقع في آخر حديث طويل
-export function snippetAround(text, q) {
-  const terms = normalizeArabic(q).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  const words = text.split(/\s+/);
-  if (words.length <= WINDOW) return text;
-  const bare = (w) => normalizeArabic(w).replace(/[^\p{L}\p{N}]/gu, '');
-  let hit = words.findIndex((w) => terms.some((t) => bare(w).includes(t)));
-  if (hit < 0) hit = 0;
-  const start = Math.max(0, Math.min(hit - 10, words.length - WINDOW));
-  const end = start + WINDOW;
-  return (start > 0 ? '… ' : '') + words.slice(start, end).join(' ') + (end < words.length ? ' …' : '');
-}
 
 // البحث على مرحلتين: (1) ترتيب على المعرّفات والدرجات وحدها داخل فهرس FTS5، (2) جلب النص
 // للفائزين فقط. الترتيب كما هو تماماً، لكن «قال» (86 ألف مطابقة) لا يُحمَّل نصها كله.
@@ -31,7 +17,13 @@ function stmt(db, sql) {
 }
 
 const inBooks = (ids) => (ids?.length ? `AND p.book_id IN (${ids.map(() => '?').join(',')})` : '');
-const RANK = 'bm25(passage_fts), passage_fts.rowid';
+// bm25 لا ينظر إلى تجاور الكلمات: صفحة تكرّر «الله» كانت تسبق صفحة فيها «معرفة الله»
+const TIER = `CASE WHEN passage_fts.rowid IN (SELECT rowid FROM passage_fts WHERE passage_fts MATCH ?) THEN 0
+  WHEN passage_fts.rowid IN (SELECT rowid FROM passage_fts WHERE passage_fts MATCH ?) THEN 1 ELSE 2 END`;
+const tierOf = (q, { exact, order }) => {
+  const p = exact || order === 'book' ? null : phraseQueries(q);
+  return p ? { sql: TIER, args: [p.phrase, p.near] } : { sql: 'NULL', args: [] };
+};
 
 // المرحلة الثانية: نص المقاطع المختارة بترتيبها
 function hydrate(db, ids, q) {
@@ -57,12 +49,13 @@ export function searchLibrary(db, q, { bookIds = [], limit = 20, offset = 0, exa
   const fts = toFtsQuery(q, { exact });
   if (!fts) return [];
   const byBook = order === 'book';
+  const tier = tierOf(q, { exact, order });
   const from = byBook && after ? stmt(db, 'SELECT book_id, seq FROM passage WHERE id = ?').get(after) : null;
   const ids = stmt(db, `SELECT passage_fts.rowid AS id FROM passage_fts
     ${bookIds.length || byBook ? 'JOIN passage p ON p.id = passage_fts.rowid' : ''}
     WHERE passage_fts MATCH ? ${inBooks(bookIds)} ${from ? 'AND (p.book_id, p.seq) > (?, ?)' : ''}
-    ORDER BY ${byBook ? 'p.book_id, p.seq' : RANK} LIMIT ? OFFSET ?`)
-    .all(fts, ...bookIds, ...(from ? [from.book_id, from.seq] : []), limit, from ? 0 : offset).map((r) => r.id);
+    ORDER BY ${byBook ? 'p.book_id, p.seq' : `${tier.sql}, bm25(passage_fts), passage_fts.rowid`} LIMIT ? OFFSET ?`)
+    .all(fts, ...bookIds, ...(from ? [from.book_id, from.seq] : []), ...tier.args, limit, from ? 0 : offset).map((r) => r.id);
   return hydrate(db, ids, q);
 }
 
@@ -81,15 +74,16 @@ export function countByBook(db, q, { exact = false } = {}) {
 export function groupedResults(db, q, { bookIds = [], exact = false, perBook = 2, order = 'rank' } = {}) {
   const fts = toFtsQuery(q, { exact });
   if (!fts) return { groups: [], counts: {} };
+  const tier = tierOf(q, { exact, order });
   // الدرجة تُحسب في الطبقة الداخلية: SQLite لا يقبل bm25 داخل دالتي نافذة
   const top = stmt(db, `SELECT id, book_id, n FROM (
       SELECT id, book_id,
-             row_number() OVER (PARTITION BY book_id ORDER BY ${order === 'book' ? 'seq' : 'score, id'}) AS rn,
+             row_number() OVER (PARTITION BY book_id ORDER BY ${order === 'book' ? 'seq' : 'tier, score, id'}) AS rn,
              count(*) OVER (PARTITION BY book_id) AS n
-      FROM (SELECT passage_fts.rowid AS id, p.book_id, p.seq, bm25(passage_fts) AS score
+      FROM (SELECT passage_fts.rowid AS id, p.book_id, p.seq, bm25(passage_fts) AS score, ${tier.sql} AS tier
             FROM passage_fts JOIN passage p ON p.id = passage_fts.rowid
             WHERE passage_fts MATCH ? ${inBooks(bookIds)})
-    ) WHERE rn <= ?`).all(fts, ...bookIds, perBook);
+    ) WHERE rn <= ?`).all(...tier.args, fts, ...bookIds, perBook);
   const counts = bookIds.length ? countByBook(db, q, { exact }) : Object.fromEntries(top.map((r) => [r.book_id, r.n]));
   const groups = new Map();
   for (const h of hydrate(db, top.map((r) => r.id), q)) {

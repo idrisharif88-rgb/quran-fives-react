@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openLibrary, addBook } from '../build.js';
-import { searchLibrary, snippetAround, groupedResults, countByBook, listBooks } from '../search.js';
+import { searchLibrary, groupedResults, countByBook, listBooks } from '../search.js';
+import { snippetAround } from '../snippet.js';
 import { normalizeArabic, toFtsQuery } from '../normalize.js';
 import { parseOpenITI } from '../parse.js';
 import { sourceOf } from '../sources.js';
@@ -129,4 +130,24 @@ test('hostile query cannot break FTS syntax', () => {
   assert.equal(toFtsQuery('" * -'), '');
   const db = openLibrary(':memory:');
   assert.doesNotThrow(() => searchLibrary(db, 'a"b NEAR( ) -x'));
+});
+
+test('the phrase itself comes first, then close words, and the excerpt shows it', () => {
+  const db = openLibrary(':memory:');
+  const filler = 'كلام '.repeat(60);
+  addBook(db, `#META# 000.BookURI :: #0001.Rank.Book\n#META#Header#End#\n\n### | باب\nPageV01P001
+# ${'الله '.repeat(30)} ${filler} معرفة
+# ${filler} الله أكبر ${filler} ومعرفة الله واجبة
+# ${filler} معرفة العبد بربه الله ${filler}
+# المسلمين وحدهم ${filler}\n`);
+  const r = searchLibrary(db, 'ما هي معرفة الله');
+  assert.equal(r.length, 3);
+  assert.ok(r[0].snippet.includes('ومعرفة الله'), r[0].snippet);
+  assert.ok(r[1].snippet.includes('معرفة العبد بربه الله'), r[1].snippet);
+  assert.equal(groupedResults(db, 'معرفة الله').groups[0].hits[0].id, r[0].id);
+  assert.equal(searchLibrary(db, 'المسلمون').length, 1);
+  assert.equal(searchLibrary(db, 'المسلمون', { exact: true }).length, 0);   // «عبارة»: كما هي
+  assert.equal(searchLibrary(db, 'معرفة الله', { order: 'book' }).length, 3);
+  assert.deepEqual(searchLibrary(db, 'معرفة " OR ( *').length, 0);
+  db.close();
 });
