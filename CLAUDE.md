@@ -175,7 +175,7 @@ Establish a baseline first, scope checks to changed files, and grep for orphaned
 - **`prayerTimes.js` is not this section.** It is an older approximation that sorts saved counter sessions (`sessions.js`); don't merge or change it. `unusedLegacy.css` still holds old `.prayer-*` rules, so this section's classes start with `pt-`.
 - A time that never comes (summer fajr in the north) is `null` and shows «—». Times use the city's zone and its summer time (`Intl`), not the phone's.
 - **Each time has its own alert** (`prayerAlerts.js`): adhan, alarm, notice or off, and its own tone; one muezzin for all. 14 days are scheduled, renewed on open, on a change and on return on a new day. The settings are a device setting (`quran-fives-prayer-times-v1`), and the website shows no bells.
-- **Adhans are files `res/raw/adhan_1`…`adhan_6`**, each cut to start at the first «الله أكبر». `hasSound` hides a voice with no file, and «أذان» itself while there is none. `raw/keep.xml` stops the release build from dropping sounds, which are only named in JS.
+- **Adhans are files `res/raw/adhan_1`…`adhan_6`**, each cut from the first «الله أكبر» to the last «لا إله إلا الله» (the recordings hold duas before and after), at one loudness, mono Vorbis, 9 MB together. The owner has permission to use them (2026-12-29). `hasSound` hides a voice with no file, and «أذان» itself while there is none. `raw/keep.xml` stops the release build from dropping sounds, which are only named in JS.
 
 # Page Starts Rules
 
