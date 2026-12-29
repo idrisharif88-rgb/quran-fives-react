@@ -2,8 +2,9 @@ import { useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import {
-  loadReminderSettings, upcomingTimes, REMINDER_TEXT, REMINDER_CHANGE_EVENT, BASE_ID, DAYS_AHEAD, REMINDER_CHANNEL,
+  loadReminderSettings, upcomingTimes, REMINDER_TEXT, REMINDER_KEY, BASE_ID, DAYS_AHEAD, REMINDER_CHANNEL,
 } from '../utils/hifzReminder';
+import { onPreference } from '../utils/preferences';
 
 // القناة بلا نغمة محدّدة: تبدأ بصوت الإشعار في الهاتف، ويغيّرها المستخدم من إعداداتها
 // (اختيار المستخدم يحفظه أندرويد، فلا تُعاد كتابته بإنشاء القناة مرة أخرى).
@@ -36,7 +37,6 @@ export default function useHifzReminder({ enabled, hasProgram, todayDone }) {
     if (!Capacitor.isNativePlatform()) return undefined;
     const run = () => { reschedule(enabled, hasProgram && todayDone).catch(() => {}); };
     run();
-    window.addEventListener(REMINDER_CHANGE_EVENT, run);
-    return () => window.removeEventListener(REMINDER_CHANGE_EVENT, run);
+    return onPreference(REMINDER_KEY, run);
   }, [enabled, hasProgram, todayDone]);
 }

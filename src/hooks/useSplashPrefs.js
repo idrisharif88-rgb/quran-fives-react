@@ -1,18 +1,11 @@
-import { useCallback, useState } from 'react';
-import { readSplashPrefs, writeSplashPrefs } from '../utils/splashPrefs';
+import { useCallback } from 'react';
+import { SPLASH_PREFS_KEY, readSplashPrefs, writeSplashPrefs } from '../utils/splashPrefs';
+import usePreference from './usePreference';
 
 // إعداد «شاشة البداية»: اللون والتلاوة
 export default function useSplashPrefs() {
-  const [prefs, setPrefs] = useState(readSplashPrefs);
-
-  const update = useCallback((patch) => {
-    setPrefs((prev) => {
-      const next = { ...prev, ...patch };
-      writeSplashPrefs(next);
-      return next;
-    });
-  }, []);
-
+  const prefs = usePreference(SPLASH_PREFS_KEY, readSplashPrefs);
+  const update = useCallback((patch) => writeSplashPrefs({ ...readSplashPrefs(), ...patch }), []);
   const setTheme = useCallback((theme) => update({ theme }), [update]);
   const setRecite = useCallback((recite) => update({ recite }), [update]);
 

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
-import { loadReminderSettings, saveReminderSettings } from '../../utils/hifzReminder';
+import { REMINDER_KEY, loadReminderSettings, saveReminderSettings } from '../../utils/hifzReminder';
+import usePreference from '../../hooks/usePreference';
 import HifzReminderTime from './HifzReminderTime';
 import { ensureReminderChannel } from '../../hooks/useHifzReminder';
 import { REMINDER_CHANNEL } from '../../utils/hifzReminder';
@@ -12,11 +13,11 @@ import './HifzReminderSettings.css';
  * هاتفه (إعدادات قناة الإشعار في أندرويد). الإشعار على الهاتف وحده.
  */
 export default function HifzReminderSettings() {
-  const [settings, setSettings] = useState(loadReminderSettings);
+  const settings = usePreference(REMINDER_KEY, loadReminderSettings);
   const [message, setMessage] = useState('');
   const native = Capacitor.isNativePlatform();
 
-  const update = (next) => { setSettings(next); saveReminderSettings(next); };
+  const update = saveReminderSettings;
 
   // صفحة أندرويد لإشعار التذكير: فيها «الصوت» بنغمات الهاتف كلها
   const canPickTone = typeof window.AndroidApp?.openNotificationChannel === 'function';

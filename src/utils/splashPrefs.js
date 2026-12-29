@@ -1,6 +1,7 @@
+import { saveStoredState } from './persistence';
 import { DEFAULT_SPLASH_THEME, splashThemeById } from '../constants/splashThemes';
 
-// إعداد جهاز (لا يُزامَن): لون شاشة البداية وتشغيل التلاوة فيها.
+// تفضيل مزامَن: لون شاشة البداية وتشغيل التلاوة فيها.
 // index.html يقرأ المفتاح نفسه ليرسم أوّل إطار باللون المختار.
 export const SPLASH_PREFS_KEY = 'quran-fives-splash-v1';
 
@@ -25,7 +26,7 @@ export function tellNativeSplashColor(themeId) {
 }
 
 export function writeSplashPrefs(prefs) {
-  try { localStorage.setItem(SPLASH_PREFS_KEY, JSON.stringify(prefs)); } catch { /* التخزين غير متاح */ }
+  saveStoredState(SPLASH_PREFS_KEY, prefs);
   tellNativeSplashColor(prefs.theme);
 }
 

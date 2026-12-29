@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { loadStoredState, saveStoredState, LOCAL_SYNC_EVENT } from '../utils/persistence';
 import { NUH_KEY, NUH_TIMES_KEY, normalizeNuh, normalizeTimes, toggleNight } from '../utils/nuh';
+import usePreference from './usePreference';
 
 const load = () => normalizeNuh(loadStoredState(NUH_KEY));
-export const NUH_TIMES_EVENT = 'quran-fives-nuh-times';
+const loadTimes = () => normalizeTimes(loadStoredState(NUH_TIMES_KEY));
 
-/** «ورد سورة نوح»: الليالي المقروءة (مزامَنة) ووقتا التذكير (إعداد جهاز) */
+/** «ورد سورة نوح»: الليالي المقروءة (مزامَنة) ووقتا التذكير (تفضيل مزامَن) */
 export default function useNuh() {
   const [store, setStore] = useState(load);
-  const [times, setTimes] = useState(() => normalizeTimes(loadStoredState(NUH_TIMES_KEY)));
+  const times = usePreference(NUH_TIMES_KEY, loadTimes);
 
   useEffect(() => {
     const reload = () => setStore(load());
@@ -23,8 +24,7 @@ export default function useNuh() {
   }, []);
   const setTime = useCallback((kind, value) => {
     if (!value) return;   // حقل الوقت يُفرغ إن مُسح
-    setTimes((t) => { const next = { ...t, [kind]: value }; saveStoredState(NUH_TIMES_KEY, next); return next; });
-    window.dispatchEvent(new Event(NUH_TIMES_EVENT));
+    saveStoredState(NUH_TIMES_KEY, { ...loadTimes(), [kind]: value });
   }, []);
 
   return { store, times, toggle, setTime };

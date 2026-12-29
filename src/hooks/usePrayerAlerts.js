@@ -2,9 +2,9 @@ import { useEffect } from 'react';
 import { loadStoredState } from '../utils/persistence';
 import { canAlert, createAlertChannel, hasAlertSound, setAlerts } from '../utils/phoneAlerts';
 import { normalizePrayer, prayerSchedule, PRAYER_KEY } from '../utils/prayerAlerts';
-import { PRAYER_EVENT } from './usePrayerSettings';
+import { onPreference } from '../utils/preferences';
 
-/** يجدول تنبيهات أسبوعين على الهاتف: عند الفتح، والعودة إلى التطبيق، وتغيير الإعداد. بلا إذن تُلغى كلّها. */
+/** يجدول تنبيهات أسبوعين على الهاتف: عند الفتح، والعودة إلى التطبيق، وتغيير الإعداد هنا أو في جهاز آخر. بلا إذن تُلغى كلّها. */
 export default function usePrayerAlerts(enabled) {
   useEffect(() => {
     if (!canAlert()) return undefined;
@@ -20,8 +20,8 @@ export default function usePrayerAlerts(enabled) {
       if (document.visibilityState === 'visible' && today !== day) { day = today; run(); }
     };
     run();
-    window.addEventListener(PRAYER_EVENT, run);
+    const stop = onPreference(PRAYER_KEY, run);
     document.addEventListener('visibilitychange', back);
-    return () => { window.removeEventListener(PRAYER_EVENT, run); document.removeEventListener('visibilitychange', back); };
+    return () => { stop(); document.removeEventListener('visibilitychange', back); };
   }, [enabled]);
 }

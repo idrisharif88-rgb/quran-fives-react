@@ -1,14 +1,12 @@
-import { useState } from 'react';
 import { loadStoredState, saveStoredState } from '../utils/persistence';
+import usePreference from './usePreference';
 
-// «بدايات الصفحات»: أرقام الآيات ظاهرة دائماً (تعلّم) أو مخفية حتى اللمس (اختبار). إعداد جهاز، لا يُزامَن.
+// «بدايات الصفحات»: أرقام الآيات ظاهرة دائماً (تعلّم) أو مخفية حتى اللمس (اختبار). تفضيل مزامَن.
 const KEY = 'quran-fives-page-start-numbers-v1';
+const load = () => loadStoredState(KEY) === true;
 
 export default function usePageStartNumbers() {
-  const [always, setAlways] = useState(() => loadStoredState(KEY) === true);
-  const toggle = () => {
-    saveStoredState(KEY, !always);
-    setAlways(!always);
-  };
+  const always = usePreference(KEY, load);
+  const toggle = () => saveStoredState(KEY, !always);
   return { always, toggle };
 }

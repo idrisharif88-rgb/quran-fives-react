@@ -1,4 +1,6 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { saveStoredState } from '../utils/persistence';
+import usePreference from './usePreference';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 
 // صوت نافذة الطريقة: مقاطع مسجّلة تُشحن مع التطبيق (تعمل بلا إنترنت)، تُشغَّل متتالية.
@@ -17,7 +19,7 @@ const deviceSpeak = (text) => TextToSpeech.stop()
   .catch(() => {});
 
 export default function useSpeech() {
-  const [on, setOn] = useState(readOn);
+  const on = usePreference(KEY, readOn);
   const audioRef = useRef(null);
   const runRef = useRef(0);   // كل رسالة جديدة تُبطل تتابع ما قبلها
 
@@ -45,12 +47,9 @@ export default function useSpeech() {
   }, [on, stop]);
 
   const toggle = useCallback(() => {
-    setOn((prev) => {
-      const next = !prev;
-      try { localStorage.setItem(KEY, next ? '1' : '0'); } catch { /* تجاهل */ }
-      if (!next) stop();
-      return next;
-    });
+    const next = !readOn();
+    saveStoredState(KEY, next ? 1 : 0);
+    if (!next) stop();
   }, [stop]);
 
   // مغادرة الشاشة تقطع الكلام

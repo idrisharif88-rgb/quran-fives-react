@@ -1,9 +1,8 @@
 import { loadStoredState, saveStoredState } from './persistence';
 
 // ─── التنقّل بين الصفحات بالضغط المطوّل وأزرار الصوت ───
-// إعداد جهاز (لا يُزامَن): كلاهما مفعّل افتراضياً، ويطفئه المستخدم من «إعدادات الصوت».
+// تفضيل مزامَن: كلاهما مفعّل افتراضياً، ويطفئه المستخدم من «إعدادات الصوت».
 export const PAGE_NAV_KEY = 'quran-fives-page-nav-v1';
-export const PAGE_NAV_EVENT = 'quran-fives-page-nav-change';
 export const LONG_PRESS_MS = 450;
 
 // الإمساك يتسارع: أوّل تكرار بعد 250ms، ثم يقصر كل مرّة حتى 50ms (نحو 20 خطوة في الثانية)
@@ -23,10 +22,7 @@ export function loadPageNav() {
   };
 }
 
-export function savePageNav(next) {
-  saveStoredState(PAGE_NAV_KEY, next);
-  window.dispatchEvent(new Event(PAGE_NAV_EVENT));
-}
+export const savePageNav = (next) => saveStoredState(PAGE_NAV_KEY, next);
 
 /** النصف الأيسر يتقدّم (الصفحة التالية في المصحف إلى اليسار)، والأيمن يرجع */
 export const directionAt = (x, width) => (x < width / 2 ? 'next' : 'prev');

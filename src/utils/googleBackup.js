@@ -1,4 +1,4 @@
-import { APP_STORAGE_KEY, loadStoredState, saveStoredState, removeStoredState } from './persistence';
+import { APP_STORAGE_KEY, PREFERENCE_KEYS, loadStoredState, saveStoredState, removeStoredState } from './persistence';
 import { SESSION_STORAGE_KEYS, isPristineState } from './deviceData';
 import { getAccessToken, findFile, saveFile, readFile, unlinkGoogle, linkedEmail } from './googleDrive';
 import { filesIndex, backupFiles, restoreFiles } from './googleBackupFiles';
@@ -16,12 +16,11 @@ export const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const BACKUP_KEYS = [
   ...SESSION_STORAGE_KEYS,
+  ...PREFERENCE_KEYS,
   'quran-fives-khitma-cache-v1',
   'quran-fives-playback-rate-v1',
   'quran-fives-verse-style-v1',
   'quran-fives-keep-lap-v1',
-  'quran-fives-hifz-voice-v1',
-  'quran-fives-hifz-reminder-daily-v1',   // تذكير الحفظ اليومي (hifzReminder.js)
 ];
 
 export function buildBackup(now = Date.now()) {

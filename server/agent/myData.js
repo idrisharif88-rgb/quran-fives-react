@@ -12,7 +12,7 @@ export const DATA_SECTIONS = [
   { id: 'sessions', label: 'جلسات القراءة', on: true, state: ['sessions'] },
   { id: 'stopwatch', label: 'ساعة الحفظ', on: true, state: ['stopwatchTargetSeconds', 'stopwatchBestAvgMs', 'stopwatchBestJuzMs'], local: [L('keep-lap-v1')] },
   { id: 'hifz', label: 'برنامج الحفظ', on: true, state: ['hifz'] },
-  { id: 'hifzHome', label: 'رئيسية الحفظ (مسبحتي، التفسير)', on: true, local: [L('hifz-home-v1')] },
+  { id: 'hifzHome', label: 'رئيسية الحفظ (مسبحتي، التفسير)', on: true, local: [L('hifz-home-v1'), L('hifz-reminder-daily-v1'), L('hifz-voice-v1')] },
   { id: 'hifzRecordings', label: 'قائمة تسجيلات الحفظ', on: false, files: 'hifz' },
   { id: 'stars', label: 'المحفوظات (النجوم)', on: true, state: ['starredByStep', 'starredIndices', 'starredPages', 'starredPageEnds'] },
   { id: 'verseNotes', label: 'ملاحظاتي على الآيات', on: false, state: ['verseNotes'] },
@@ -25,9 +25,10 @@ export const DATA_SECTIONS = [
   { id: 'hifzContacts', label: 'جهات اتصال الحفظ', on: false, state: ['hifzContacts'] },
   { id: 'notebook', label: 'دفتر التحديثات', on: false, local: [L('updates-notebook-v1')] },
   { id: 'nightPrayer', label: 'قيام الليل', on: false, local: [L('night-prayer-v1')] },
-  { id: 'nuh', label: 'ورد سورة نوح', on: false, local: [L('nuh-v1')] },
+  { id: 'nuh', label: 'ورد سورة نوح', on: false, local: [L('nuh-v1'), L('nuh-times-v1')] },
+  { id: 'prayerTimes', label: 'مواقيت الصلاة: المدينة والتنبيهات', on: false, local: [L('prayer-times-v1')] },
   { id: 'malazim', label: 'ملازم السيد حسين: المواضع والبحث', on: false, local: [L('malazim-places-v1'), L('malazim-recent-v1')] },
-  { id: 'preferences', label: 'التفضيلات (الخط، القارئ، الألوان)', on: true, state: ['activeReciter', 'fontSize', 'fontFamily', 'fontWeight', 'fontColor', 'isNightMode', 'accentTheme'], local: [L('playback-rate-v1'), L('verse-style-v1')] },
+  { id: 'preferences', label: 'التفضيلات (الخط، القارئ، الألوان)', on: true, state: ['activeReciter', 'fontSize', 'fontFamily', 'fontWeight', 'fontColor', 'isNightMode', 'accentTheme'], local: [L('playback-rate-v1'), L('verse-style-v1'), L('library-voice-v1'), L('khatma-card-v1'), L('page-nav-v1'), L('page-start-numbers-v1'), L('appearance-v1'), L('splash-v1')] },
   { id: 'other', label: 'أقسام جديدة غير مصنّفة', on: false },
 ];
 

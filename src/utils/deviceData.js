@@ -1,5 +1,6 @@
 import {
   APP_STORAGE_KEY,
+  PREFERENCE_KEYS,
   KHMASIYAT_QUIZ_STORAGE_KEY,
   RANDOM_AYAH_QUIZ_STORAGE_KEY,
   SURAH_COUNT_QUIZ_STORAGE_KEY,
@@ -39,7 +40,7 @@ const KHITMA_CACHE_KEY = 'quran-fives-khitma-cache-v1';
 // تسجيل الخروج: لا يبقى من بيانات الحساب شيء على الجهاز. تعود كلّها من السحابة
 // عند الدخول التالي. تسجيلات الحفظ الصوتية ملفّات على الجهاز لا تُزامَن، فلا تُمسّ.
 export function wipeDeviceData() {
-  SESSION_STORAGE_KEYS.forEach(removeStoredState);
+  [...SESSION_STORAGE_KEYS, ...PREFERENCE_KEYS].forEach(removeStoredState);
   removeStoredState(KHITMA_CACHE_KEY);
   clearSyncMeta();
   saveAccountStatus(null);

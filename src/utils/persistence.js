@@ -7,9 +7,26 @@ export const SURAH_NAMES_QUIZ_STORAGE_KEY = 'quran_fives_surah_names_quiz_state'
 export const PLAYBACK_RATE_STORAGE_KEY = 'quran-fives-playback-rate-v1';
 export const VERSE_STYLE_STORAGE_KEY = 'quran-fives-verse-style-v1';
 
+// تفضيلات المستخدم: تُزامَن وتدخل نسخة درايف وتُمحى بالخروج (المالك، 2026-12-29: «كل التفضيلات»).
+// تفضيل جديد يُضاف هنا، ويُحفظ بـsaveStoredState، ويُقرأ بـusePreference. لا يدخلها «حجم العرض» (سقفه لكل شاشة)
+// ولا منبّه القيام (في ساعة الهاتف نفسه، ولا يستطيع التطبيق ضبطه في هاتف آخر).
+export const PREFERENCE_KEYS = [
+  'quran-fives-prayer-times-v1',          // «مواقيت الصلاة»: المدينة والمؤذّن والتنبيهات (prayerAlerts.js)
+  'quran-fives-nuh-times-v1',             // وقتا تذكير سورة نوح (nuh.js)
+  'quran-fives-hifz-reminder-daily-v1',   // تذكير الحفظ اليومي (hifzReminder.js)
+  'quran-fives-hifz-voice-v1',            // صوت نافذة الطريقة في الحفظ (useSpeech)
+  'quran-fives-library-voice-v1',         // صوت «استمع» في المكتبة والملازم (libraryVoiceApi.js)
+  'quran-fives-khatma-card-v1',           // شكل صورة الختمة (KhatmaShareSheet)
+  'quran-fives-page-nav-v1',              // تقليب الصفحات بالضغط المطوّل وأزرار الصوت (pageNav.js)
+  'quran-fives-page-start-numbers-v1',    // أرقام «بدايات الصفحات» ظاهرة دائماً (usePageStartNumbers)
+  'quran-fives-appearance-v1',            // المظهر: تلقائي أو نهاري أو ليلي (appearance.js)
+  'quran-fives-splash-v1',                // شاشة البداية (splashPrefs.js)
+];
+
 // ما يُحفظ خارج حالة التطبيق ويُزامَن معها (localStores في لقطة المزامنة): تقدّم الاختبارات
 // الخمسة وسرعة تشغيل التسجيلات ودفتر التحديثات ورئيسية الحفظ. حفظ أيّ منها يُطلق LOCAL_SYNC_EVENT فيُرفع.
 export const SYNCED_LOCAL_KEYS = [
+  ...PREFERENCE_KEYS,
   KHMASIYAT_QUIZ_STORAGE_KEY,
   RANDOM_AYAH_QUIZ_STORAGE_KEY,
   SURAH_COUNT_QUIZ_STORAGE_KEY,
