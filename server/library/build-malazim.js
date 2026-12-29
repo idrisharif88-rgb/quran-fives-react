@@ -16,9 +16,9 @@ export function toParsed(book, author) {
   for (const lesson of book.lessons) {
     const chapter = chapters.length + 1;
     chapters.push({ id: chapter, parent: null, level: 1, title: lesson.title });
-    for (const { page, text } of lesson.pages) {
+    for (const [i, { page, text }] of lesson.pages.entries()) {
       pages.push({ id: pages.length + 1, vol: lesson.n, page });
-      passages.push({ chapter, page: pages.length, text });
+      passages.push({ chapter, page: pages.length, text, also: i ? '' : `${book.title} ${lesson.title}` });   // اسم الدرس يجده البحث في أوّل صفحاته
     }
   }
   return { meta: { '020.BookTITLE': book.title, '010.AuthorNAME': author, '901.Section': 'malazim' }, chapters, pages, passages };
