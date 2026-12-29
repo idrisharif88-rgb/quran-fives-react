@@ -59,15 +59,21 @@ test('القطع متّصلة وتغطّي النصّ كلّه', () => {
 
 test('بداية المقطع قصيرة ليبدأ الصوت سريعاً، وبقيّة القطع كما كانت', () => {
   const text = 'قال الحكيم إنّ العلم نور يهتدي به الناس في حياتهم كلّها، '.repeat(40);
-  const c = splitChunks(text);
+  const c = splitChunks(text, { quick: true });
   assert.equal(c.join(''), text);
   assert.ok(c[0].length >= 60 && c[0].length <= 180, `${c[0].length}`);
   assert.ok(c[1].length <= 350);
-  const noStops = splitChunks('كلمة '.repeat(120));   // بلا علامات وقف: عند مسافة
+  const noStops = splitChunks('كلمة '.repeat(120), { quick: true });   // بلا علامات وقف: عند مسافة
   assert.ok(noStops[0].length <= 180 && noStops[0].endsWith(' '));
   const verse = '﴿' + 'آية طويلة، '.repeat(40) + '﴾ ثم كلام بعدها';   // لا تُقطع الآية
-  assert.ok(splitChunks(verse)[0].includes('﴾'));
-  assert.deepEqual(splitChunks('نصّ قصير.'), ['نصّ قصير.']);
+  assert.ok(splitChunks(verse, { quick: true })[0].includes('﴾'));
+  assert.deepEqual(splitChunks('نصّ قصير.', { quick: true }), ['نصّ قصير.']);
+});
+
+test('التطبيق الأقدم يبقى على تقسيمه: صوته محفوظ عنده برقم القطعة', async () => {
+  const long = 'قال الحكيم إنّ العلم نور يهتدي به الناس في حياتهم كلّها، '.repeat(8);
+  assert.equal(splitChunks(long).length, 1);
+  assert.ok(splitChunks(long, { quick: true }).length > 1);
 });
 
 test('بلا إذن: 403 voice-off، وبالإذن تعمل', async () => {

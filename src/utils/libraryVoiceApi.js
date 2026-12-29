@@ -19,15 +19,25 @@ async function request(base, path, signal) {
   return res;
 }
 
+// الجهاز يحفظ صوت القطعة سنة بعنوانها، فالعنوان يحمل بصمة نصّها: تغيّر التقسيم أو أرقام المقاطع
+// لا يُسمع معه صوت نصّ آخر (كانت القراءة تقفز أسطراً، 2026-12-29)
+export function textMark(text) {
+  let h = 5381;
+  for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
+  return `${text.length}-${h.toString(36)}`;
+}
+const planPath = (id) => `${id}?split=2`;
+export const chunkPath = (id, n, voice, text) => `${id}/${n}?split=2&voice=${encodeURIComponent(voice)}&t=${textMark(text)}`;
+
 export const createVoiceApi = (base) => ({
   /** يجهّز أوّل صوت المقطع التالي على السيرفر وفي ذاكرة الطلبات، فلا سكوت بين صفحتين. الخطأ يُتجاهل */
-  prepareVoice: (id, voice, signal) => request(base, String(id), signal).then((r) => r.json())
-    .then((plan) => (plan.chunks.length ? request(base, `${id}/0?voice=${encodeURIComponent(voice)}`, signal).then((r) => r.blob()) : null))
+  prepareVoice: (id, voice, signal) => request(base, planPath(id), signal).then((r) => r.json())
+    .then((plan) => (plan.chunks.length ? request(base, chunkPath(id, 0, voice, plan.chunks[0]), signal).then((r) => r.blob()) : null))
     .catch(() => null),
   /** { chunks: [نصّ متّصل], voices: [..] } — القطع مجتمعةً هي نصّ المقطع كما هو */
-  fetchVoicePlan: (id, signal) => request(base, String(id), signal).then((r) => r.json()),
-  /** صوت قطعة واحدة → رابط blob (يُحرَّر بـ URL.revokeObjectURL) */
-  fetchVoiceChunk: (id, n, voice, signal) => request(base, `${id}/${n}?voice=${encodeURIComponent(voice)}`, signal)
+  fetchVoicePlan: (id, signal) => request(base, planPath(id), signal).then((r) => r.json()),
+  /** صوت قطعة واحدة (text: نصّها) → رابط blob (يُحرَّر بـ URL.revokeObjectURL) */
+  fetchVoiceChunk: (id, n, voice, text, signal) => request(base, chunkPath(id, n, voice, text), signal)
     .then((r) => r.blob()).then((b) => URL.createObjectURL(b)),
 });
 
