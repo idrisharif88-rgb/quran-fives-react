@@ -1,3 +1,5 @@
+import { mainWords, variantsOf } from './searchForms';
+
 // توحيد البحث كما على السيرفر (server/library/normalize.js) — نسخة مطابقة لتلوين الكلمات المطابقة.
 const MARKS = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
 
@@ -9,26 +11,17 @@ export const normalizeArabic = (s) => String(s ?? '')
 
 const bare = (w) => normalizeArabic(w).replace(/[^\p{L}\p{N}]/gu, '');
 
-// الكلمة تطابق إن ساوت كلمة البحث أو سبقتها سابقة (و، ب، فـ، لـ، ال، وبال…): «بالصلاة» لـ«الصلاة».
-// مطابق لتوسعة السيرفر (variantsOf في server/library/normalize.js).
-// آخر كلمة تطابق بدايتها أيضاً، كما يبحث السيرفر بالبادئة.
-const PREFIX = 4;
-const matches = (word, term, isLast) => {
-  const stem = term.startsWith('ال') && term.length > 3 ? term.slice(2) : term;
-  if (stem !== term && word.endsWith(stem) && word.length - stem.length <= PREFIX && /ل/.test(word.slice(0, -stem.length))) return true;
-  const at = word.indexOf(term);
-  if (at < 0 || at > PREFIX) return false;
-  return at + term.length === word.length || (isLast && at === 0);
-};
-
-// النص → [{ text, hit }]
+// النص → [{ text, hit }]. تُلوَّن الصيغ التي يبحث بها السيرفر نفسها، وآخر كلمة ببدايتها أيضاً
 export function highlightParts(text, query) {
-  const terms = normalizeArabic(query).split(/[^\p{L}\p{N}]+/u).filter((t) => t.length > 1);
-  if (!terms.length) return [{ text, hit: false }];
-  const last = terms.length - 1;
+  const words = normalizeArabic(query).split(/[^\p{L}\p{N}]+/u).filter((t) => t.length > 1);
+  if (!words.length) return [{ text, hit: false }];
+  const last = words.at(-1);
+  const main = mainWords(words);
+  const forms = new Set(main.flatMap(variantsOf));
+  const starts = main.includes(last) ? variantsOf(last) : [];
   return text.split(/(\s+)/).map((w) => {
     const b = bare(w);
-    return { text: w, hit: Boolean(b) && terms.some((t, i) => matches(b, t, i === last)) };
+    return { text: w, hit: Boolean(b) && (forms.has(b) || starts.some((f) => b.startsWith(f))) };
   });
 }
 
