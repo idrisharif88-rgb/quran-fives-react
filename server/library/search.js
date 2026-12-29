@@ -106,10 +106,12 @@ export function listBooks(db) {
   const order = Object.fromEntries(SECTIONS.map((s, i) => [s.id, i]));
   const cols = new Set(db.prepare('PRAGMA table_info(book)').all().map((c) => c.name));
   const extra = `${cols.has('section') ? 'b.section' : 'NULL'} AS dbSection, ${cols.has('private') ? 'b.private' : '0'} AS priv`;
-  return db.prepare(`SELECT b.id, b.uri, b.title, b.author, ${extra},
-      (SELECT COUNT(DISTINCT vol) FROM page WHERE book_id = b.id) AS vols,
-      (SELECT COUNT(*) FROM passage WHERE book_id = b.id) AS passages
-    FROM book b`).all()
+  // مرور واحد لكل جدول لا مرور لكل كتاب: page بلا فهرس على book_id، فكان أول فتح بعد إعادة التشغيل يأخذ ثواني كثيرة
+  const perBook = (sql) => new Map(db.prepare(sql).all().map((r) => [r.book_id, r.n]));
+  const vols = perBook('SELECT book_id, COUNT(*) AS n FROM (SELECT DISTINCT book_id, vol FROM page) GROUP BY book_id');
+  const passages = perBook('SELECT book_id, COUNT(*) AS n FROM passage GROUP BY book_id');
+  return db.prepare(`SELECT b.id, b.uri, b.title, b.author, ${extra} FROM book b`).all()
+    .map((b) => ({ ...b, vols: vols.get(b.id) ?? 0, passages: passages.get(b.id) ?? 0 }))
     // كتاب أُضيف من الهاتف (Local.U…): قسمه واسمه ومؤلّفه من القاعدة، ويُعدَّل ويُحذف من التطبيق
     .map(({ uri, title, author, dbSection, priv, ...b }) => {
       const info = bookInfo(uri, title);
