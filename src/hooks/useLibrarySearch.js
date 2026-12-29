@@ -15,6 +15,8 @@ export default function useLibrarySearch() {
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState([]);
   const [exact, setExact] = useState(false);
+  const [looseFor, setLooseFor] = useState(null);   // «اعرض الأقرب» لهذا البحث وحده
+  const loose = looseFor === query;
   const [order, setOrder] = useState('rank');
   const [grouped, setGrouped] = useState({ groups: [], counts: {} });
   const [list, setList] = useState([]);
@@ -37,7 +39,7 @@ export default function useLibrarySearch() {
     ctrlRef.current?.abort();
     const ctrl = new AbortController();
     ctrlRef.current = ctrl;
-    const opts = { bookIds: selected, exact, order };
+    const opts = { bookIds: selected, exact, order, loose };
     setLoading(true);
     try {
       // الطلبان معاً لا واحداً بعد الآخر: كتاب واحد يحتاج المجمّعة (للأعداد) والقائمة
@@ -56,7 +58,7 @@ export default function useLibrarySearch() {
     } finally {
       if (ctrlRef.current === ctrl) setLoading(false);
     }
-  }, [query, selected, exact, order, single, api]);
+  }, [query, selected, exact, order, single, loose, api]);
 
   useEffect(() => {
     if (lettersIn(query) < MIN_LETTERS) {
@@ -86,6 +88,7 @@ export default function useLibrarySearch() {
   return {
     ...catalog, query, setQuery, selected, setSelected, exact, setExact, order, setOrder,
     groups: grouped.groups, counts: grouped.counts, total, list, single, hasMore, loading, error, recent,
+    hint: loading || total ? null : grouped.hint, loose, showNearest: () => setLooseFor(query),
     tooShort: lettersIn(query) < MIN_LETTERS,
     loadMore: () => run(list.length, list.at(-1)?.id),
     remember: () => setRecent(store.rememberSearch(query)),

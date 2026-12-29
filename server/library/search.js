@@ -1,4 +1,5 @@
 import { toFtsQuery, phraseQueries } from './normalize.js';
+import { looseQuery } from './rescue.js';
 import { snippetAround } from './snippet.js';
 import { sourceOf, bookInfo, SECTIONS } from './sources.js';
 
@@ -20,8 +21,10 @@ const inBooks = (ids) => (ids?.length ? `AND p.book_id IN (${ids.map(() => '?').
 // bm25 لا ينظر إلى تجاور الكلمات: صفحة تكرّر «الله» كانت تسبق صفحة فيها «معرفة الله»
 const TIER = `CASE WHEN passage_fts.rowid IN (SELECT rowid FROM passage_fts WHERE passage_fts MATCH ?) THEN 0
   WHEN passage_fts.rowid IN (SELECT rowid FROM passage_fts WHERE passage_fts MATCH ?) THEN 1 ELSE 2 END`;
-const tierOf = (q, { exact, order }) => {
-  const p = exact || order === 'book' ? null : phraseQueries(q);
+// loose: الصفحات التي فيها أكثر الكلمات، حين لا تجمعها صفحة (rescue.js)
+const matchOf = (db, q, { exact, loose, bookIds }) => (loose && !exact ? looseQuery(db, q, bookIds) : toFtsQuery(q, { exact }));
+const tierOf = (q, { exact, order, loose }) => {
+  const p = exact || loose || order === 'book' ? null : phraseQueries(q);
   return p ? { sql: TIER, args: [p.phrase, p.near] } : { sql: 'NULL', args: [] };
 };
 
@@ -45,11 +48,11 @@ function hydrate(db, ids, q) {
 // after (رقم آخر مقطع معروض) مع order=book: الصفحة التالية بموضعها (keyset) لا بـ OFFSET،
 // فالصفحة العاشرة لا تقرأ التسع قبلها وتتخطّاها. rank يبقى بـ OFFSET: درجات bm25 تُحسب
 // لكل المطابقات في كل صفحة على أيّ حال، فلا يوفّر الموضع شيئاً هناك.
-export function searchLibrary(db, q, { bookIds = [], limit = 20, offset = 0, exact = false, order = 'rank', after = 0 } = {}) {
-  const fts = toFtsQuery(q, { exact });
+export function searchLibrary(db, q, { bookIds = [], limit = 20, offset = 0, exact = false, order = 'rank', after = 0, loose = false } = {}) {
+  const fts = matchOf(db, q, { exact, loose, bookIds });
   if (!fts) return [];
   const byBook = order === 'book';
-  const tier = tierOf(q, { exact, order });
+  const tier = tierOf(q, { exact, order, loose });
   const from = byBook && after ? stmt(db, 'SELECT book_id, seq FROM passage WHERE id = ?').get(after) : null;
   const ids = stmt(db, `SELECT passage_fts.rowid AS id FROM passage_fts
     ${bookIds.length || byBook ? 'JOIN passage p ON p.id = passage_fts.rowid' : ''}
@@ -61,7 +64,9 @@ export function searchLibrary(db, q, { bookIds = [], limit = 20, offset = 0, exa
 
 // عدد النتائج في كل كتاب — مرة واحدة لكل بحث
 export function countByBook(db, q, { exact = false } = {}) {
-  const fts = toFtsQuery(q, { exact });
+  return countMatches(db, toFtsQuery(q, { exact }));
+}
+function countMatches(db, fts) {
   if (!fts) return {};
   const rows = stmt(db, `SELECT p.book_id AS id, count(*) AS n FROM passage_fts
     JOIN passage p ON p.id = passage_fts.rowid WHERE passage_fts MATCH ? GROUP BY p.book_id`).all(fts);
@@ -71,10 +76,10 @@ export function countByBook(db, q, { exact = false } = {}) {
 // مجمّعة: أقرب perBook من كل كتاب، والكتب بحسب عدد نتائجها. يعيد { groups, counts }.
 // بلا تصفية بالكتب يأتي العدد من المرور نفسه (count OVER)، فيُقرأ الفهرس مرة واحدة؛
 // ومع التصفية يُحسب العدد لكل الكتب على حدة، لأن لوحة الكتب تعرض أرقامها كلها.
-export function groupedResults(db, q, { bookIds = [], exact = false, perBook = 2, order = 'rank' } = {}) {
-  const fts = toFtsQuery(q, { exact });
+export function groupedResults(db, q, { bookIds = [], exact = false, perBook = 2, order = 'rank', loose = false } = {}) {
+  const fts = matchOf(db, q, { exact, loose, bookIds });
   if (!fts) return { groups: [], counts: {} };
-  const tier = tierOf(q, { exact, order });
+  const tier = tierOf(q, { exact, order, loose });
   // الدرجة تُحسب في الطبقة الداخلية: SQLite لا يقبل bm25 داخل دالتي نافذة
   const top = stmt(db, `SELECT id, book_id, n FROM (
       SELECT id, book_id,
@@ -84,7 +89,7 @@ export function groupedResults(db, q, { bookIds = [], exact = false, perBook = 2
             FROM passage_fts JOIN passage p ON p.id = passage_fts.rowid
             WHERE passage_fts MATCH ? ${inBooks(bookIds)})
     ) WHERE rn <= ?`).all(...tier.args, fts, ...bookIds, perBook);
-  const counts = bookIds.length ? countByBook(db, q, { exact }) : Object.fromEntries(top.map((r) => [r.book_id, r.n]));
+  const counts = bookIds.length ? countMatches(db, fts) : Object.fromEntries(top.map((r) => [r.book_id, r.n]));
   const groups = new Map();
   for (const h of hydrate(db, top.map((r) => r.id), q)) {
     if (!groups.has(h.bookId)) groups.set(h.bookId, { bookId: h.bookId, book: h.book, count: counts[h.bookId] || 0, hits: [] });

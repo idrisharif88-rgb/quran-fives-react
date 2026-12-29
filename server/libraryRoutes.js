@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { searchLibrary, groupedResults, listBooks, getPassage } from './library/search.js';
+import { rescue } from './library/rescue.js';
 import { SECTIONS } from './library/sources.js';
 import { createLru } from './library/cache.js';
 import { createLimiter } from './rateLimit.js';
@@ -89,6 +90,7 @@ export function registerLibraryRoutes(app, { base = '/api/library', sections = S
     bookIds: String(req.query.books ?? req.query.book ?? '').split(',').map((v) => toInt(v, 0, 0, 1e9)).filter(Boolean).slice(0, 50),
     exact: req.query.exact === '1',
     order: req.query.order === 'book' ? 'book' : 'rank',
+    loose: req.query.loose === '1',
   });
 
   // البحث أثقل ما في المكتبة («قال» عشرات الآلاف من المطابقات): حدّ لكل حساب في الدقيقة.
@@ -115,6 +117,8 @@ export function registerLibraryRoutes(app, { base = '/api/library', sections = S
     // counts تُحسب لكل الكتب: يُحذف منها الخاصّ كي لا يظهر رقمه لغير المالك
     res.json(cached(hidden?.size ? 'grouped-user' : 'grouped', p, () => {
       const r = groupedResults(conn, p.q, p);
+      // بلا نتائج: «هل تقصد؟» أو «اعرض الأقرب». العبارة كما هي لا يُقترح غيرها
+      if (!r.groups.length && !p.exact && !p.loose) Object.assign(r, { hint: rescue(conn, p.q, p.bookIds) });
       if (!hidden?.size) return r;
       return { ...r, counts: Object.fromEntries(Object.entries(r.counts).filter(([id]) => !hidden.has(Number(id)))) };
     }));

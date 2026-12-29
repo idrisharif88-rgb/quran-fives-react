@@ -116,3 +116,9 @@
 }
 .library-start-toc button:last-child { border-bottom: 0; }
 .library-start-toc small { flex: none; font-size: var(--fs-sm); color: var(--app-muted); }
+
+/* بحث بلا نتائج: «هل تقصد؟» و«اعرض الأقرب» (LibraryRescue) */
+.library-rescue { margin: 0 12px 12px; padding: 6px 14px; border: 1px solid var(--app-accent-border); border-radius: var(--r-lg); background: var(--app-surface); }
+.library-rescue p { margin: 6px 0 0; text-align: start; font-size: var(--fs-base); color: var(--app-muted); }
+.library-rescue button { width: 100%; min-height: 48px; border: 0; background: none; color: var(--app-accent-ink); font: inherit; font-size: var(--fs-xl); font-weight: 800; text-align: start; cursor: pointer; }
+.library-rescue button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
