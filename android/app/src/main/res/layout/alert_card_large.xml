@@ -26,41 +26,31 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <TextView
+        <ImageView
             android:id="@+id/alert_title"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:fontFamily="@font/tajawal_extrabold"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:textColor="#FFFFFF"
-            android:textSize="24sp" />
+            android:adjustViewBounds="true"
+            android:scaleType="fitEnd" />
 
-        <TextView
+        <ImageView
             android:id="@+id/alert_time"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/tajawal_bold"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:textColor="#E4F5E4"
-            android:textSize="17sp" />
+            android:layout_marginTop="12dp"
+            android:adjustViewBounds="true"
+            android:scaleType="fitEnd" />
     </LinearLayout>
 
-    <Button
+    <ImageButton
         android:id="@+id/alert_stop"
         android:layout_width="wrap_content"
         android:layout_height="44dp"
         android:background="@drawable/alert_card_stop"
-        android:fontFamily="@font/tajawal_extrabold"
+        android:contentDescription="إيقاف"
         android:minWidth="72dp"
-        android:minHeight="0dp"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
-        android:stateListAnimator="@null"
-        android:text="إيقاف"
-        android:textColor="#0D5F0D"
-        android:textSize="16sp"
+        android:scaleType="center"
         android:visibility="gone" />
 </LinearLayout>
