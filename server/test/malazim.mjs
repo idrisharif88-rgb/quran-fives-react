@@ -43,7 +43,7 @@ test('each section opens with its own permission only', async () => {
   await accounts.setPermission('reader', 'library', true);
   await accounts.setPermission('reader', 'privateBooks', true);
   assert.equal((await get('/api/library/books', reader)).status, 200);
-  for (const route of ['books', 'passage/1', `search?q=${q('الصبر')}`, `grouped?q=${q('الصبر')}`, 'book/1/contents', 'book/1/pages', 'book/1/at?vol=1&page=1', 'voice/1']) {
+  for (const route of ['books', 'passage/1', 'passage/1/next', `search?q=${q('الصبر')}`, `grouped?q=${q('الصبر')}`, 'book/1/contents', 'book/1/pages', 'book/1/at?vol=1&page=1', 'voice/1']) {
     assert.equal((await get('/api/malazim/' + route, reader)).status, 403, route);
   }
   await accounts.setPermission('reader', 'library', false);
@@ -91,4 +91,13 @@ test('no results: a typo gets a suggestion, scattered words get the nearest page
   assert.deepEqual(near.groups.map((g) => g.hits[0].chapter), ['الدرس الثالث']);   // فيه كلمتان من ثلاث
   const { results } = (await get(`/api/malazim/search?q=${q('ثانية بداية الثالث')}&loose=1&books=${near.groups[0].bookId}`, owner)).json;
   assert.equal(results.length, 1);
+});
+
+test('next pages come together, whole, in order, from the same book', async () => {
+  const one = async (id) => (await get(`/api/malazim/passage/${id}`, owner)).json;
+  const { passages } = (await get('/api/malazim/passage/1/next?count=2', owner)).json;
+  const first = await one(1);
+  assert.equal(passages[0].id, first.nextId);
+  for (const p of passages) { assert.deepEqual(p, await one(p.id)); assert.equal(p.bookId, first.bookId); }
+  assert.equal((await get('/api/malazim/passage/99999/next', owner)).status, 404);
 });

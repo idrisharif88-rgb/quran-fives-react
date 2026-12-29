@@ -70,6 +70,8 @@ test('نصّ المقطع الخاصّ: 404 لغير المالك', async () => 
   const hit = (await get(`/api/library/search?q=${q('رداع')}`, owner)).json.results[0];
   assert.equal((await get(`/api/library/passage/${hit.id}`, owner)).status, 200);
   assert.equal((await get(`/api/library/passage/${hit.id}`, reader)).status, 404);
+  assert.equal((await get(`/api/library/passage/${hit.id}/next`, owner)).status, 200);
+  assert.equal((await get(`/api/library/passage/${hit.id}/next`, reader)).status, 404);
 });
 
 test('المساعد: الكتاب الخاصّ للمالك وحده', async () => {

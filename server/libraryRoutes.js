@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { searchLibrary, groupedResults, listBooks, getPassage } from './library/search.js';
+import { searchLibrary, groupedResults, listBooks, getPassage, nextPassages } from './library/search.js';
 import { rescue } from './library/rescue.js';
 import { SECTIONS } from './library/sources.js';
 import { createLru } from './library/cache.js';
@@ -129,6 +129,14 @@ export function registerLibraryRoutes(app, { base = '/api/library', sections = S
     const passage = !req.seesPrivate && isPrivatePassage(conn, id) ? null : getPassage(conn, id);
     if (!passage) return res.status(404).json({ error: 'غير موجود' });
     revalidate(res).json(passage);
+  }));
+
+  // الصفحات التالية معاً (readAhead في التطبيق): في الكتاب نفسه، فالخاصّ مخفيّ كلّه أو ظاهر كلّه
+  app.get(`${base}/passage/:id/next`, requireAccount, withDb((conn, req, res) => {
+    const id = toInt(req.params.id, 0, 0, 1e9);
+    const passages = !req.seesPrivate && isPrivatePassage(conn, id) ? null : nextPassages(conn, id, toInt(req.query.count, 10, 1, 20));
+    if (!passages) return res.status(404).json({ error: 'غير موجود' });
+    revalidate(res).json({ passages });
   }));
 
   // «اقرأ من البداية»: أوّل مقطع والأبواب. الكتاب الخاصّ لا يُعرف لغيره
