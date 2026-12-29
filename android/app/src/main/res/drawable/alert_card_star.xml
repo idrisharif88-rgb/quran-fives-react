@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- نجمة الخماسيات الثمانية في دائرة بيضاء -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path android:fillColor="#FFFFFF" android:pathData="M24,24m-24,0a24,24 0,1 1,48 0a24,24 0,1 1,-48 0" />
+    <path android:fillColor="#117A11" android:pathData="M24,10L28,18.700L33.900,14.100L31.500,21L38,24L31.500,27L33.900,33.900L28,29.300L24,38L20,29.300L14.100,33.900L16.500,27L10,24L16.500,21L14.100,14.100L20,18.700Z" />
+</vector>

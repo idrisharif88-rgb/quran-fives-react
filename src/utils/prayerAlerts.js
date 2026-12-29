@@ -1,6 +1,6 @@
 import { cityByName, DEFAULT_CITY } from '../constants/prayerCities';
 import { ADHAN_VOICES, ALERT_TONES, ALERT_TYPES, PRAYER_SLOTS } from '../constants/prayerSlots';
-import { cityDay, prayerTimes } from './sayeghTimes';
+import { cityDay, clockText, prayerTimes } from './sayeghTimes';
 
 // إعدادات «مواقيت الصلاة» وتنبيهاتها. منطق صرف. إعداد جهاز لا يُزامَن.
 export const PRAYER_KEY = 'quran-fives-prayer-times-v1';
@@ -53,8 +53,8 @@ export function prayerSchedule(settings, now = Date.now(), hasSound) {
       const channel = channelFor(settings, slot, hasSound);
       channels.set(channel.id, channel);
       alerts.push({
-        id: BASE_ID + row * 20 + k, at, channel: channel.id, title: slot.name, text: `مواقيت ${city.name}`,
-        exact: type !== 'note', insistent: type === 'alarm', open: 'prayer',
+        id: BASE_ID + row * 20 + k, at, channel: channel.id, title: slot.name, text: clockText(at, city.tz),
+        exact: type !== 'note', insistent: type === 'alarm', open: 'prayer', card: true,   // AlertCard.java
       });
     }
   }
