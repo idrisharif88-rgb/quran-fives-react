@@ -20,6 +20,7 @@ FIVES = [
     ("Check", [
         Command("health", "Status check", "Server, website, monitoring and repository", "emblem-ok-symbolic", 4, done="Status checked"),
         Command("test", "Tests and build", "App tests, server tests and a production build", "system-run-symbolic", 3, done="Tests finished"),
+        Command("prayer", "Prayer times check", "Today in Sanaa: the app beside taqwimalsayegh.com", "alarm-symbolic", 1, done="Prayer times agree"),
         Command("logs", "Server log", "Recent lines from the server process", "utilities-terminal-symbolic", 1, done="Log loaded"),
     ]),
     ("Deploy", [

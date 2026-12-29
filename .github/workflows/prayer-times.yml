@@ -1,0 +1,23 @@
+name: Prayer times check
+
+# كل يوم يقارن مواقيت صنعاء المحسوبة في التطبيق بمواقيت تقويم الصائغ. فرق أكثر من دقيقة، أو تعذّر
+# قراءة الموقع: يفشل الفحص، وGitHub يرسل بريد «Run failed» إلى صاحب المستودع.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Compare with the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/prayer-check/check.mjs
