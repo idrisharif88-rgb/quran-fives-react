@@ -3,20 +3,9 @@ import { loadStoredState, saveStoredState, LOCAL_SYNC_EVENT } from '../utils/per
 import {
   NIGHT_PRAYER_KEY, currentNight, fillUnanswered, nightStats, normalizeNights, setAnswer, setStart, unansweredNights,
 } from '../utils/nightPrayer';
+import useCurrentNight from './useCurrentNight';
 
 const load = () => normalizeNights(loadStoredState(NIGHT_PRAYER_KEY));
-
-// تتبدّل الليلة والصفحة مفتوحة، أو عند العودة من الخلفية
-function useCurrentNight() {
-  const [night, setNight] = useState(() => currentNight());
-  useEffect(() => {
-    const check = () => setNight(currentNight());
-    const timer = setInterval(check, 60000);
-    document.addEventListener('visibilitychange', check);
-    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', check); };
-  }, []);
-  return night;
-}
 
 /** «قيام الليل»: الليالي وأعدادها. المفتاح مزامَن، والدمج ليلةً ليلة */
 export default function useNightPrayer() {

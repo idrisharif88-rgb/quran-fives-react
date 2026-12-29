@@ -10,6 +10,7 @@ export const MORE_MENU_ICON_FOR = {
   'المحفوظات': 'bookmarks',
   'إجازاتي': 'award',
   'قيام الليل': 'moon_star',
+  'ورد سورة نوح': 'book_marked',
   'فقهيات': 'gavel',
   'دفتر التحديثات': 'notebook_pen',
   'سجل الأخطاء': 'bug',

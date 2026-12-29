@@ -111,6 +111,9 @@ import { DRAWN_IN_HOME } from './components/MoreMenu/moreMenuOpenState';
 import useMoreTrail from './hooks/useMoreTrail';
 import { moreMenuOptions } from './components/MoreMenu/moreMenuOptions';
 import NightPrayerPage from './components/NightPrayer/NightPrayerPage';
+import NuhPage from './components/Nuh/NuhPage';
+import useNuhReminder from './hooks/useNuhReminder';
+import useOpenedAlert from './hooks/useOpenedAlert';
 import VersesReadPage from './components/VersesRead/VersesReadPage';
 import VirtuesPage from './components/Virtues/VirtuesPage';
 import AmuletsPage from './components/Virtues/AmuletsPage';
@@ -309,6 +312,9 @@ function App() {
   const [isNightPrayerOpen, setIsNightPrayerOpen] = useState(false);   // «قيام الليل»
   const nightPrayerBackRef = useRef(null);
   const closeNightPrayer = useCallback(() => setIsNightPrayerOpen(false), []);
+  const [isNuhOpen, setIsNuhOpen] = useState(false);   // «ورد سورة نوح»
+  const nuhBackRef = useRef(null);
+  const closeNuh = useCallback(() => setIsNuhOpen(false), []);
   const closeDocs = useCallback(() => setIsDocsOpen(false), []);
   // جلسات الجزء (المصدر: محلي، append-only، تُرفع مع المزامنة)
   const [sessions, setSessions] = useState(initial.sessions);
@@ -369,6 +375,9 @@ function App() {
   const canDocs = Boolean(account && (accountStatus?.docs || accountStatus?.admin));
   const canNotebook = Boolean(account && (accountStatus?.notebook || accountStatus?.admin));
   const canNightPrayer = Boolean(account && (accountStatus?.nightPrayer || accountStatus?.admin));
+  const canNuh = Boolean(account && (accountStatus?.nuh || accountStatus?.admin));
+  useNuhReminder(canNuh);
+  useOpenedAlert({ ...(canNuh && { nuh: () => setIsNuhOpen(true) }) });
   const canFiqh = Boolean(account && (accountStatus?.fiqh || accountStatus?.admin));
   const canLibrary = Boolean(account && accountStatus?.library);   // «المكتبة» بإذن المشرف (والمشرف دائماً)   // بإذن المشرف: حفظ ⇄ خماسيات بلا خروج
   const hifzHome = useHifzHome();
@@ -1396,7 +1405,7 @@ function App() {
   useHardwareBack(backHandlerRef, {
     signOutBackRef, driveOfferBackRef, noteEditorBackRef, webUpdateBackRef, celebrationBackRef, scaleBackRef, splashSettingsBackRef,
     welcomeBackRef, contactBackRef, cornerNavBackRef, reviewRecordingsBackRef, counterMarksBackRef, adminUsersBackRef, hifzBackRef,
-    mushafBackRef, notebookBackRef, errorLogBackRef, securityLogBackRef, devicesBackRef, versesReadBackRef, nightPrayerBackRef, morePageBackRef, amuletsBackRef, virtuesBackRef,
+    mushafBackRef, notebookBackRef, errorLogBackRef, securityLogBackRef, devicesBackRef, versesReadBackRef, nightPrayerBackRef, nuhBackRef, morePageBackRef, amuletsBackRef, virtuesBackRef,
     libraryBackRef, agentBackRef, docsBackRef, ijazatBackRef, counterSessionBackRef, returnToCounterRef,
     startupSyncChoice, needsSectionChoice: appSection.needsChoice, isAdminUsersOpen, setIsAdminUsersOpen, counterConfirm, setCounterConfirm,
     isResultsOpen, setIsResultsOpen, setActiveResultSession, isLapSheetOpen, setIsLapSheetOpen, isHifzOpen, isSyncPanelOpen, closeSyncPanel,
@@ -1451,7 +1460,7 @@ function App() {
   // «المزيد»: كلّ صفّ وما يفتحه (components/MoreMenu/moreMenuActions.js)
   const pickMoreOption = (option, from) => { moreTrail.follow(option, from); runMoreMenuOption(option, {
     closeKeyboard: mainKeyboard.closeKeyboard, setIsMoreMenuOpen, setIsFontMenuOpen, setViewMode, setIsMushafOpen,
-    setIsVersesReadOpen, setIsNightPrayerOpen, setIsKhatmaListOpen, setIsIjazatOpen, setIsSavedSessionsOpen, setIsNotebookOpen, setIsErrorLogOpen,
+    setIsVersesReadOpen, setIsNightPrayerOpen, setIsNuhOpen, setIsKhatmaListOpen, setIsIjazatOpen, setIsSavedSessionsOpen, setIsNotebookOpen, setIsErrorLogOpen,
     setIsSecurityLogOpen, setIsDevicesOpen, setIsVirtuesOpen, setIsAmuletsOpen, setIsDocsOpen, setIsLibraryOpen, setIsAgentOpen, setIsFiqhOpen,
     setIsFalOpen, setIsSearchOpen, setSurahFivesIndex, toggleNight, setIsColourPageOpen, setIsAudioSettingsOpen,
     setIsContactOpen, setIsSplashSettingsOpen, setIsScaleOpen, setActiveSurahNamesQuiz, setIsUserManualOpen, setIsQRSyncOpen,
@@ -2052,7 +2061,7 @@ function App() {
       {isVersesReadOpen && <VersesReadPage onClose={closeVersesRead} backRef={versesReadBackRef} />}
       {isMoreMenuOpen && (
         <MorePage
-          options={moreMenuOptions({ canNightPrayer, canFiqh, canNotebook, canDocs, isOwner, canLibrary, canAgent, canVirtues, hasAccount: Boolean(account), isNative: Capacitor.isNativePlatform() })}
+          options={moreMenuOptions({ canNightPrayer, canNuh, canFiqh, canNotebook, canDocs, isOwner, canLibrary, canAgent, canVirtues, hasAccount: Boolean(account), isNative: Capacitor.isNativePlatform() })}
           labelOf={(option) => (option === ACCENT_THEME_LABEL ? `${option}: ${accentOf(accentTheme).name}` : option)}
           isOn={(option) => (option === 'الوضع الليلي' ? isNightMode : undefined)}
           onPick={pickMoreOption}
@@ -2071,6 +2080,7 @@ function App() {
         />
       )}
       {isNightPrayerOpen && canNightPrayer && <NightPrayerPage onClose={closeNightPrayer} backRef={nightPrayerBackRef} />}
+      {isNuhOpen && canNuh && <NuhPage onClose={closeNuh} backRef={nuhBackRef} />}
       {isVirtuesOpen && canVirtues && <VirtuesPage onClose={closeVirtues} backRef={virtuesBackRef} />}
       {isAmuletsOpen && canVirtues && (
         <AmuletsPage

@@ -1,0 +1,50 @@
+/* «ورد سورة نوح»: صفحة كاملة فوق التطبيق، تحت ModalDialog (13500) */
+.nuh-page {
+  position: fixed; inset: 0; z-index: 13300; display: flex; flex-direction: column;
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--app-bg); color: var(--app-text); font-family: 'Tajawal', sans-serif;
+}
+.nuh-page button { font-family: inherit; cursor: pointer; }
+.nuh-page button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.nuh-scroll {
+  flex: 1; min-height: 0; overflow-y: auto; width: 100%; max-width: 560px; margin: 0 auto; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 12px; padding: 8px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+.nuh-scroll > * { flex-shrink: 0; }
+.nuh-card { padding: 16px; border: 1px solid var(--app-border); border-radius: var(--r-xl); background: var(--app-surface); }
+.nuh-card h3 { margin: 0 0 10px; font-size: var(--fs-xl); font-weight: 800; color: var(--app-text-strong); }
+
+.nuh-ring { position: relative; width: 210px; height: 210px; margin: 0 auto 10px; }
+.nuh-ring svg { width: 100%; height: 100%; }
+.nuh-ring-track { stroke: var(--app-surface-3); }
+.nuh-ring-value { stroke: var(--app-accent-ink); stroke-linecap: round; }
+.nuh-ring > div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.nuh-ring b { font-size: 60px; font-weight: 800; line-height: 1; color: var(--app-text-strong); font-variant-numeric: tabular-nums; }
+.nuh-ring small { font-size: var(--fs-lg); color: var(--app-muted); }
+.nuh-progress p { margin: 0; text-align: center; font-size: var(--fs-md); line-height: 1.6; color: var(--app-muted); }
+
+.nuh-mark { width: 100%; min-height: 56px; border: 0; border-radius: var(--r-xl); background: var(--app-accent-deep); color: var(--app-accent-deep-contrast); font-size: var(--fs-xl); font-weight: 800; }
+.nuh-mark.is-read { background: var(--c-done); color: var(--c-done-ink); }
+.nuh-open { width: 100%; min-height: 46px; margin-top: 6px; border: 0; background: none; color: var(--app-accent-ink); font-size: var(--fs-lg); font-weight: 800; }
+
+.nuh-time { display: flex; align-items: center; gap: 12px; }
+.nuh-time + .nuh-time { margin-top: 14px; }
+.nuh-time > span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.nuh-time strong { font-size: var(--fs-lg); color: var(--app-text-strong); }
+.nuh-time small { font-size: var(--fs-base); color: var(--app-muted); }
+.nuh-time input { min-height: 48px; padding: 2px 12px 0; border: 1px solid var(--app-border-strong); border-radius: var(--r-lg); background: var(--c-field); color: var(--c-field-ink); color-scheme: light; font: inherit; font-size: var(--fs-2xl); font-weight: 800; direction: ltr; }
+.nuh-allow { width: 100%; min-height: 48px; margin-top: 14px; border: 2px solid var(--app-accent-ink); border-radius: var(--r-lg); background: none; color: var(--app-accent-ink); font-size: var(--fs-md); font-weight: 800; }
+
+.nuh-nights { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.nuh-nights button { height: 48px; padding: 0; border: 1px solid var(--app-border); border-radius: var(--r-md); background: none; color: var(--app-text); font-size: var(--fs-lg); font-weight: 700; line-height: 1.1; }
+.nuh-nights em { display: block; font-style: normal; font-size: var(--fs-sm); line-height: 1; }
+.nuh-nights .is-read { border: 2px solid var(--c-done); background: var(--c-done); color: var(--c-done-ink); }
+.night-mode .nuh-nights .is-read { border-color: var(--c-done-ink); }
+.nuh-nights .is-missed { border: 2px solid var(--app-muted); }
+.nuh-nights .is-open { border: 2px dashed var(--app-accent-ink); }
+.nuh-nights .is-before { color: var(--app-muted); }
+
+.nuh-basmala, .nuh-text { margin: 0; font-family: 'Amiri Quran', 'Amiri', serif; font-size: var(--fs-4xl); color: var(--app-text-strong); }
+.nuh-basmala { text-align: center; line-height: 2; }
+.nuh-text { margin-bottom: 8px; line-height: 2.3; text-align: justify; }
+.nuh-text em { font-style: normal; font-size: 0.8em; color: var(--app-accent-ink); }

@@ -25,6 +25,16 @@
             </intent-filter>
         </activity>
 
+        <!-- تنبيهات الأقسام (AlertScheduler) -->
+        <receiver android:name=".AlertReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -37,8 +47,9 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- تذكير الحفظ لا يحتاج منبّهاً دقيقاً: بلا هذه الصلاحية يُجدوَل بمنبّه عادي، ولا يطلب Google Play تبريرها -->
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+    <!-- تنبيه يختاره المستخدم في دقيقته (مواقيت الصلاة، ورد سورة نوح). أندرويد 12+: يسمح به المستخدم من الإعدادات -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- «منبّه القيام»: يضيف منبّهاً إلى تطبيق الساعة. إذن عادي لا يُسأل عنه المستخدم -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <uses-permission android:name="android.permission.CAMERA" />
