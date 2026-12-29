@@ -6,6 +6,7 @@ import { LOCAL_SYNC_EVENT } from './persistence';
 // يُزامَن (SYNCED_LOCAL_KEYS، كائن يُدمج كتاباً كتاباً) ويُمسح عند الخروج (deviceData.js).
 export const LIBRARY_PLACES_KEY = 'quran-fives-library-places-v1';
 const MAX = 50;
+const QUIET = 2500;   // مللي ثانية بلا تقليب قبل إعلان الموضع للمزامنة
 
 /** الأحدث أولاً */
 export const placesList = (places) => Object.values(places)
@@ -23,9 +24,24 @@ export function createPlaces(key) {
     }
   }
 
-  function save(next) {
+  // الموضع يُكتب فوراً، ويُعلَن للمزامنة حين يهدأ التقليب أو يُترك التطبيق: الإعلان يعيد حفظ حالة
+  // التطبيق كلّها ورفعها، فكان مع كل صفحة يبطئ التقليب
+  let timer = 0;
+  function announce() {
+    clearTimeout(timer);
+    timer = 0;
+    window.dispatchEvent(new Event(LOCAL_SYNC_EVENT));
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => { if (document.hidden && timer) announce(); });
+  }
+
+  function save(next, later = false) {
     try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* التخزين غير متاح */ }
-    if (typeof window !== 'undefined') window.dispatchEvent(new Event(LOCAL_SYNC_EVENT));
+    if (typeof window === 'undefined') return next;
+    clearTimeout(timer);
+    if (later) timer = setTimeout(announce, QUIET);
+    else announce();
     return next;
   }
 
@@ -50,7 +66,7 @@ export function createPlaces(key) {
       },
     };
     const keep = new Set(placesList(next).slice(0, MAX).map((p) => p.uri));
-    return save(Object.fromEntries(Object.entries(next).filter(([k]) => keep.has(k))));
+    return save(Object.fromEntries(Object.entries(next).filter(([k]) => keep.has(k))), true);
   }
 
   function forgetPlace(uri) {
