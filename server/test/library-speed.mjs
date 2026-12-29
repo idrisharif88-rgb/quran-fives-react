@@ -8,7 +8,7 @@ import express from 'express';
 import { createApp } from '../app.js';
 import { migrateLegacyOwner } from '../accounts.js';
 import { openLibrary, addBook } from '../library/build.js';
-import { getPassage } from '../library/search.js';
+import { getPassage, listBooks } from '../library/search.js';
 import { registerLibraryRoutes } from '../libraryRoutes.js';
 import { registerTafsirRoutes } from '../tafsirRoutes.js';
 
@@ -103,4 +103,15 @@ test('تفسير الآية يُحفظ في الجهاز يوماً', async () =
   s.close();
   assert.equal(r.status, 200);
   assert.equal(r.headers.get('cache-control'), 'private, max-age=86400');
+});
+
+test('قائمة الكتب: عدد المجلدات والمقاطع لكل كتاب، بلا مرور على الصفحات لكل كتاب', () => {
+  const db = openLibrary(':memory:');
+  const text = (uri, pages) => `#META# 000.BookURI :: #${uri}\n#META#Header#End#\n${pages.map(([v, p]) => `# نصّ\nPageV0${v}P00${p}\n`).join('')}`;
+  addBook(db, text('0001.A.One', [[1, 1], [1, 2], [2, 1]]));
+  addBook(db, text('0002.B.Two', [[1, 1]]));
+  db.exec("INSERT INTO book (uri, title, source) VALUES ('0003.C.Empty', 'فارغ', 'x')");
+  const books = Object.fromEntries(listBooks(db).map((b) => [b.uri, [b.vols, b.passages]]));
+  assert.deepEqual(books, { '0001.A.One': [2, 3], '0002.B.Two': [1, 1], '0003.C.Empty': [0, 0] });
+  db.close();
 });
