@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchVoicePlan, fetchVoiceChunk, readVoice, saveVoice } from '../utils/libraryVoiceApi';
+import { readVoice, saveVoice } from '../utils/libraryVoiceApi';
+import { useShelf } from '../components/Library/libraryShelf';
 
 // مشغّل «استمع» في قارئ المكتبة: يجلب قطع المقطع، ويقرأ كل قطعة بصوت Gemini، ويجهّز التالية
 // أثناء قراءة الحالية. عند آخر قطعة يستدعي onFinished: القارئ ينتقل إلى التالي ويعيد رقمه فتتابع
@@ -8,6 +9,7 @@ import { fetchVoicePlan, fetchVoiceChunk, readVoice, saveVoice } from '../utils/
 const SPEEDS = [1, 1.25, 1.5, 0.75];
 
 export default function useLibraryVoice({ passageId, onFinished }) {
+  const { voice: voiceApi } = useShelf();
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState('idle');
   const [chunks, setChunks] = useState(null);
@@ -19,7 +21,7 @@ export default function useLibraryVoice({ passageId, onFinished }) {
   const audioRef = useRef(null);
   const urls = useRef(new Map());        // رقم القطعة → رابط blob
   const ctrl = useRef(null);
-  const live = useRef({ passageId, chunks: null, cur: 0, voice, speed, onFinished });
+  const live = useRef({ passageId, chunks: null, cur: 0, voice, speed, onFinished, voiceApi });
   // آخر القيم لمستمعي الصوت (onended) والطلبات — تُحدَّث بعد كل عرض، قبل تأثير المقطع الجديد
   useEffect(() => { Object.assign(live.current, { voice, speed, onFinished }); });
 
@@ -43,7 +45,7 @@ export default function useLibraryVoice({ passageId, onFinished }) {
   const chunkUrl = (n) => {
     if (!urls.current.has(n)) {
       const { passageId: id, voice: v } = live.current;
-      const p = fetchVoiceChunk(id, n, v, ctrl.current.signal);
+      const p = live.current.voiceApi.fetchVoiceChunk(id, n, v, ctrl.current.signal);
       p.catch(() => urls.current.delete(n));
       urls.current.set(n, p);
     }
@@ -91,7 +93,7 @@ export default function useLibraryVoice({ passageId, onFinished }) {
     setChunks(null);
     live.current.chunks = null;
     try {
-      const plan = await fetchVoicePlan(id, ctrl.current.signal);
+      const plan = await live.current.voiceApi.fetchVoicePlan(id, ctrl.current.signal);
       live.current.chunks = plan.chunks;
       setChunks(plan.chunks);
       playAt(0);

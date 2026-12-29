@@ -12,6 +12,7 @@ import AddBookSheet from './AddBook/AddBookSheet';
 import BookActionsSheet from './AddBook/BookActionsSheet';
 import useBookImport from '../../hooks/useBookImport';
 import useLibraryPlaces from '../../hooks/useLibraryPlaces';
+import { useShelf } from './libraryShelf';
 import './Library.css';
 import './LibraryBrowse.css';
 
@@ -19,6 +20,7 @@ import './LibraryBrowse.css';
 // قبل البحث: الكتب بأقسامها. بعده: النتائج مجمّعة حسب الكتاب، ولوحة لاختيار الكتب.
 // isOwner: «أضف كتاباً» وتعديل الكتب المضافة وحذفها (المالك وحده؛ الخادم يرفض غيره)
 export default function Library({ onClose, backRef, isOwner = false, canVoice = false }) {
+  const shelf = useShelf();
   const s = useLibrarySearch();
   const [openId, setOpenId] = useState(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -81,7 +83,7 @@ export default function Library({ onClose, backRef, isOwner = false, canVoice = 
     <div className="library-overlay" dir="rtl">
       <div className="library-screen">
         <div className="library-top">
-          <h2>المكتبة</h2>
+          <h2>{shelf.title}</h2>
           <button type="button" className="library-icon" onClick={onClose} aria-label="رجوع"><BackIcon /></button>
         </div>
 
@@ -95,7 +97,7 @@ export default function Library({ onClose, backRef, isOwner = false, canVoice = 
               onChange={(e) => s.setQuery(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !s.tooShort) { s.remember(); e.currentTarget.blur(); } }}
               enterKeyHint="search"
-              placeholder={single ? `ابحث في ${single.name}…` : `ابحث في ${counted(s.books.length || 13, COUNTED.books)}…`}
+              placeholder={single ? `ابحث في ${single.name}…` : `ابحث في ${s.books.length ? counted(s.books.length, COUNTED.books) : shelf.title}…`}
               aria-label="كلمة البحث"
               dir="rtl"
             />

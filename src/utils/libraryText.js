@@ -36,10 +36,10 @@ export function highlightParts(text, query) {
 export const libNumber = (n) => String(n);
 
 // «ج 2، ص 493» (لا «·»: تشبه الصفر العربي) — كتاب بمجلد واحد (المجلد 0 في OpenITI) يُكتفى بصفحته
-export function placeLabel({ vol, page }, long = false) {
+export function placeLabel({ vol, page }, long = false, words = LIBRARY_WORDS) {
   if (page == null) return '';
   const p = `${long ? 'الصفحة' : 'ص'} ${libNumber(page)}`;
-  return vol ? `${long ? 'الجزء' : 'ج'} ${libNumber(vol)}، ${p}` : p;
+  return vol ? `${long ? words.volume : words.vol} ${libNumber(vol)}، ${p}` : p;
 }
 
 // العدد مع معدوده: 1 «نتيجة واحدة»، 2 «نتيجتان»، 3–10 «5 نتائج»، 11+ «4236 نتيجة»
@@ -54,3 +54,7 @@ export function counted(n, [one, two, few, many]) {
   const tail = n % 100;
   return `${libNumber(n)} ${tail >= 3 && tail <= 10 ? few : many}`;
 }
+
+// كلمات كلّ رفّ (components/Library/libraryShelf.js): المجلد في المكتبة، والدرس في الملازم
+export const LIBRARY_WORDS = { vol: 'ج', volume: 'الجزء', volumes: COUNTED.volumes, chapters: 'الأبواب', chapterPages: true };
+export const LESSON_WORDS = { vol: 'درس', volume: 'الدرس', volumes: ['درس واحد', 'درسان', 'دروس', 'درساً'], chapters: 'الدروس', chapterPages: false };

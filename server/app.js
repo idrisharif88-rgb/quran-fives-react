@@ -15,9 +15,11 @@ import { registerDeviceRoutes } from './deviceRoutes.js';
 import { registerAdminRoutes } from './adminRoutes.js';
 import { registerFileRoutes } from './fileRoutes.js';
 import { registerAccountDeleteRoutes } from './accountDeleteRoutes.js';
+import path from 'node:path';
 import { registerLibraryRoutes } from './libraryRoutes.js';
 import { registerLibraryImportRoutes } from './libraryImportRoutes.js';
 import { registerLibraryVoiceRoutes } from './libraryVoiceRoutes.js';
+import { MALAZIM_SECTIONS } from './library/build-malazim.js';
 import { registerDocsRoutes } from './docsRoutes.js';
 import { registerTafsirRoutes } from './tafsirRoutes.js';
 import { registerAgentRoutes } from './agentRoutes.js';
@@ -49,7 +51,7 @@ function readCreds(req) {
 }
 
 // adminUser: حساب المشرف (المالك) — يوافق على الحسابات الجديدة ولا يحتاج موافقة
-export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpOptions, adminUser = '', maxFileBytes = 50 * 1024 * 1024, maxUserBytes = 200 * 1024 * 1024, libraryFile, dataKey = null, geminiKey = '', booksKey = '', agentFetch, reviewUsers = [] }) {
+export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpOptions, adminUser = '', maxFileBytes = 50 * 1024 * 1024, maxUserBytes = 200 * 1024 * 1024, libraryFile, malazimFile, dataKey = null, geminiKey = '', booksKey = '', agentFetch, reviewUsers = [] }) {
   const adminName = normalizeUser(adminUser);
   // حساب مراجعة Google Play (REVIEW_EMAILS): يدخل بكلمة السر وحدها، بلا رمز البريد ولا مفتاح جهاز،
   // لأن المراجع لا يقرأ بريدنا. لا يكون المالك أبداً، ولا يغيّر شيئاً غير خطوة الرمز.
@@ -163,6 +165,7 @@ export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpO
       fiqh: req.isAdmin || permissions.fiqh,
       nightPrayer: req.isAdmin || permissions.nightPrayer,
       nuh: req.isAdmin || permissions.nuh,
+      malazim: req.isAdmin || permissions.malazim,
       privateBooks: req.isAdmin || permissions.privateBooks,
     });
   });
@@ -265,6 +268,15 @@ export function createApp({ dataDir, maxUsers = 100, limits = {}, sendMail, otpO
   const library = registerLibraryRoutes(app, { requireAccount: [...requireAccount, checkLibrary], dataDir, libraryFile, searchLimit: cfg.librarySearch });
   // «استمع» في المكتبة: صوت Gemini بمفتاح الكتب (libraryVoiceRoutes.js)
   registerLibraryVoiceRoutes(app, { requireAccount: [...requireAccount, checkLibrary], accounts, dataDir, library, booksKey, fetchImpl: agentFetch });
+  // «ملازم السيد حسين»: مسارات المكتبة نفسها بقاعدة وحدها وإذن وحده (malazim) — لا يفتح أحدهما الآخر.
+  // المساعد يبحث في قاعدة المكتبة وحدها، فلا يصل إليها.
+  async function checkMalazim(req, res, next) {
+    if (req.isAdmin || (await accounts.permissionsOf(req.email)).malazim) { req.seesPrivate = true; return next(); }
+    res.status(403).json({ error: 'الملازم غير مفعّلة لهذا الحساب', code: 'malazim-off' });
+  }
+  const malazim = { base: '/api/malazim', requireAccount: [...requireAccount, checkMalazim], dataDir };
+  const malazimBooks = registerLibraryRoutes(app, { ...malazim, sections: MALAZIM_SECTIONS, libraryFile: malazimFile || path.join(dataDir, 'library', 'malazim', 'malazim.db'), searchLimit: cfg.librarySearch });
+  registerLibraryVoiceRoutes(app, { ...malazim, accounts, library: malazimBooks, booksKey, fetchImpl: agentFetch });
   // «أضف كتاباً» من الهاتف — المالك وحده (libraryImportRoutes.js)
   registerLibraryImportRoutes(app, { requireAccount, dataDir, library, booksKey, maxFileBytes, fetchImpl: agentFetch });
   // «وثائقي» — المالك، ومن فتحه له (docs، والقراءة بـ Gemini docsOcr) (docsRoutes.js)

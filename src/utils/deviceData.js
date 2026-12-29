@@ -29,6 +29,8 @@ export const SESSION_STORAGE_KEYS = [
   'quran-fives-read-ranges-v1',        // الآيات المقروءة بأعيانها منذ الختمة (readRanges.js)
   'quran-fives-night-prayer-v1',       // «قيام الليل»
   'quran-fives-nuh-v1',  // «ورد سورة نوح»
+  'quran-fives-malazim-places-v1',     // «ملازم السيد حسين»: مواضع القراءة
+  'quran-fives-malazim-recent-v1',     // «ملازم السيد حسين»: عمليات البحث
   'quran-fives-agent-chats-v1',        // محادثات «المساعد» (agentChats.js) — على الجهاز وحده
   'quran-fives-library-import-v1',     // «أضف كتاباً»: رقم المهمّة الجارية (useBookImport) — للمالك
 ];

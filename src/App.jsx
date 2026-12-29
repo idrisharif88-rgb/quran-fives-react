@@ -51,6 +51,7 @@ import ErrorLogScreen from './components/ErrorLog/ErrorLogScreen';
 import SecurityLogScreen from './components/SecurityLog/SecurityLogScreen';
 import DevicesScreen from './components/Devices/DevicesScreen';
 import Library from './components/Library/Library';
+import Malazim from './components/Malazim/Malazim';
 import AgentScreen from './components/Agent/AgentScreen';
 import DocsScreen from './components/Docs/DocsScreen';
 import AppScaleSheet from './components/AppScale/AppScaleSheet';
@@ -309,6 +310,9 @@ function App() {
   const closeKhatmaProgress = useCallback(() => setIsKhatmaProgressOpen(false), []);
   // المكتبة و«وثائقي» تُفتحان من «المزيد»: الإغلاق يعود إليها لا إلى الخماسيات (ملاحظتا التجربة 2 و3)
   const closeLibrary = useCallback(() => setIsLibraryOpen(false), []);
+  const [isMalazimOpen, setIsMalazimOpen] = useState(false);   // «ملازم السيد حسين»
+  const malazimBackRef = useRef(null);
+  const closeMalazim = useCallback(() => setIsMalazimOpen(false), []);
   const [isNightPrayerOpen, setIsNightPrayerOpen] = useState(false);   // «قيام الليل»
   const nightPrayerBackRef = useRef(null);
   const closeNightPrayer = useCallback(() => setIsNightPrayerOpen(false), []);
@@ -375,6 +379,7 @@ function App() {
   const canDocs = Boolean(account && (accountStatus?.docs || accountStatus?.admin));
   const canNotebook = Boolean(account && (accountStatus?.notebook || accountStatus?.admin));
   const canNightPrayer = Boolean(account && (accountStatus?.nightPrayer || accountStatus?.admin));
+  const canMalazim = Boolean(account && (accountStatus?.malazim || accountStatus?.admin));
   const canNuh = Boolean(account && (accountStatus?.nuh || accountStatus?.admin));
   useNuhReminder(canNuh);
   useOpenedAlert({ ...(canNuh && { nuh: () => setIsNuhOpen(true) }) });
@@ -1406,7 +1411,7 @@ function App() {
     signOutBackRef, driveOfferBackRef, noteEditorBackRef, webUpdateBackRef, celebrationBackRef, scaleBackRef, splashSettingsBackRef,
     welcomeBackRef, contactBackRef, cornerNavBackRef, reviewRecordingsBackRef, counterMarksBackRef, adminUsersBackRef, hifzBackRef,
     mushafBackRef, notebookBackRef, errorLogBackRef, securityLogBackRef, devicesBackRef, versesReadBackRef, nightPrayerBackRef, nuhBackRef, morePageBackRef, amuletsBackRef, virtuesBackRef,
-    libraryBackRef, agentBackRef, docsBackRef, ijazatBackRef, counterSessionBackRef, returnToCounterRef,
+    libraryBackRef, malazimBackRef, agentBackRef, docsBackRef, ijazatBackRef, counterSessionBackRef, returnToCounterRef,
     startupSyncChoice, needsSectionChoice: appSection.needsChoice, isAdminUsersOpen, setIsAdminUsersOpen, counterConfirm, setCounterConfirm,
     isResultsOpen, setIsResultsOpen, setActiveResultSession, isLapSheetOpen, setIsLapSheetOpen, isHifzOpen, isSyncPanelOpen, closeSyncPanel,
     isExitConfirmOpen, setIsExitConfirmOpen, isMushafOpen, setIsMushafOpen, isSavedSessionsOpen, closeSavedSessions,
@@ -1461,7 +1466,7 @@ function App() {
   const pickMoreOption = (option, from) => { moreTrail.follow(option, from); runMoreMenuOption(option, {
     closeKeyboard: mainKeyboard.closeKeyboard, setIsMoreMenuOpen, setIsFontMenuOpen, setViewMode, setIsMushafOpen,
     setIsVersesReadOpen, setIsNightPrayerOpen, setIsNuhOpen, setIsKhatmaListOpen, setIsIjazatOpen, setIsSavedSessionsOpen, setIsNotebookOpen, setIsErrorLogOpen,
-    setIsSecurityLogOpen, setIsDevicesOpen, setIsVirtuesOpen, setIsAmuletsOpen, setIsDocsOpen, setIsLibraryOpen, setIsAgentOpen, setIsFiqhOpen,
+    setIsSecurityLogOpen, setIsDevicesOpen, setIsVirtuesOpen, setIsAmuletsOpen, setIsDocsOpen, setIsLibraryOpen, setIsMalazimOpen, setIsAgentOpen, setIsFiqhOpen,
     setIsFalOpen, setIsSearchOpen, setSurahFivesIndex, toggleNight, setIsColourPageOpen, setIsAudioSettingsOpen,
     setIsContactOpen, setIsSplashSettingsOpen, setIsScaleOpen, setActiveSurahNamesQuiz, setIsUserManualOpen, setIsQRSyncOpen,
     setIsSyncPanelOpen, openWebUpdateSheet, setIsResetConfirmOpen,
@@ -2056,12 +2061,13 @@ function App() {
       {isSecurityLogOpen && isOwner && <SecurityLogScreen onClose={closeSecurityLog} backRef={securityLogBackRef} />}
       {isDevicesOpen && account && <DevicesScreen onClose={closeDevices} backRef={devicesBackRef} />}
       {isLibraryOpen && canLibrary && <Library onClose={closeLibrary} backRef={libraryBackRef} isOwner={isOwner} canVoice={Boolean(accountStatus?.libraryVoice)} />}
+      {isMalazimOpen && canMalazim && <Malazim onClose={closeMalazim} backRef={malazimBackRef} canVoice={Boolean(accountStatus?.libraryVoice)} />}
       {isDocsOpen && canDocs && <DocsScreen onClose={closeDocs} backRef={docsBackRef} onAsk={canAgent ? (text) => { setAgentDraft(text); setIsAgentOpen(true); } : undefined} />}
       {isAgentOpen && canAgent && <AgentScreen initialQuestion={agentDraft} onClose={() => { setIsAgentOpen(false); setAgentDraft(''); }} backRef={agentBackRef} isOwner={isOwner} onJump={(surah, ayah) => { setCurrentIndex(indexForSurahAyah(surah, ayah, stepSize)); setViewMode('khmasiyat'); moreTrail.leave(); setIsAgentOpen(false); }} />}
       {isVersesReadOpen && <VersesReadPage onClose={closeVersesRead} backRef={versesReadBackRef} />}
       {isMoreMenuOpen && (
         <MorePage
-          options={moreMenuOptions({ canNightPrayer, canNuh, canFiqh, canNotebook, canDocs, isOwner, canLibrary, canAgent, canVirtues, hasAccount: Boolean(account), isNative: Capacitor.isNativePlatform() })}
+          options={moreMenuOptions({ canNightPrayer, canNuh, canFiqh, canNotebook, canDocs, isOwner, canLibrary, canMalazim, canAgent, canVirtues, hasAccount: Boolean(account), isNative: Capacitor.isNativePlatform() })}
           labelOf={(option) => (option === ACCENT_THEME_LABEL ? `${option}: ${accentOf(accentTheme).name}` : option)}
           isOn={(option) => (option === 'الوضع الليلي' ? isNightMode : undefined)}
           onPick={pickMoreOption}

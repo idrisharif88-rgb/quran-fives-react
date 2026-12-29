@@ -16,6 +16,7 @@ export const MORE_MENU_ICON_FOR = {
   'سجل الأخطاء': 'bug',
   'سجل الأمان': 'shield_alert',
   'المكتبة': 'library_big',
+  'ملازم السيد حسين': 'book_text',
   'المساعد': 'mic',
   'وثائقي': 'folder_archive',
   'خواص السور': 'scroll_text',

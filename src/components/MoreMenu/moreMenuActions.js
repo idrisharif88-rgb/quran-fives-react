@@ -21,6 +21,7 @@ export function runMoreMenuOption(option, a) {
     'الأحراز والتعاويذ': () => a.setIsAmuletsOpen(true),
     'وثائقي': () => a.setIsDocsOpen(true),
     'المكتبة': () => a.setIsLibraryOpen(true),
+    'ملازم السيد حسين': () => a.setIsMalazimOpen(true),
     'المساعد': () => a.setIsAgentOpen(true),
     'فقهيات': () => a.setIsFiqhOpen(true),
     'فأل القرآن': () => a.setIsFalOpen(true),

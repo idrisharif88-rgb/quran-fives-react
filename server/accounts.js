@@ -112,6 +112,7 @@ export function createAccounts(store, { maxUsers }) {
       fiqh: account?.permissions?.fiqh === true,
       nightPrayer: account?.permissions?.nightPrayer === true,
       nuh: account?.permissions?.nuh === true,
+      malazim: account?.permissions?.malazim === true,
       privateBooks: account?.permissions?.privateBooks === true,
     };
   }
@@ -141,6 +142,7 @@ export function createAccounts(store, { maxUsers }) {
         fiqh: a.permissions?.fiqh === true,
         nightPrayer: a.permissions?.nightPrayer === true,
         nuh: a.permissions?.nuh === true,
+        malazim: a.permissions?.malazim === true,
         privateBooks: a.permissions?.privateBooks === true,
       }))
       .sort((a, b) => b.createdAt - a.createdAt);

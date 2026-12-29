@@ -18,8 +18,12 @@ export function openLibrary(file) {
 
 // fts: 'rebuild' يعيد فهرس البحث كلّه (البناء الكامل)، و'incremental' يضيف مقاطع هذا الكتاب وحده
 // (إضافة كتاب من الهاتف إلى قاعدة حيّة: إعادة الفهرس كلّه بطيئة). 901.Section يضع الكتاب في قسم.
-export function addBook(db, raw, { source = DEFAULT_SOURCE, uri: givenUri, fts = 'rebuild' } = {}) {
-  const { meta, chapters, pages, passages } = parseOpenITI(raw);
+export function addBook(db, raw, options) {
+  return addParsed(db, parseOpenITI(raw), options);
+}
+
+/** كتاب مقروء: { meta, chapters, pages, passages } كما يعيدها parseOpenITI (build-malazim.js يبنيها من JSON) */
+export function addParsed(db, { meta, chapters, pages, passages }, { source = DEFAULT_SOURCE, uri: givenUri, fts = 'rebuild' } = {}) {
   const headerUri = (meta['000.BookURI'] || '').replace(/^#/, '');
   const uri = givenUri || (headerUri && headerUri !== 'NOCODE' ? headerUri : '') || meta['030.LibURI'];
   if (!uri) throw new Error('الكتاب بلا معرّف (BookURI)');

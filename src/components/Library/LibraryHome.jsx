@@ -3,10 +3,12 @@ import LibraryRecent from './LibraryRecent';
 import LibraryContinue from './LibraryContinue';
 import AddBookCard from './AddBook/AddBookCard';
 import useLongPressCard from '../../hooks/useLongPressCard';
+import { useShelf } from './libraryShelf';
 
 // قبل البحث: «تابع القراءة»، تلميح، عمليات البحث السابقة، والكتب بأقسامها — الضغط على كتاب يحصر البحث فيه.
 // المالك: بطاقة «أضف كتاباً» آخر «مؤلفات»، وضغطة طويلة على كتاب أضافه تفتح «عدّل / احذف».
 export default function LibraryHome({ books, sections, places = [], onOpenPlace, onForgetPlace, recent, onSearch, onForget, onClear, onPickBook, isOwner, importJob, onAddBook, onBookMenu }) {
+  const { words } = useShelf();
   const press = useLongPressCard((b) => onBookMenu?.(b));
   return (
     <div className="library-home">
@@ -30,7 +32,7 @@ export default function LibraryHome({ books, sections, places = [], onOpenPlace,
                 >
                   <b>{b.name}</b>
                   {(b.by || b.private) && <small>{b.private ? '🔒 خاصّ' : ''}{b.private && b.by ? ' · ' : ''}{b.by}</small>}
-                  {b.vols > 0 && <small>{counted(b.vols, COUNTED.volumes)}</small>}
+                  {b.vols > 0 && <small>{counted(b.vols, words.volumes)}</small>}
                 </button>
               ))}
               {addHere && <AddBookCard job={importJob} onClick={onAddBook} />}
