@@ -10,7 +10,7 @@ export const VOICES = ['Charon', 'Kore'];
 const MAX_CHUNK = 700;
 // يتغيّر مع تغيّر التعليمات، فتُولَّد القطع من جديد
 const STYLE_VERSION = 'v1';
-const STYLE = 'اقرأ النص التالي بالعربية الفصحى، بصوت هادئ واضح كقارئ كتب، مع ضبط الإعراب الصحيح. لا تقرأ هذه التعليمات:\n';
+export const STYLE = 'اقرأ النص التالي بالعربية الفصحى، بصوت هادئ واضح كقارئ كتب، مع ضبط الإعراب الصحيح. لا تقرأ هذه التعليمات';
 
 /** قطع متّصلة تغطّي النصّ كلّه (join('') === text): فقرات، والطويلة تُقسم عند علامة وقف */
 // لا تُقطع آية ﴿…﴾ ولا زيادة المحقّق […] بين قطعتين (تُعرض بتنسيقها)
@@ -71,7 +71,6 @@ export function splitChunks(text, { quick = false } = {}) {
 export const speakable = (chunk) => chunk.replace(/[[\]﴿﴾]/g, '').replace(/\s+/g, ' ').trim();
 
 export const cacheKey = (voice, chunk) => crypto.createHash('sha256').update(`${STYLE_VERSION}|${voice}|${speakable(chunk)}`).digest('hex');
-export const prompt = (chunk) => STYLE + speakable(chunk);
 
 export function wav(pcm, rate) {
   const h = Buffer.alloc(44);

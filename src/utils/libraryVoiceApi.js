@@ -1,5 +1,6 @@
 import { SYNC_URL } from './syncConfig';
 import { readAccount, authHeaders } from './syncAccount';
+import { canStreamSound, openSound } from './soundStream';
 
 // «استمع» في المكتبة (server/libraryVoiceRoutes.js): القطع، ثم صوت كل قطعة بصوت Gemini.
 // الخطأ يحمل kind: offline | locked | busy | unavailable | error
@@ -36,9 +37,9 @@ export const createVoiceApi = (base) => ({
     .catch(() => null),
   /** { chunks: [نصّ متّصل], voices: [..] } — القطع مجتمعةً هي نصّ المقطع كما هو */
   fetchVoicePlan: (id, signal) => request(base, planPath(id), signal).then((r) => r.json()),
-  /** صوت قطعة واحدة (text: نصّها) → رابط blob (يُحرَّر بـ URL.revokeObjectURL) */
-  fetchVoiceChunk: (id, n, voice, text, signal) => request(base, chunkPath(id, n, voice, text), signal)
-    .then((r) => r.blob()).then((b) => URL.createObjectURL(b)),
+  /** صوت قطعة واحدة (text: نصّها) → soundStream: يُسمع وهو يصل */
+  fetchVoiceChunk: (id, n, voice, text, signal) => request(base, chunkPath(id, n, voice, text) + (canStreamSound() ? '&live=1' : ''), signal)
+    .then((r) => openSound(r, canStreamSound())),
 });
 
 export function readVoice() {

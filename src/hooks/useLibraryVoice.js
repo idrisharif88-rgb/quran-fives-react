@@ -19,7 +19,7 @@ export default function useLibraryVoice({ passageId, nextId, onFinished }) {
   const [error, setError] = useState('');
 
   const audioRef = useRef(null);
-  const urls = useRef(new Map());        // رقم القطعة → رابط blob
+  const urls = useRef(new Map());        // رقم القطعة → صوتها (soundStream)
   const ctrl = useRef(null);
   const prepared = useRef('');           // المقطع التالي الذي جُهّز أوّله
   const live = useRef({ passageId, chunks: null, cur: 0, voice, speed, nextId, onFinished, voiceApi });
@@ -32,7 +32,7 @@ export default function useLibraryVoice({ passageId, nextId, onFinished }) {
   };
 
   const clearUrls = () => {
-    for (const u of urls.current.values()) u.then((x) => URL.revokeObjectURL(x), () => {});
+    for (const u of urls.current.values()) u.then((x) => x.release(), () => {});
     urls.current.clear();
   };
 
@@ -82,10 +82,12 @@ export default function useLibraryVoice({ passageId, nextId, onFinished }) {
       const signal = ctrl.current.signal;
       const first = chunkUrl(n);
       if (n + 1 < list.length) chunkUrl(n + 1);   // معها لا بعدها: الأولى قصيرة
-      const url = await first;
-      if (signal.aborted) return;
+      let sound = await first;
+      if (sound.failed()) { urls.current.delete(n); sound = await chunkUrl(n); }   // انقطع وهو يُجهَّز
+      if (signal.aborted || live.current.cur !== n) return;
       const a = audio();
-      a.src = url;
+      a.src = sound.url();
+      a.onerror = () => { if (sound.failed()) { urls.current.delete(n); fail(); } };
       a.playbackRate = live.current.speed;
       a.onended = () => live.current.playAt(live.current.cur + 1);
       await a.play();
@@ -154,7 +156,7 @@ export default function useLibraryVoice({ passageId, nextId, onFinished }) {
   useEffect(() => () => {
     ctrl.current?.abort();
     audioRef.current?.pause();
-    for (const u of urls.current.values()) u.then((x) => URL.revokeObjectURL(x), () => {});
+    for (const u of urls.current.values()) u.then((x) => x.release(), () => {});
   }, []);
 
   return { open, status, chunks, cur, speed, voice, error, start, toggle, jump, close, nextSpeed, setVoice };

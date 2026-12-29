@@ -2,8 +2,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { getPassage } from './library/search.js';
 import { isPrivatePassage } from './library/privacy.js';
-import { VOICES, splitChunks, cacheKey, prompt, createVoiceCache } from './library/voice.js';
-import { generateSpeech, listSpeechModels, billedTokens } from './agent/gemini.js';
+import { VOICES, splitChunks, cacheKey, speakable, STYLE, createVoiceCache } from './library/voice.js';
+import { createLiveVoice } from './library/voiceStream.js';
+import { generateSpeech, streamSpeech, listSpeechModels, billedTokens } from './agent/gemini.js';
 import { createLimiter } from './rateLimit.js';
 
 // «استمع» في المكتبة (2026-12-14): صوت Gemini بمفتاح الكتب، لمن فتح له المالك `libraryVoice` (والمالك دائماً).
@@ -13,6 +14,9 @@ const MODEL_TTL = 24 * 60 * 60 * 1000;
 export function registerLibraryVoiceRoutes(app, { base = '/api/library', requireAccount, accounts, dataDir, library, booksKey, fetchImpl, limit = { windowMs: 60 * 1000, max: 20 } }) {
   const voiceDir = path.join(dataDir, 'library', 'voice');
   const cache = createVoiceCache(voiceDir);
+  const live = createLiveVoice(voiceDir);
+  let canLive = true;            // بلا ffmpeg على الخادم: القطعة كاملة كما كانت
+  const cutBefore = new Set();   // قطع انقطع بثّها في وسطها: تُطلب بعدها كاملة
   const fresh = createLimiter(limit);
   const inFlight = new Map();
   let model = { id: process.env.LIBRARY_TTS_MODEL || '', at: 0 };
@@ -58,6 +62,28 @@ export function registerLibraryVoiceRoutes(app, { base = '/api/library', require
 
   const piecesOf = (req, text) => splitChunks(text, { quick: req.query.split === '2' });
 
+  // الصوت وهو يُولَّد؛ ونموذج لا يعرف ذلك (أو رفض قبل أوّل صوت) يُسأل عن القطعة كاملة. الزمن في السجلّ، بلا النصّ
+  async function* speak(email, key, chunk, voice) {
+    const began = Date.now();
+    const ask = { apiKey: booksKey, model: await speechModel(), style: STYLE, text: speakable(chunk), voice, fetchImpl };
+    const count = (usage) => recordUsage(email, usage).catch((e) => console.error('library voice usage:', e.message));
+    let first = 0;
+    let how = 'stream';
+    try {
+      if (cutBefore.has(key)) throw new Error('cut before');
+      for await (const audio of streamSpeech({ ...ask, onUsage: count })) { first ||= Date.now() - began; yield audio; }
+    } catch (e) {
+      if (first) cutBefore.add(key);
+      if (first || e.status === 429) throw e;
+      how = `whole (${e.message.slice(0, 80)})`;
+      const r = await generateSpeech(ask);
+      await count(r.usage);
+      first = Date.now() - began;
+      yield r;
+    }
+    console.log(`library voice: ${ask.model} ${how} — ${ask.text.length} letters, first sound ${first} ms, all ${Date.now() - began} ms`);
+  }
+
   // القطع كما تُعرض وتُقرأ
   app.get(`${base}/voice/:id`, auth, async (req, res) => {
     const text = await passageText(req, res);
@@ -77,22 +103,37 @@ export function registerLibraryVoiceRoutes(app, { base = '/api/library', require
       let hit = await cache.find(key);
       if (!hit) {
         // قطعة جديدة تكلّف: حدّ في الدقيقة لكل حساب، وطلبان للقطعة نفسها يشتركان في توليد واحد
-        if (!inFlight.has(key)) {
+        const wantsLive = canLive && req.query.live === '1';
+        if (!inFlight.has(key) && !live.running.has(key)) {
           if (fresh.blocked(req.userKey)) return res.status(429).json({ error: 'استماع كثير، انتظر دقيقة', code: 'rate-limited' });
           fresh.hit(req.userKey);
+          if (wantsLive) live.start(key, () => speak(req.email, key, chunk, voice));
+        }
+        let now = live.running.get(key);
+        if (now && wantsLive) {
+          try { await live.send(now, res); return; } catch (e) {
+            if (e.code !== 'ENOENT') throw e;
+            canLive = false;
+            now = null;
+          }
+        }
+        if (now) await now.whole;
+        else if (!inFlight.has(key)) {
           inFlight.set(key, (async () => {
-            const r = await generateSpeech({ apiKey: booksKey, model: await speechModel(), text: prompt(chunk), voice, fetchImpl });
+            const r = await generateSpeech({ apiKey: booksKey, model: await speechModel(), style: STYLE, text: speakable(chunk), voice, fetchImpl });
             await recordUsage(req.email, r.usage).catch((e) => console.error('library voice usage:', e.message));
             return cache.save(key, r.pcm, r.rate);
           })().finally(() => inFlight.delete(key)));
         }
-        hit = await inFlight.get(key);
+        hit = now ? await cache.find(key) : await inFlight.get(key);
       }
       // الصوت لا يتغيّر لقطعة بعينها: يُحفظ على الجهاز
       res.set('Cache-Control', 'private, max-age=31536000, immutable').type(hit.type).sendFile(hit.file);
     } catch (e) {
       console.error('library voice:', e.message);
-      res.status(e.status === 429 ? 429 : 502).json({ error: 'تعذّر تجهيز الصوت', code: e.status === 429 ? 'rate-limited' : 'voice-failed' });
+      if (res.headersSent) { res.destroy(); return; }
+      // لا 502: يستبدلها Cloudflare بصفحته
+      res.status(e.status === 429 ? 429 : 500).json({ error: 'تعذّر تجهيز الصوت', code: e.status === 429 ? 'rate-limited' : 'voice-failed' });
     }
   });
 }
