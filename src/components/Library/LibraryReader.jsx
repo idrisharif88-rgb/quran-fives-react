@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { fetchLibraryPassage, peekPassage, prefetchPassage } from '../../utils/libraryApi';
-import { savePlace } from '../../utils/libraryPlaces';
+import { useShelf } from './libraryShelf';
 import { placeLabel } from '../../utils/libraryText';
 import { BackIcon, NextIcon } from './LibraryIcons';
 import LibraryText from './LibraryText';
@@ -19,8 +18,9 @@ import './LibraryReader.css';
 // السحب إلى اليمين = التالي، وإلى اليسار = السابق (كبطاقة الخماسيات)، والأسهم باقية في الأسفل.
 // شارة الصفحة تفتح «اذهب إلى صفحة»؛ backRef: زرّ الرجوع يغلق الورقة أوّلاً
 export default function LibraryReader({ id, query, onBack, canVoice = false, backRef }) {
+  const { title, api, places, words } = useShelf();
   const [currentId, setCurrentId] = useState(id);
-  const [passage, setPassage] = useState(() => peekPassage(id));
+  const [passage, setPassage] = useState(() => api.peekPassage(id));
   const [goto, setGoto] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState(null);
@@ -28,11 +28,11 @@ export default function LibraryReader({ id, query, onBack, canVoice = false, bac
 
   useEffect(() => {
     const ctrl = new AbortController();
-    fetchLibraryPassage(currentId, ctrl.signal).then(setPassage, (e) => { if (e.name !== 'AbortError') setError(e.kind); });
+    api.fetchLibraryPassage(currentId, ctrl.signal).then(setPassage, (e) => { if (e.name !== 'AbortError') setError(e.kind); });
     return () => ctrl.abort();
-  }, [currentId, attempt]);
+  }, [currentId, attempt, api]);
 
-  const go = (target) => { if (target) { setPassage(peekPassage(target)); setError(null); setCurrentId(target); } };
+  const go = (target) => { if (target) { setPassage(api.peekPassage(target)); setError(null); setCurrentId(target); } };
   const [hint, setHint] = useState(() => !swipeHintSeen());
   const topRef = useRef(null);
   const shownRef = useRef(currentId);
@@ -53,10 +53,10 @@ export default function LibraryReader({ id, query, onBack, canVoice = false, bac
   // الموضع، ثم التالي ومن بعده والسابق في الخلفية
   useEffect(() => {
     if (!ready) return;
-    savePlace(passage);
-    prefetchPassage(passage.nextId).then((next) => prefetchPassage(next?.nextId));
-    prefetchPassage(passage.prevId);
-  }, [ready, passage]);
+    places.savePlace(passage);
+    api.prefetchPassage(passage.nextId).then((next) => api.prefetchPassage(next?.nextId));
+    api.prefetchPassage(passage.prevId);
+  }, [ready, passage, api, places]);
 
   useEffect(() => {
     if (!backRef || !goto) return undefined;
@@ -83,7 +83,7 @@ export default function LibraryReader({ id, query, onBack, canVoice = false, bac
   return (
     <div className="library-screen library-reader" ref={topRef}>
       <div className="library-top">
-        <h2>{passage?.book || 'المكتبة'}</h2>
+        <h2>{passage?.book || title}</h2>
         <button type="button" className="library-icon" onClick={onBack} aria-label="رجوع إلى النتائج"><BackIcon /></button>
       </div>
 
@@ -101,8 +101,8 @@ export default function LibraryReader({ id, query, onBack, canVoice = false, bac
             </div>
           )}
           {passage.page != null && (
-            <button type="button" className="library-page-tag" onClick={() => setGoto(true)} aria-label={`${placeLabel(passage, true)} — اذهب إلى صفحة`}>
-              {placeLabel(passage, true)} <span aria-hidden="true">▾</span>
+            <button type="button" className="library-page-tag" onClick={() => setGoto(true)} aria-label={`${placeLabel(passage, true, words)} — اذهب إلى صفحة`}>
+              {placeLabel(passage, true, words)} <span aria-hidden="true">▾</span>
             </button>
           )}
           <p className="library-body">
@@ -120,8 +120,8 @@ export default function LibraryReader({ id, query, onBack, canVoice = false, bac
       <div className="library-nav">
         <button type="button" className="library-icon" disabled={!ready || !passage.prevId} onClick={() => go(passage.prevId)} aria-label="السابق"><BackIcon /></button>
         {canVoice && ready
-          ? <button type="button" className="library-icon library-voice-main" onClick={voice.start} aria-label={`استمع — ${placeLabel(passage)}`}><PlayIcon /></button>
-          : <span>{ready ? placeLabel(passage) : ''}</span>}
+          ? <button type="button" className="library-icon library-voice-main" onClick={voice.start} aria-label={`استمع — ${placeLabel(passage, false, words)}`}><PlayIcon /></button>
+          : <span>{ready ? placeLabel(passage, false, words) : ''}</span>}
         <button type="button" className="library-icon" disabled={!ready || !passage.nextId} onClick={() => go(passage.nextId)} aria-label="التالي"><NextIcon /></button>
       </div>
       )}

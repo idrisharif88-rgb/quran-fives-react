@@ -191,9 +191,9 @@ const shiftAt = (shift, page) => (Array.isArray(shift)
   ? shift.reduce((acc, [from, s]) => (page >= from ? s : acc), 0)
   : shift || 0);
 
-export function sourceOf(uri, vol, page) {
+export function sourceOf(uri, vol, page, digital = DIGITAL_SOURCE) {
   const s = entryOf(uri);
-  if (!s) return { edition: null, compareUrl: null, digital: DIGITAL_SOURCE };
+  if (!s) return { edition: null, compareUrl: null, digital: digital || DIGITAL_SOURCE };
   const i = Math.max(0, (vol || 1) - 1);
   const id = s.ablibrary[i];
   const at = page ? page + shiftAt(s.shift?.[i], page) : 1;

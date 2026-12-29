@@ -8,6 +8,7 @@
 
 const SET_PATHS = [
   /^starredByStep\.[^.]+$/, /^starredIndices$/, /^starredPages$/, /^starredPageEnds$/,
+  /^localStores\.quran-fives-malazim-recent-v1$/,
   /^localStores\.quran-fives-library-recent-v1$/,   // بحث المكتبة: ما حُذف في جهاز يُحذف، وما أُضيف في آخر يبقى
 ];
 

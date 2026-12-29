@@ -5,32 +5,39 @@ import { LOCAL_SYNC_EVENT } from './persistence';
 export const LIBRARY_RECENT_KEY = 'quran-fives-library-recent-v1';
 const MAX = 500;
 
-export function readRecent() {
-  try {
-    const list = JSON.parse(localStorage.getItem(LIBRARY_RECENT_KEY));
-    return Array.isArray(list) ? list.filter((s) => typeof s === 'string') : [];
-  } catch {
-    return [];
+/** عمليات بحث قسم واحد في مفتاحه */
+export function createRecent(key) {
+  function readRecent() {
+    try {
+      const list = JSON.parse(localStorage.getItem(key));
+      return Array.isArray(list) ? list.filter((s) => typeof s === 'string') : [];
+    } catch {
+      return [];
+    }
   }
+
+  function save(next) {
+    try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* التخزين غير متاح */ }
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event(LOCAL_SYNC_EVENT));   // تُرفع مع المزامنة
+    return next;
+  }
+
+  // الأحدث أولاً، بلا تكرار
+  function rememberSearch(q) {
+    const text = q.trim();
+    if (!text) return readRecent();
+    return save([text, ...readRecent().filter((s) => s !== text)].slice(0, MAX));
+  }
+
+  /** يحذف بحثاً واحداً أو عدّة */
+  function forgetSearches(items) {
+    const drop = new Set(items);
+    return save(readRecent().filter((s) => !drop.has(s)));
+  }
+
+  const clearSearches = () => save([]);
+
+  return { readRecent, rememberSearch, forgetSearches, clearSearches };
 }
 
-function save(next) {
-  try { localStorage.setItem(LIBRARY_RECENT_KEY, JSON.stringify(next)); } catch { /* التخزين غير متاح */ }
-  if (typeof window !== 'undefined') window.dispatchEvent(new Event(LOCAL_SYNC_EVENT));   // تُرفع مع المزامنة
-  return next;
-}
-
-// الأحدث أولاً، بلا تكرار
-export function rememberSearch(q) {
-  const text = q.trim();
-  if (!text) return readRecent();
-  return save([text, ...readRecent().filter((s) => s !== text)].slice(0, MAX));
-}
-
-/** يحذف بحثاً واحداً أو عدّة */
-export function forgetSearches(items) {
-  const drop = new Set(items);
-  return save(readRecent().filter((s) => !drop.has(s)));
-}
-
-export const clearSearches = () => save([]);
+export const libraryRecent = createRecent(LIBRARY_RECENT_KEY);

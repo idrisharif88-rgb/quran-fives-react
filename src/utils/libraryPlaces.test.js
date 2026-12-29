@@ -7,7 +7,9 @@ globalThis.localStorage = {
   clear: () => mem.clear(),
 };
 
-import { readPlaces, savePlace, forgetPlace, placesList, agoText, progressOf } from './libraryPlaces';
+import { libraryPlaces, placesList, agoText, progressOf } from './libraryPlaces';
+
+const { readPlaces, savePlace, forgetPlace } = libraryPlaces;
 
 const passage = (id, uri, extra = {}) => ({ id, bookUri: uri, book: 'كتاب', vol: 2, page: 49, chapterPath: ['أ', 'ب'], pos: 10, total: 100, ...extra });
 
@@ -18,7 +20,7 @@ describe('libraryPlaces', () => {
     savePlace(passage(1, 'A'), 1000);
     savePlace(passage(7, 'B'), 2000);
     savePlace(passage(2, 'A'), 3000);
-    const list = placesList();
+    const list = placesList(readPlaces());
     expect(list.map((p) => p.uri)).toEqual(['A', 'B']);
     expect(list[0]).toMatchObject({ passageId: 2, vol: 2, page: 49, chapter: 'ب', pos: 10, total: 100 });
   });

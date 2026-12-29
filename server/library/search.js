@@ -149,5 +149,5 @@ export function getPassage(db, id) {
   const total = stmt(db, 'SELECT COUNT(*) AS n FROM passage WHERE book_id = ?').get(p.book_id).n;
   const { chapter_id, book_id, seq, uri, source, sourceUrl, ...rest } = p; // eslint-disable-line no-unused-vars
   // bookUri: اسم الكتاب الثابت — أرقام الكتب والمقاطع تتغيّر بإعادة البناء، فموضع القراءة يُحفظ به
-  return { ...rest, book: bookInfo(uri, rest.book).name, ...sourceOf(uri, p.vol, p.page), bookId: book_id, bookUri: uri, pos, total, chapterPath: path, prevId, nextId };
+  return { ...rest, book: bookInfo(uri, rest.book).name, ...sourceOf(uri, p.vol, p.page, source), bookId: book_id, bookUri: uri, pos, total, chapterPath: path, prevId, nextId };
 }

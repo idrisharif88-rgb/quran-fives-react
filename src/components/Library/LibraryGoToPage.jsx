@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { fetchBookPages, fetchPassageAtPage } from '../../utils/libraryApi';
 import LibraryStatus from './LibraryStatus';
 import './LibraryGoToPage.css';
+import { useShelf } from './libraryShelf';
 
 // «اذهب إلى صفحة» من القارئ: يُفتح بالضغط على شارة الصفحة.
 // المجلدات أزرار (تُخفى لكتاب بمجلد واحد)، والصفحة رقم بين أوّل صفحة وآخرها في المجلد.
 // onGo({ passageId, vol, page, exact, asked }) — exact=false: الصفحة داخل مقطع يبدأ قبلها
 export default function LibraryGoToPage({ bookId, vol: startVol, page: startPage, onGo, onClose }) {
+  const { api, words } = useShelf();
   const [vols, setVols] = useState(null);
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
@@ -17,12 +18,12 @@ export default function LibraryGoToPage({ bookId, vol: startVol, page: startPage
 
   useEffect(() => {
     const ctrl = new AbortController();
-    fetchBookPages(bookId, ctrl.signal).then((r) => {
+    api.fetchBookPages(bookId, ctrl.signal).then((r) => {
       setVols(r.vols);
       if (!r.vols.some((v) => v.vol === startVol)) setVol(r.vols[0].vol);
     }, (e) => { if (e.name !== 'AbortError') setError(e.kind); });
     return () => ctrl.abort();
-  }, [bookId, startVol, attempt]);
+  }, [bookId, startVol, attempt, api]);
 
   useEffect(() => { if (vols) inputRef.current?.select(); }, [vols]);
 
@@ -35,7 +36,7 @@ export default function LibraryGoToPage({ bookId, vol: startVol, page: startPage
     if (!valid || busy) return;
     setBusy(true);
     try {
-      const r = await fetchPassageAtPage(bookId, vol, n);
+      const r = await api.fetchPassageAtPage(bookId, vol, n);
       onGo({ ...r, asked: n });
     } catch (err) {
       setError(err.kind || 'error');
@@ -56,7 +57,7 @@ export default function LibraryGoToPage({ bookId, vol: startVol, page: startPage
             <>
               {vols.length > 1 && (
                 <>
-                  <div className="library-goto-label" id="library-goto-vol">الجزء</div>
+                  <div className="library-goto-label" id="library-goto-vol">{words.volume}</div>
                   <div className="library-goto-vols" role="radiogroup" aria-labelledby="library-goto-vol">
                     {vols.map((v) => (
                       <button key={v.vol} type="button" role="radio" aria-checked={v.vol === vol} className={v.vol === vol ? 'on' : ''} onClick={() => setVol(v.vol)}>{v.vol}</button>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { fetchBookContents } from '../../utils/libraryApi';
 import LibraryStatus from './LibraryStatus';
+import { useShelf } from './libraryShelf';
 
 // كتاب مختار بلا بحث (معاينة الجولة ب، 2026-12-14): «اقرأ من البداية» وأبواب الكتاب، كلّ باب يفتح أوّل مقطع فيه.
 // البحث داخل الكتاب يبقى من الشريط أعلاه.
@@ -12,15 +12,16 @@ const ReadIcon = () => (
 const where = (c) => (c.page ? `${c.vol > 1 ? `ج${c.vol} · ` : ''}ص ${c.page}` : '');
 
 export default function LibraryBookStart({ book, onOpen }) {
+  const { api, words } = useShelf();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const ctrl = new AbortController();
-    fetchBookContents(book.id, ctrl.signal).then(setData, (e) => { if (e.name !== 'AbortError') setError(e.kind); });
+    api.fetchBookContents(book.id, ctrl.signal).then(setData, (e) => { if (e.name !== 'AbortError') setError(e.kind); });
     return () => ctrl.abort();
-  }, [book.id, attempt]);
+  }, [book.id, attempt, api]);
 
   if (error) return <LibraryStatus kind={error} onRetry={() => { setError(null); setAttempt((n) => n + 1); }} />;
   return (
@@ -34,10 +35,10 @@ export default function LibraryBookStart({ book, onOpen }) {
       </div>
       {data?.chapters.length > 1 && (
         <div className="library-start-toc">
-          <h3>الأبواب</h3>
+          <h3>{words.chapters}</h3>
           {data.chapters.map((c) => (
             <button type="button" key={c.passageId} onClick={() => onOpen(c.passageId)}>
-              <span>{c.title}</span><small>{where(c)}</small>
+              <span>{c.title}</span>{words.chapterPages && <small>{where(c)}</small>}
             </button>
           ))}
         </div>

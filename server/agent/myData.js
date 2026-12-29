@@ -26,6 +26,7 @@ export const DATA_SECTIONS = [
   { id: 'notebook', label: 'دفتر التحديثات', on: false, local: [L('updates-notebook-v1')] },
   { id: 'nightPrayer', label: 'قيام الليل', on: false, local: [L('night-prayer-v1')] },
   { id: 'nuh', label: 'ورد سورة نوح', on: false, local: [L('nuh-v1')] },
+  { id: 'malazim', label: 'ملازم السيد حسين: المواضع والبحث', on: false, local: [L('malazim-places-v1'), L('malazim-recent-v1')] },
   { id: 'preferences', label: 'التفضيلات (الخط، القارئ، الألوان)', on: true, state: ['activeReciter', 'fontSize', 'fontFamily', 'fontWeight', 'fontColor', 'isNightMode', 'accentTheme'], local: [L('playback-rate-v1'), L('verse-style-v1')] },
   { id: 'other', label: 'أقسام جديدة غير مصنّفة', on: false },
 ];

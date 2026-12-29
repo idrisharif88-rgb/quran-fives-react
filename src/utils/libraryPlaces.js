@@ -7,54 +7,61 @@ import { LOCAL_SYNC_EVENT } from './persistence';
 export const LIBRARY_PLACES_KEY = 'quran-fives-library-places-v1';
 const MAX = 50;
 
-export function readPlaces() {
-  try {
-    const v = JSON.parse(localStorage.getItem(LIBRARY_PLACES_KEY));
-    return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-  } catch {
-    return {};
-  }
-}
-
-function save(next) {
-  try { localStorage.setItem(LIBRARY_PLACES_KEY, JSON.stringify(next)); } catch { /* التخزين غير متاح */ }
-  if (typeof window !== 'undefined') window.dispatchEvent(new Event(LOCAL_SYNC_EVENT));
-  return next;
-}
-
 /** الأحدث أولاً */
-export const placesList = (places = readPlaces()) => Object.values(places)
+export const placesList = (places) => Object.values(places)
   .filter((p) => p && p.uri && p.passageId)
   .sort((a, b) => b.at - a.at);
 
-/** يحفظ موضع المقطع المفتوح في كتابه. لا يكتب إن لم يتغيّر المقطع */
-export function savePlace(passage, now = Date.now()) {
-  const uri = passage?.bookUri;
-  if (!uri) return readPlaces();
-  const places = readPlaces();
-  if (places[uri]?.passageId === passage.id) return places;
-  const next = {
-    ...places,
-    [uri]: {
-      uri,
-      passageId: passage.id,
-      book: passage.book,
-      vol: passage.vol ?? 0,
-      page: passage.page ?? null,
-      chapter: passage.chapterPath?.[passage.chapterPath.length - 1] ?? null,
-      pos: passage.pos ?? null,
-      total: passage.total ?? null,
-      at: now,
-    },
-  };
-  const keep = new Set(placesList(next).slice(0, MAX).map((p) => p.uri));
-  return save(Object.fromEntries(Object.entries(next).filter(([k]) => keep.has(k))));
+/** مواضع قسم واحد في مفتاحه */
+export function createPlaces(key) {
+  function readPlaces() {
+    try {
+      const v = JSON.parse(localStorage.getItem(key));
+      return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function save(next) {
+    try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* التخزين غير متاح */ }
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event(LOCAL_SYNC_EVENT));
+    return next;
+  }
+
+  /** يحفظ موضع المقطع المفتوح في كتابه. لا يكتب إن لم يتغيّر المقطع */
+  function savePlace(passage, now = Date.now()) {
+    const uri = passage?.bookUri;
+    if (!uri) return readPlaces();
+    const places = readPlaces();
+    if (places[uri]?.passageId === passage.id) return places;
+    const next = {
+      ...places,
+      [uri]: {
+        uri,
+        passageId: passage.id,
+        book: passage.book,
+        vol: passage.vol ?? 0,
+        page: passage.page ?? null,
+        chapter: passage.chapterPath?.[passage.chapterPath.length - 1] ?? null,
+        pos: passage.pos ?? null,
+        total: passage.total ?? null,
+        at: now,
+      },
+    };
+    const keep = new Set(placesList(next).slice(0, MAX).map((p) => p.uri));
+    return save(Object.fromEntries(Object.entries(next).filter(([k]) => keep.has(k))));
+  }
+
+  function forgetPlace(uri) {
+    const { [uri]: _gone, ...rest } = readPlaces();
+    return save(rest);
+  }
+
+  return { readPlaces, savePlace, forgetPlace };
 }
 
-export function forgetPlace(uri) {
-  const { [uri]: _gone, ...rest } = readPlaces();
-  return save(rest);
-}
+export const libraryPlaces = createPlaces(LIBRARY_PLACES_KEY);
 
 /** «قبل قليل» / «اليوم» / «أمس» / «21/12» */
 export function agoText(at, now = Date.now()) {

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchLibraryBooks, fetchLibraryGrouped, searchLibrary } from '../utils/libraryApi';
-import { readRecent, rememberSearch, forgetSearches, clearSearches } from '../utils/libraryRecent';
+import { useShelf } from '../components/Library/libraryShelf';
 
 const DELAY = 400;   // انتظار بعد آخر حرف قبل الطلب
 const PAGE = 20;
@@ -11,6 +10,7 @@ const lettersIn = (q) => q.replace(/[^\p{L}]/gu, '').length;
 // المكتبة: الكتب وأقسامها، كلمة البحث، الكتب المختارة، طريقة البحث والترتيب،
 // والنتائج مجمّعة حسب الكتاب — أو قائمة بصفحات إن اختير كتاب واحد
 export default function useLibrarySearch() {
+  const { api, recent: store } = useShelf();
   const [catalog, setCatalog] = useState({ books: [], sections: [] });
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState([]);
@@ -22,15 +22,15 @@ export default function useLibrarySearch() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
-  const [recent, setRecent] = useState(readRecent);
+  const [recent, setRecent] = useState(store.readRecent);
   const ctrlRef = useRef(null);
   const single = selected.length === 1;
 
   useEffect(() => {
     const ctrl = new AbortController();
-    fetchLibraryBooks(ctrl.signal).then(setCatalog, (e) => { if (e.name !== 'AbortError') setError(e.kind); });
+    api.fetchLibraryBooks(ctrl.signal).then(setCatalog, (e) => { if (e.name !== 'AbortError') setError(e.kind); });
     return () => ctrl.abort();
-  }, [attempt]);
+  }, [attempt, api]);
 
   // after: آخر مقطع معروض، للصفحة التالية في ترتيب الكتاب (keyset)
   const run = useCallback(async (offset, after = 0) => {
@@ -42,8 +42,8 @@ export default function useLibrarySearch() {
     try {
       // الطلبان معاً لا واحداً بعد الآخر: كتاب واحد يحتاج المجمّعة (للأعداد) والقائمة
       const [g, page] = await Promise.all([
-        offset === 0 ? fetchLibraryGrouped(query, opts, ctrl.signal) : null,
-        single ? searchLibrary(query, { ...opts, offset, limit: PAGE, after: order === 'book' ? after : 0 }, ctrl.signal) : null,
+        offset === 0 ? api.fetchLibraryGrouped(query, opts, ctrl.signal) : null,
+        single ? api.searchLibrary(query, { ...opts, offset, limit: PAGE, after: order === 'book' ? after : 0 }, ctrl.signal) : null,
       ]);
       if (g) setGrouped(g);
       if (page) {
@@ -56,7 +56,7 @@ export default function useLibrarySearch() {
     } finally {
       if (ctrlRef.current === ctrl) setLoading(false);
     }
-  }, [query, selected, exact, order, single]);
+  }, [query, selected, exact, order, single, api]);
 
   useEffect(() => {
     if (lettersIn(query) < MIN_LETTERS) {
@@ -79,18 +79,18 @@ export default function useLibrarySearch() {
   // يُحفظ البحث وحده حين تظهر نتائج ويهدأ الكاتب (طلب المالك)، لا عند فتح نتيجة فقط
   useEffect(() => {
     if (loading || error || !total || lettersIn(query) < MIN_LETTERS) return undefined;
-    const t = setTimeout(() => setRecent(rememberSearch(query)), SAVE_AFTER);
+    const t = setTimeout(() => setRecent(store.rememberSearch(query)), SAVE_AFTER);
     return () => clearTimeout(t);
-  }, [query, total, loading, error]);
+  }, [query, total, loading, error, store]);
 
   return {
     ...catalog, query, setQuery, selected, setSelected, exact, setExact, order, setOrder,
     groups: grouped.groups, counts: grouped.counts, total, list, single, hasMore, loading, error, recent,
     tooShort: lettersIn(query) < MIN_LETTERS,
     loadMore: () => run(list.length, list.at(-1)?.id),
-    remember: () => setRecent(rememberSearch(query)),
-    forget: (items) => setRecent(forgetSearches(items)),
-    clearRecent: () => setRecent(clearSearches()),
+    remember: () => setRecent(store.rememberSearch(query)),
+    forget: (items) => setRecent(store.forgetSearches(items)),
+    clearRecent: () => setRecent(store.clearSearches()),
     retry: () => { setError(null); setAttempt((n) => n + 1); },
   };
 }

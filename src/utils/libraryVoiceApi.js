@@ -7,10 +7,10 @@ const KIND_BY_STATUS = { 401: 'signin', 403: 'locked', 429: 'busy', 503: 'unavai
 const VOICE_KEY = 'quran-fives-library-voice-v1';   // إعداد جهاز: الصوت المختار
 export const VOICE_NAMES = { Charon: 'صوت رجل', Kore: 'صوت امرأة' };
 
-async function request(path, signal) {
+async function request(base, path, signal) {
   let res;
   try {
-    res = await fetch(`${SYNC_URL}/api/library/voice/${path}`, { headers: authHeaders(readAccount()), signal });
+    res = await fetch(`${SYNC_URL}/api/${base}/voice/${path}`, { headers: authHeaders(readAccount()), signal });
   } catch (e) {
     if (e.name === 'AbortError') throw e;
     throw Object.assign(new Error('voice offline'), { kind: navigator.onLine === false ? 'offline' : 'error' });
@@ -19,12 +19,13 @@ async function request(path, signal) {
   return res;
 }
 
-/** { chunks: [نصّ متّصل], voices: [..] } — القطع مجتمعةً هي نصّ المقطع كما هو */
-export const fetchVoicePlan = (id, signal) => request(String(id), signal).then((r) => r.json());
-
-/** صوت قطعة واحدة → رابط blob (يُحرَّر بـ URL.revokeObjectURL) */
-export const fetchVoiceChunk = (id, n, voice, signal) => request(`${id}/${n}?voice=${encodeURIComponent(voice)}`, signal)
-  .then((r) => r.blob()).then((b) => URL.createObjectURL(b));
+export const createVoiceApi = (base) => ({
+  /** { chunks: [نصّ متّصل], voices: [..] } — القطع مجتمعةً هي نصّ المقطع كما هو */
+  fetchVoicePlan: (id, signal) => request(base, String(id), signal).then((r) => r.json()),
+  /** صوت قطعة واحدة → رابط blob (يُحرَّر بـ URL.revokeObjectURL) */
+  fetchVoiceChunk: (id, n, voice, signal) => request(base, `${id}/${n}?voice=${encodeURIComponent(voice)}`, signal)
+    .then((r) => r.blob()).then((b) => URL.createObjectURL(b)),
+});
 
 export function readVoice() {
   try { return localStorage.getItem(VOICE_KEY) || 'Charon'; } catch { return 'Charon'; }

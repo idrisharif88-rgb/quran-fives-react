@@ -67,6 +67,7 @@ export function backLayers(ctx) {
     byRef('amulets', ctx.amuletsBackRef),
     byRef('virtues', ctx.virtuesBackRef),
     byRef('library', ctx.libraryBackRef),
+    byRef('malazim', ctx.malazimBackRef),
     byRef('agent', ctx.agentBackRef),
     byRef('docs', ctx.docsBackRef),
     byRef('ijazat-inner', ctx.ijazatBackRef),   // داخل القسم درجةً درجة، ثم القسم نفسه

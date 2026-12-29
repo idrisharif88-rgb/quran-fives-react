@@ -17,7 +17,8 @@ const toInt = (v, def, min, max) => {
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def;
 };
 
-export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFile, searchLimit = { windowMs: 60 * 1000, max: 30 }, slowMs = 300 }) {
+// base وsections: «ملازم السيد حسين» تستعمل المسارات نفسها بقاعدة وإذن غير المكتبة (app.js).
+export function registerLibraryRoutes(app, { base = '/api/library', sections = SECTIONS, requireAccount, dataDir, libraryFile, searchLimit = { windowMs: 60 * 1000, max: 30 }, slowMs = 300 }) {
   const file = libraryFile || path.join(dataDir, 'library', 'library.db');
   let db = null;
 
@@ -50,11 +51,11 @@ export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFil
   // قائمة الكتب وأعدادها لا تتغيّر إلا بإعادة بناء القاعدة (ثم إعادة تشغيل الخادم): تُحسب مرة واحدة
   // نسختان: المالك يرى الكتب الخاصّة (library/privacy.js)، والبقيّة لا
   const books = {};
-  app.get('/api/library/books', requireAccount, withDb((conn, req, res) => {
+  app.get(`${base}/books`, requireAccount, withDb((conn, req, res) => {
     const who = req.seesPrivate ? 'all' : 'public';
     if (!books[who]) {
       const hidden = req.seesPrivate ? new Set() : privateBookIds(conn).ids;
-      books[who] = { books: listBooks(conn).filter((b) => !hidden.has(Number(b.id))), sections: SECTIONS };
+      books[who] = { books: listBooks(conn).filter((b) => !hidden.has(Number(b.id))), sections };
     }
     revalidate(res).json(books[who]);
   }));
@@ -99,7 +100,7 @@ export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFil
     next();
   };
 
-  app.get('/api/library/search', requireAccount, throttle, withDb((conn, req, res) => {
+  app.get(`${base}/search`, requireAccount, throttle, withDb((conn, req, res) => {
     const asked = { ...params(req), limit: toInt(req.query.limit, 20, 1, 50), offset: toInt(req.query.offset, 0, 0, 10000), after: toInt(req.query.after, 0, 0, 1e9) };
     const p = scoped(conn, req, asked);
     if (!p) return res.json({ results: [], limit: asked.limit, offset: asked.offset });
@@ -107,7 +108,7 @@ export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFil
   }));
 
   // النتائج مجمّعة حسب الكتاب، مع عدد النتائج في كل كتاب (للوحة الكتب)
-  app.get('/api/library/grouped', requireAccount, throttle, withDb((conn, req, res) => {
+  app.get(`${base}/grouped`, requireAccount, throttle, withDb((conn, req, res) => {
     const p = scoped(conn, req, params(req));
     if (!p) return res.json({ groups: [], counts: {} });
     const hidden = req.seesPrivate ? null : privateBookIds(conn).ids;
@@ -119,7 +120,7 @@ export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFil
     }));
   }));
 
-  app.get('/api/library/passage/:id', requireAccount, withDb((conn, req, res) => {
+  app.get(`${base}/passage/:id`, requireAccount, withDb((conn, req, res) => {
     const id = toInt(req.params.id, 0, 0, 1e9);
     const passage = !req.seesPrivate && isPrivatePassage(conn, id) ? null : getPassage(conn, id);
     if (!passage) return res.status(404).json({ error: 'غير موجود' });
@@ -127,7 +128,7 @@ export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFil
   }));
 
   // «اقرأ من البداية»: أوّل مقطع والأبواب. الكتاب الخاصّ لا يُعرف لغيره
-  app.get('/api/library/book/:id/contents', requireAccount, withDb((conn, req, res) => {
+  app.get(`${base}/book/:id/contents`, requireAccount, withDb((conn, req, res) => {
     const id = toInt(req.params.id, 0, 0, 1e9);
     const hidden = !req.seesPrivate && privateBookIds(conn).ids.has(id);
     const r = hidden ? null : bookContents(conn, id);
@@ -136,14 +137,14 @@ export function registerLibraryRoutes(app, { requireAccount, dataDir, libraryFil
   }));
 
   // «اذهب إلى صفحة»: مدى الصفحات في كلّ مجلد، ثم المقطع الذي فيه الصفحة المطلوبة
-  app.get('/api/library/book/:id/pages', requireAccount, withDb((conn, req, res) => {
+  app.get(`${base}/book/:id/pages`, requireAccount, withDb((conn, req, res) => {
     const id = toInt(req.params.id, 0, 0, 1e9);
     const vols = !req.seesPrivate && privateBookIds(conn).ids.has(id) ? [] : pageRanges(conn, id);
     if (!vols.length) return res.status(404).json({ error: 'غير موجود' });
     revalidate(res).json({ vols });
   }));
 
-  app.get('/api/library/book/:id/at', requireAccount, withDb((conn, req, res) => {
+  app.get(`${base}/book/:id/at`, requireAccount, withDb((conn, req, res) => {
     const id = toInt(req.params.id, 0, 0, 1e9);
     const hidden = !req.seesPrivate && privateBookIds(conn).ids.has(id);
     const r = hidden ? null : passageAtPage(conn, id, toInt(req.query.vol, 0, 0, 10000), toInt(req.query.page, 1, 0, 1e6));

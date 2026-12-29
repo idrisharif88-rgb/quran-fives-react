@@ -10,7 +10,7 @@ import { createLimiter } from './rateLimit.js';
 // كل قطعة تُولَّد مرّة واحدة لكل صوت وتُحفظ؛ الاستهلاك يُكتب لكل حساب في الشهر (voice-usage-YYYY-MM.json).
 const MODEL_TTL = 24 * 60 * 60 * 1000;
 
-export function registerLibraryVoiceRoutes(app, { requireAccount, accounts, dataDir, library, booksKey, fetchImpl, limit = { windowMs: 60 * 1000, max: 20 } }) {
+export function registerLibraryVoiceRoutes(app, { base = '/api/library', requireAccount, accounts, dataDir, library, booksKey, fetchImpl, limit = { windowMs: 60 * 1000, max: 20 } }) {
   const voiceDir = path.join(dataDir, 'library', 'voice');
   const cache = createVoiceCache(voiceDir);
   const fresh = createLimiter(limit);
@@ -57,13 +57,13 @@ export function registerLibraryVoiceRoutes(app, { requireAccount, accounts, data
   }
 
   // القطع كما تُعرض وتُقرأ
-  app.get('/api/library/voice/:id', auth, async (req, res) => {
+  app.get(`${base}/voice/:id`, auth, async (req, res) => {
     const text = await passageText(req, res);
     if (text == null) return;
     res.set('Cache-Control', 'private, no-cache').json({ chunks: splitChunks(text), voices: VOICES, ready: Boolean(booksKey) });
   });
 
-  app.get('/api/library/voice/:id/:n', auth, async (req, res) => {
+  app.get(`${base}/voice/:id/:n`, auth, async (req, res) => {
     if (!booksKey) return res.status(503).json({ error: 'الصوت غير مفعّل على الخادم', code: 'voice-unavailable' });
     const voice = VOICES.includes(req.query.voice) ? req.query.voice : VOICES[0];
     const text = await passageText(req, res);

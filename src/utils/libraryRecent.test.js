@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { readRecent, rememberSearch, forgetSearches, clearSearches, LIBRARY_RECENT_KEY } from './libraryRecent';
+import { createRecent, libraryRecent, LIBRARY_RECENT_KEY } from './libraryRecent';
 import { SESSION_STORAGE_KEYS } from './deviceData';
+
+const { readRecent, rememberSearch, forgetSearches, clearSearches } = libraryRecent;
 
 const mem = new Map();
 globalThis.localStorage = {
@@ -27,6 +29,15 @@ describe('libraryRecent', () => {
   it('ignores empty text and broken storage', () => {
     localStorage.setItem(LIBRARY_RECENT_KEY, '{oops');
     expect(rememberSearch('  ')).toEqual([]);
+  });
+  it('two sections never share their searches', () => {
+    const other = createRecent('quran-fives-malazim-recent-v1');
+    rememberSearch('أ');
+    other.rememberSearch('ب');
+    expect(readRecent()).toEqual(['أ']);
+    expect(other.readRecent()).toEqual(['ب']);
+    expect(SESSION_STORAGE_KEYS).toContain('quran-fives-malazim-recent-v1');
+    expect(SESSION_STORAGE_KEYS).toContain('quran-fives-malazim-places-v1');
   });
   it('is wiped on sign-out', () => {
     expect(SESSION_STORAGE_KEYS).toContain(LIBRARY_RECENT_KEY);

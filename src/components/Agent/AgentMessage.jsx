@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { fetchLibraryPassage } from '../../utils/libraryApi';
+import { libraryApi } from '../../utils/libraryApi';
 import { copyText } from '../../utils/verseNoteShare';
 import { MicIcon, BookIcon, CopyIcon, RetryIcon } from './AgentIcons';
 
@@ -10,7 +10,7 @@ function PassageCard({ p }) {
   const open = async () => {
     if (full || state === 'loading') { setFull(null); return; }
     setState('loading');
-    try { setFull((await fetchLibraryPassage(p.id)).text); setState('idle'); } catch { setState('error'); }
+    try { setFull((await libraryApi.fetchLibraryPassage(p.id)).text); setState('idle'); } catch { setState('error'); }
   };
   return (
     <button type="button" className="agent-card agent-passage" onClick={open} aria-expanded={Boolean(full)}>
