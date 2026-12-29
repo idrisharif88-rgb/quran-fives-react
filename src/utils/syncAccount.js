@@ -45,7 +45,7 @@ export function readAccountStatus() {
   try {
     const saved = JSON.parse(localStorage.getItem(STATUS_KEY));
     if (!saved || saved.user !== readAccount()?.user) return null;
-    return { approved: Boolean(saved.approved), admin: Boolean(saved.admin), hifzCustomStart: Boolean(saved.hifzCustomStart), googleBackup: Boolean(saved.googleBackup), hifzExtraPortion: Boolean(saved.hifzExtraPortion), sectionSwitch: Boolean(saved.sectionSwitch), library: Boolean(saved.library), qummi: Boolean(saved.qummi), virtues: Boolean(saved.virtues), agent: Boolean(saved.agent), libraryVoice: Boolean(saved.libraryVoice), docs: Boolean(saved.docs), docsOcr: Boolean(saved.docsOcr), notebook: Boolean(saved.notebook), fiqh: Boolean(saved.fiqh), nightPrayer: Boolean(saved.nightPrayer), privateBooks: Boolean(saved.privateBooks) };
+    return { approved: Boolean(saved.approved), admin: Boolean(saved.admin), hifzCustomStart: Boolean(saved.hifzCustomStart), googleBackup: Boolean(saved.googleBackup), hifzExtraPortion: Boolean(saved.hifzExtraPortion), sectionSwitch: Boolean(saved.sectionSwitch), library: Boolean(saved.library), qummi: Boolean(saved.qummi), virtues: Boolean(saved.virtues), agent: Boolean(saved.agent), libraryVoice: Boolean(saved.libraryVoice), docs: Boolean(saved.docs), docsOcr: Boolean(saved.docsOcr), notebook: Boolean(saved.notebook), fiqh: Boolean(saved.fiqh), nightPrayer: Boolean(saved.nightPrayer), nuh: Boolean(saved.nuh), privateBooks: Boolean(saved.privateBooks) };
   } catch {
     return null;
   }
@@ -73,6 +73,7 @@ export function saveAccountStatus(status) {
         notebook: status.notebook,
         fiqh: status.fiqh,
         nightPrayer: status.nightPrayer,
+        nuh: status.nuh,
         privateBooks: status.privateBooks,
       }));
     }

@@ -160,6 +160,7 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
             }
         }, "AndroidApp");
         this.bridge.getWebView().addJavascriptInterface(new PhoneAlarm(this), "AndroidAlarm");   // منبّه القيام
+        this.bridge.getWebView().addJavascriptInterface(new AlertBridge(this), "AndroidAlerts");   // تنبيهات الأقسام
     }
 
     // مع edge-to-edge تصبح أشرطة النظام شفافة، فلوّن أيقوناتها بما يناسب خلفية الوضع
@@ -221,6 +222,13 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
             return true;
         }
         return super.dispatchKeyEvent(event);
+    }
+
+    // ضغط على تنبيه والتطبيق مفتوح: AlertBridge.takeOpen يقرأ القسم من آخر intent
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
     }
 
     @Override
