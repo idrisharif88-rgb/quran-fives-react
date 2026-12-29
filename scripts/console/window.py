@@ -115,9 +115,9 @@ class ConsoleWindow(Adw.ApplicationWindow):
             self.start(cmd)
             return
         dialog = Adw.AlertDialog(heading=f"{cmd.title}?",
-                                 body=f"{self.project.name}: this updates production from branch “{self.branch()}”.\nUsers see the change right away.")
+                                 body=cmd.confirm or f"{self.project.name}: this updates production from branch “{self.branch()}”.\nUsers see the change right away.")
         dialog.add_response("cancel", "Cancel")
-        dialog.add_response("deploy", "Deploy")
+        dialog.add_response("deploy", "Restart" if cmd.id == "restart" else "Deploy")
         dialog.set_response_appearance("deploy", Adw.ResponseAppearance.SUGGESTED)
         dialog.set_default_response("cancel")
         dialog.set_close_response("cancel")

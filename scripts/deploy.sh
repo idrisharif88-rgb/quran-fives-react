@@ -17,6 +17,8 @@ source .deploy.env
 ADB="${ADB:-$HOME/Android/Sdk/platform-tools/adb}"
 APP_ID="com.shoaib.quranfives"
 PM2_NAME="quran-sync"
+PM2_UNIT="pm2-root"
+: "${DAFTAR_URL:=https://shopbook.shahed.uk}"   # shares the droplet: checked after a restart
 WEB_FILES=(assets audio index.html sw.js manifest.webmanifest favicon.svg icons.svg pwa-192.png pwa-512.png)
 
 # ── Output ──────────────────────────────────────────────────────────────────
@@ -31,7 +33,7 @@ step() { printf '\n%s▸ %s%s\n' "$B$C" "$*" "$N"; }
 die()  { bad "$*"; exit 1; }
 
 # BatchMode: never prompt for a password — fail fast if the SSH key is missing
-remote() { ssh -o BatchMode=yes -o ConnectTimeout=10 "$SERVER" "$@"; }
+remote() { ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 "$SERVER" "$@"; }
 build_hash() { grep -o 'assets/index-[^"]*\.js' "$1" 2>/dev/null | head -1 || true; }
 live_hash()  { curl -fsS -m 10 "$SITE_URL/" 2>/dev/null | grep -o 'assets/index-[^"]*\.js' | head -1 || true; }
 app_version() { local f=android/app/build.gradle; echo "$(sed -n 's/^ *versionName "\(.*\)"/\1/p' $f) ($(sed -n 's/^ *versionCode \([0-9]*\)/\1/p' $f))"; }
@@ -219,10 +221,53 @@ cmd_merge() {
   ok "Local main is up to date"
 }
 
+# Restart the whole droplet: Fives, Daftar and everything else on it stop for a minute or two.
+# Nothing is restarted unless it is set to come back by itself; afterwards every service and
+# container that ran before must run again.
+running_now() { remote "systemctl list-units --type=service --state=running --no-legend --plain | awk '{print \$1}' | grep -vE '^(user@|serial-getty@|getty@|session|fwupd|packagekit|polkit|systemd-timedated|apt-|unattended)'; \
+  command -v docker >/dev/null && docker ps --format 'container {{.Names}}'; pm2 jlist 2>/dev/null | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{for(const p of JSON.parse(s))if(p.pm2_env.status===\"online\")console.log(\"pm2 \"+p.name)})'"; }
+boot_id() { remote "cat /proc/sys/kernel/random/boot_id" 2>/dev/null || true; }
+cmd_restart() {
+  local before after missing old new i wait="${RESTART_WAIT:-5}"
+  step "Check everything starts again by itself"
+  remote "for u in $PM2_UNIT nginx mysql; do systemctl is-enabled -q \$u || { echo \"  \$u does not start by itself\"; exit 1; }; done; \
+    systemctl is-enabled -q ssh.socket || systemctl is-enabled -q ssh || { echo '  SSH does not start by itself'; exit 1; }; \
+    pgrep -f '[b]ackup-data.sh|[u]nattended-upgrade\$|[d]pkg --' >/dev/null && { echo '  A backup or a system update is running'; exit 1; }; exit 0" \
+    || die "Not restarted — nothing was changed."
+  before=$(running_now | LC_ALL=C sort); old=$(boot_id)
+  grep -q "^pm2 $PM2_NAME$" <<<"$before" && [ -n "$old" ] || die "Could not read what is running — not restarted."
+  remote "pm2 save >/dev/null" || die "Could not save the app list — not restarted."
+  ok "$(wc -l <<<"$before") services will be checked afterwards"
+
+  step "Restart"
+  remote "systemctl reboot" >/dev/null 2>&1 || true   # the connection drops here
+  info "Fives and Daftar are offline for a minute or two"
+
+  step "Wait for the server"
+  new=""
+  for ((i = 0; i < 72; i++)); do
+    sleep "$wait"; new=$(boot_id)
+    [ -n "$new" ] && [ "$new" != "$old" ] && break
+    new=""
+  done
+  [ -n "$new" ] || die "Not back after 6 minutes — open the droplet's Console on DigitalOcean."
+  ok "Server is back"
+
+  step "Check every service"
+  for ((i = 0; i < 24; i++)); do
+    after=$(running_now 2>/dev/null | LC_ALL=C sort || true); missing=$(LC_ALL=C comm -23 <(echo "$before") <(echo "$after"))
+    [ -z "$missing" ] && curl -fsS -m 10 "$SYNC_URL/api/health" 2>/dev/null | grep -q '"ok":true' \
+      && curl -fsS -m 10 "$DAFTAR_URL/health" 2>/dev/null | grep -q '"status":"ok"' && { ok "Fives, Daftar and every service are running"; return; }
+    sleep "$wait"
+  done
+  [ -z "$missing" ] || { warn "Not running:"; sed 's/^/      /' <<<"$missing"; }
+  die "The server restarted, but something is not answering — run Status check."
+}
+
 cmd_logs() { step "Server log ($PM2_NAME)"; remote "pm2 logs $PM2_NAME --lines ${1:-60} --nostream"; }
 
 # ── Dispatch ────────────────────────────────────────────────────────────────
-COMMANDS=(health pull test server web release apk phone logs version merge)
+COMMANDS=(health pull test server web release apk phone logs version merge restart)
 MENU=(
   health  "Status check — server, website, monitoring, repo"
   pull    "Sync local copy from GitHub + install dependencies"
@@ -235,8 +280,9 @@ MENU=(
   logs    "Show recent server log"
   version "New version (code + name) and its pull request"
   merge   "Merge a pull request and update main"
+  restart "Restart the whole droplet, then check every service"
 )
-CONFIRM=" server web release "   # changes production: ask first in the menu
+CONFIRM=" server web release restart "   # changes production: ask first in the menu
 
 run() {
   local c="${1:-}"; shift || true
