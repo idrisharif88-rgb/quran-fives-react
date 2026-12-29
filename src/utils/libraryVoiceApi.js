@@ -20,6 +20,10 @@ async function request(base, path, signal) {
 }
 
 export const createVoiceApi = (base) => ({
+  /** يجهّز أوّل صوت المقطع التالي على السيرفر وفي ذاكرة الطلبات، فلا سكوت بين صفحتين. الخطأ يُتجاهل */
+  prepareVoice: (id, voice, signal) => request(base, String(id), signal).then((r) => r.json())
+    .then((plan) => (plan.chunks.length ? request(base, `${id}/0?voice=${encodeURIComponent(voice)}`, signal).then((r) => r.blob()) : null))
+    .catch(() => null),
   /** { chunks: [نصّ متّصل], voices: [..] } — القطع مجتمعةً هي نصّ المقطع كما هو */
   fetchVoicePlan: (id, signal) => request(base, String(id), signal).then((r) => r.json()),
   /** صوت قطعة واحدة → رابط blob (يُحرَّر بـ URL.revokeObjectURL) */

@@ -16,6 +16,27 @@ const STYLE = 'اقرأ النص التالي بالعربية الفصحى، ب
 // لا تُقطع آية ﴿…﴾ ولا زيادة المحقّق […] بين قطعتين (تُعرض بتنسيقها)
 const open = (t) => (t.split('﴿').length - t.split('﴾').length) + (t.split('[').length - t.split(']').length) > 0;
 
+// موضع قطع بين min وmax: بعد علامة وقف، وإلا عند مسافة؛ 0 = لا موضع
+function cutAt(text, min, max) {
+  const fits = (e) => e >= min && e <= max && !open(text.slice(0, e));
+  const ends = (re) => [...text.slice(0, max + 1).matchAll(re)].map((m) => m.index + m[0].length).filter(fits);
+  return ends(/[.!؟?؛;:،\n]+\s*/g)[0] ?? ends(/\s+/g).at(-1) ?? 0;
+}
+
+// القطعة تُسمع بعد أن تكتمل، فبداية المقطع قصيرة ليبدأ الصوت سريعاً، ثم أطول منها ريثما تجهز البقيّة.
+// بقيّة القطع كما كانت، فما حُفظ من صوتها يبقى صالحاً.
+function quickStart(first) {
+  const out = [];
+  let rest = first;
+  for (const [longerThan, min, max] of [[250, 60, 180], [450, 180, 350]]) {
+    const cut = rest.length > longerThan ? cutAt(rest, min, max) : 0;
+    if (!cut) break;
+    out.push(rest.slice(0, cut));
+    rest = rest.slice(cut);
+  }
+  return [...out, rest];
+}
+
 export function splitChunks(text) {
   const out = [];
   const paras = String(text).match(/[^\n]*(\n+|$)/g).filter(Boolean);
@@ -38,10 +59,11 @@ export function splitChunks(text) {
   }
   push();
   // قطعة بلا حروف (فراغ أو أسطر) تُضمّ إلى سابقتها
-  return out.reduce((acc, c) => {
+  const chunks = out.reduce((acc, c) => {
     if (acc.length && !/[\p{L}\p{N}]/u.test(c)) acc[acc.length - 1] += c; else acc.push(c);
     return acc;
   }, []);
+  return chunks.length ? [...quickStart(chunks[0]), ...chunks.slice(1)] : chunks;
 }
 
 /** ما يُقرأ: بلا أقواس المحقّق ولا أقواس الآيات */
