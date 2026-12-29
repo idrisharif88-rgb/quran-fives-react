@@ -1,4 +1,6 @@
-// «المظهر»: تلقائي (يتبع الهاتف) أو نهاري أو ليلي. إعداد هذا الجهاز وحده: لا يُزامَن ولا يُمسح عند الخروج.
+// «المظهر»: تلقائي (يتبع الهاتف) أو نهاري أو ليلي. تفضيل مزامَن؛ ما يصل من جهاز آخر يظهر عند الفتح التالي.
+import { loadStoredState, saveStoredState } from './persistence';
+
 const KEY = 'quran-fives-appearance-v1';
 export const APPEARANCES = [
   { id: 'auto', name: 'تلقائي' },
@@ -7,14 +9,10 @@ export const APPEARANCES = [
 ];
 
 export function readAppearance() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY));
-    return APPEARANCES.some((a) => a.id === saved) ? saved : 'auto';
-  } catch { return 'auto'; }
+  const saved = loadStoredState(KEY);
+  return APPEARANCES.some((a) => a.id === saved) ? saved : 'auto';
 }
 
-export function saveAppearance(id) {
-  try { localStorage.setItem(KEY, JSON.stringify(id)); } catch { /* يبقى لهذه الجلسة */ }
-}
+export const saveAppearance = (id) => saveStoredState(KEY, id);
 
 export const nightFor = (appearance, phoneIsDark) => (appearance === 'auto' ? phoneIsDark : appearance === 'night');

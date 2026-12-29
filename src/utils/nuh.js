@@ -40,7 +40,7 @@ export function lastNights(store, night, days = 14) {
 }
 
 // ─── التذكير ───
-// إعداد جهاز: التذكير، والاحتياطيّ الذي يرنّ إن لم تُقرأ
+// تفضيل مزامَن: التذكير، والاحتياطيّ الذي يرنّ إن لم تُقرأ
 export const NUH_TIMES_KEY = 'quran-fives-nuh-times-v1';
 export const NUH_TIMES = { reminder: '20:30', backup: '22:00' };
 export const NUH_CHANNELS = {

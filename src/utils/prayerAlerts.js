@@ -2,7 +2,7 @@ import { cityByName, DEFAULT_CITY } from '../constants/prayerCities';
 import { ADHAN_VOICES, ALERT_TONES, ALERT_TYPES, PRAYER_SLOTS } from '../constants/prayerSlots';
 import { cityDay, clockText, prayerTimes } from './sayeghTimes';
 
-// إعدادات «مواقيت الصلاة» وتنبيهاتها. منطق صرف. إعداد جهاز لا يُزامَن.
+// إعدادات «مواقيت الصلاة» وتنبيهاتها. منطق صرف. تُزامَن (PREFERENCE_KEYS).
 export const PRAYER_KEY = 'quran-fives-prayer-times-v1';
 const DAYS_AHEAD = 14;    // تُجدَّد عند كل فتح
 const BASE_ID = 9400;     // 9400–9679: 14 يوماً × 20

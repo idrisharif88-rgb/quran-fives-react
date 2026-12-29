@@ -3,12 +3,13 @@ import ActionSheet from '../SignOut/ActionSheet';
 import { CARD_STYLES, drawKhatmaCard } from '../../utils/khatmaCard';
 import { shareImageBlob } from '../../utils/shareBlob';
 import './KhatmaSheets.css';
+import { loadStoredState, saveStoredState } from '../../utils/persistence';
 
-const PREFS_KEY = 'quran-fives-khatma-card-v1';   // إعداد جهاز: آخر شكل اختاره
+const PREFS_KEY = 'quran-fives-khatma-card-v1';   // تفضيل مزامَن: آخر شكل اختاره
 const DEFAULTS = { style: 'green', showIntention: true, showTime: true };
 
 function readPrefs() {
-  try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(PREFS_KEY)) }; } catch { return DEFAULTS; }
+  return { ...DEFAULTS, ...loadStoredState(PREFS_KEY) };
 }
 
 function CheckRow({ label, checked, onChange }) {
@@ -46,7 +47,7 @@ export default function KhatmaShareSheet({ khatma, number, onClose }) {
   const change = (patch) => {
     const next = { ...prefs, ...patch };
     setPrefs(next);
-    try { localStorage.setItem(PREFS_KEY, JSON.stringify(next)); } catch { /* تجاهل */ }
+    saveStoredState(PREFS_KEY, next);
   };
 
   const share = async () => {

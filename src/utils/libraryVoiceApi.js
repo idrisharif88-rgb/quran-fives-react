@@ -1,11 +1,12 @@
 import { SYNC_URL } from './syncConfig';
 import { readAccount, authHeaders } from './syncAccount';
+import { loadStoredState, saveStoredState } from './persistence';
 import { canStreamSound, openSound } from './soundStream';
 
 // «استمع» في المكتبة (server/libraryVoiceRoutes.js): القطع، ثم صوت كل قطعة بصوت Gemini.
 // الخطأ يحمل kind: offline | locked | busy | unavailable | error
 const KIND_BY_STATUS = { 401: 'signin', 403: 'locked', 429: 'busy', 503: 'unavailable' };
-const VOICE_KEY = 'quran-fives-library-voice-v1';   // إعداد جهاز: الصوت المختار
+const VOICE_KEY = 'quran-fives-library-voice-v1';   // تفضيل مزامَن: الصوت المختار
 export const VOICE_NAMES = { Charon: 'صوت رجل', Kore: 'صوت امرأة' };
 
 async function request(base, path, signal) {
@@ -43,11 +44,15 @@ export const createVoiceApi = (base) => ({
 });
 
 export function readVoice() {
-  try { return localStorage.getItem(VOICE_KEY) || 'Charon'; } catch { return 'Charon'; }
+  const saved = loadStoredState(VOICE_KEY);
+  if (saved in VOICE_NAMES) return saved;
+  try {   // كان يُحفظ نصّاً مجرّداً لا JSON، فلا تراه المزامنة
+    const old = localStorage.getItem(VOICE_KEY);
+    if (old in VOICE_NAMES) { saveVoice(old); return old; }
+  } catch { /* التخزين غير متاح */ }
+  return 'Charon';
 }
-export function saveVoice(v) {
-  try { localStorage.setItem(VOICE_KEY, v); } catch { /* تجاهل */ }
-}
+export const saveVoice = (v) => saveStoredState(VOICE_KEY, v);
 
 export const VOICE_ERRORS = {
   offline: 'لا اتصال بالإنترنت',

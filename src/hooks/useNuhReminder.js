@@ -3,7 +3,6 @@ import { LOCAL_SYNC_EVENT } from '../utils/persistence';
 import { NUH_CHANNELS } from '../utils/nuh';
 import { createNuhScheduler } from '../utils/nuhSchedule';
 import { canAlert, createAlertChannel, setAlerts } from '../utils/phoneAlerts';
-import { NUH_TIMES_EVENT } from './useNuh';
 
 /**
  * يجدول تذكير الليلة ومنبّهها الاحتياطيّ على الهاتف: عند الفتح، والعلامة، والمزامنة، وتغيير الوقت.
@@ -15,11 +14,9 @@ export default function useNuhReminder(enabled) {
     if (!enabled) { setAlerts('nuh', []); return undefined; }
     Object.values(NUH_CHANNELS).forEach(createAlertChannel);
     const run = createNuhScheduler();
-    // الحفظ يسبق الحدث، لكنّ وقت التذكير يُكتب داخل setState: ننتظر دورة
-    const later = () => setTimeout(() => run(), 0);
+    const later = () => run();
     run();
     window.addEventListener(LOCAL_SYNC_EVENT, later);
-    window.addEventListener(NUH_TIMES_EVENT, later);
-    return () => { window.removeEventListener(LOCAL_SYNC_EVENT, later); window.removeEventListener(NUH_TIMES_EVENT, later); };
+    return () => { window.removeEventListener(LOCAL_SYNC_EVENT, later); };
   }, [enabled]);
 }

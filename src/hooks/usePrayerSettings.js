@@ -1,17 +1,13 @@
-import { useCallback, useState } from 'react';
-import { loadStoredState } from '../utils/persistence';
+import { useCallback } from 'react';
+import { loadStoredState, saveStoredState } from '../utils/persistence';
 import { normalizePrayer, PRAYER_KEY } from '../utils/prayerAlerts';
+import usePreference from './usePreference';
 
-export const PRAYER_EVENT = 'quran-fives-prayer-times';
+const load = () => normalizePrayer(loadStoredState(PRAYER_KEY));
 
-/** إعدادات «مواقيت الصلاة» على هذا الجهاز: { settings, update(تغيير) } */
+/** إعدادات «مواقيت الصلاة» (مزامَنة): { settings, update(تغيير) } */
 export default function usePrayerSettings() {
-  const [settings, setSettings] = useState(() => normalizePrayer(loadStoredState(PRAYER_KEY)));
-  const update = useCallback((patch) => {
-    const next = normalizePrayer({ ...settings, ...patch });
-    try { localStorage.setItem(PRAYER_KEY, JSON.stringify(next)); } catch { /* التخزين ممتلئ: يبقى التغيير لهذه الجلسة */ }
-    setSettings(next);
-    window.dispatchEvent(new Event(PRAYER_EVENT));
-  }, [settings]);
+  const settings = usePreference(PRAYER_KEY, load);
+  const update = useCallback((patch) => saveStoredState(PRAYER_KEY, normalizePrayer({ ...load(), ...patch })), []);
   return { settings, update };
 }
