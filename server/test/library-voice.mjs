@@ -57,6 +57,19 @@ test('القطع متّصلة وتغطّي النصّ كلّه', () => {
   assert.equal(speakable('قال ﴿الحمد لله﴾ [زيادة]'), 'قال الحمد لله زيادة');
 });
 
+test('بداية المقطع قصيرة ليبدأ الصوت سريعاً، وبقيّة القطع كما كانت', () => {
+  const text = 'قال الحكيم إنّ العلم نور يهتدي به الناس في حياتهم كلّها، '.repeat(40);
+  const c = splitChunks(text);
+  assert.equal(c.join(''), text);
+  assert.ok(c[0].length >= 60 && c[0].length <= 180, `${c[0].length}`);
+  assert.ok(c[1].length <= 350);
+  const noStops = splitChunks('كلمة '.repeat(120));   // بلا علامات وقف: عند مسافة
+  assert.ok(noStops[0].length <= 180 && noStops[0].endsWith(' '));
+  const verse = '﴿' + 'آية طويلة، '.repeat(40) + '﴾ ثم كلام بعدها';   // لا تُقطع الآية
+  assert.ok(splitChunks(verse)[0].includes('﴾'));
+  assert.deepEqual(splitChunks('نصّ قصير.'), ['نصّ قصير.']);
+});
+
 test('بلا إذن: 403 voice-off، وبالإذن تعمل', async () => {
   const r = await fetch(`${base}/api/library/voice/1`, { headers: reader });
   assert.equal(r.status, 403);

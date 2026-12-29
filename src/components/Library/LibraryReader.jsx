@@ -77,7 +77,7 @@ export default function LibraryReader({ id, query, onBack, canVoice = false, bac
     if (!r.exact) setNotice(`الصفحة ${r.asked} ضمن مقطع يبدأ في الصفحة ${r.page}`);
   };
   // آخر المقطع: يتابع في التالي، أو يتوقّف في آخر الكتاب
-  const voice = useLibraryVoice({ passageId: currentId, onFinished: () => { if (!passage?.nextId) return null; go(passage.nextId); return passage.nextId; } });
+  const voice = useLibraryVoice({ passageId: currentId, nextId: ready ? passage.nextId : null, onFinished: () => { if (!passage?.nextId) return null; go(passage.nextId); return passage.nextId; } });
   const showChunks = voice.open && voice.chunks && ready && voice.chunks.join('') === passage.text;
 
   return (

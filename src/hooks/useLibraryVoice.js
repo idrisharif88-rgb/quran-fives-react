@@ -2,13 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { readVoice, saveVoice } from '../utils/libraryVoiceApi';
 import { useShelf } from '../components/Library/libraryShelf';
 
-// مشغّل «استمع» في قارئ المكتبة: يجلب قطع المقطع، ويقرأ كل قطعة بصوت Gemini، ويجهّز التالية
-// أثناء قراءة الحالية. عند آخر قطعة يستدعي onFinished: القارئ ينتقل إلى التالي ويعيد رقمه فتتابع
+// مشغّل «استمع» في قارئ المكتبة: يجلب قطع المقطع، ويقرأ كل قطعة بصوت Gemini، ويجهّز قطعتين بعدها
+// (ثم أوّل المقطع التالي nextId) أثناء قراءة الحالية. عند آخر قطعة يستدعي onFinished: القارئ ينتقل إلى التالي ويعيد رقمه فتتابع
 // القراءة فيه، أو يعيد null في آخر الكتاب فيُغلق المشغّل.
 // status: idle | loading | playing | paused | error
 const SPEEDS = [1, 1.25, 1.5, 0.75];
 
-export default function useLibraryVoice({ passageId, onFinished }) {
+export default function useLibraryVoice({ passageId, nextId, onFinished }) {
   const { voice: voiceApi } = useShelf();
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState('idle');
@@ -21,9 +21,10 @@ export default function useLibraryVoice({ passageId, onFinished }) {
   const audioRef = useRef(null);
   const urls = useRef(new Map());        // رقم القطعة → رابط blob
   const ctrl = useRef(null);
-  const live = useRef({ passageId, chunks: null, cur: 0, voice, speed, onFinished, voiceApi });
+  const prepared = useRef('');           // المقطع التالي الذي جُهّز أوّله
+  const live = useRef({ passageId, chunks: null, cur: 0, voice, speed, nextId, onFinished, voiceApi });
   // آخر القيم لمستمعي الصوت (onended) والطلبات — تُحدَّث بعد كل عرض، قبل تأثير المقطع الجديد
-  useEffect(() => { Object.assign(live.current, { voice, speed, onFinished }); });
+  useEffect(() => { Object.assign(live.current, { voice, speed, nextId, onFinished }); });
 
   const audio = () => {
     if (!audioRef.current) audioRef.current = new Audio();
@@ -58,6 +59,14 @@ export default function useLibraryVoice({ passageId, onFinished }) {
     setStatus('error');
   };
 
+  const prepareNext = () => {
+    const { nextId: id, voice: v } = live.current;
+    const key = `${id}|${v}`;
+    if (!id || prepared.current === key) return;
+    prepared.current = key;
+    live.current.voiceApi.prepareVoice(id, v, ctrl.current.signal);
+  };
+
   const playAt = useCallback(async (n) => {
     const list = live.current.chunks;
     if (!list) return;
@@ -71,7 +80,9 @@ export default function useLibraryVoice({ passageId, onFinished }) {
     setStatus('loading');
     try {
       const signal = ctrl.current.signal;
-      const url = await chunkUrl(n);
+      const first = chunkUrl(n);
+      if (n + 1 < list.length) chunkUrl(n + 1);   // معها لا بعدها: الأولى قصيرة
+      const url = await first;
       if (signal.aborted) return;
       const a = audio();
       a.src = url;
@@ -79,7 +90,7 @@ export default function useLibraryVoice({ passageId, onFinished }) {
       a.onended = () => live.current.playAt(live.current.cur + 1);
       await a.play();
       setStatus('playing');
-      if (n + 1 < list.length) chunkUrl(n + 1);   // التالية تُجهَّز أثناء القراءة
+      if (n + 2 < list.length) chunkUrl(n + 2); else prepareNext();
     } catch (e) { fail(e); }
   }, []);
 
