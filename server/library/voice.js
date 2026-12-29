@@ -37,7 +37,8 @@ function quickStart(first) {
   return [...out, rest];
 }
 
-export function splitChunks(text) {
+/** quick: بداية قصيرة (التطبيق يطلبها بـ split=2)؛ التطبيقات الأقدم تبقى على تقسيمها، فصوتها المحفوظ عندها برقم القطعة */
+export function splitChunks(text, { quick = false } = {}) {
   const out = [];
   const paras = String(text).match(/[^\n]*(\n+|$)/g).filter(Boolean);
   let cur = '';
@@ -63,7 +64,7 @@ export function splitChunks(text) {
     if (acc.length && !/[\p{L}\p{N}]/u.test(c)) acc[acc.length - 1] += c; else acc.push(c);
     return acc;
   }, []);
-  return chunks.length ? [...quickStart(chunks[0]), ...chunks.slice(1)] : chunks;
+  return quick && chunks.length ? [...quickStart(chunks[0]), ...chunks.slice(1)] : chunks;
 }
 
 /** ما يُقرأ: بلا أقواس المحقّق ولا أقواس الآيات */

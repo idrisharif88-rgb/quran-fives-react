@@ -45,8 +45,8 @@ export default function useLibraryVoice({ passageId, nextId, onFinished }) {
 
   const chunkUrl = (n) => {
     if (!urls.current.has(n)) {
-      const { passageId: id, voice: v } = live.current;
-      const p = live.current.voiceApi.fetchVoiceChunk(id, n, v, ctrl.current.signal);
+      const { passageId: id, voice: v, chunks: list } = live.current;
+      const p = live.current.voiceApi.fetchVoiceChunk(id, n, v, list[n], ctrl.current.signal);
       p.catch(() => urls.current.delete(n));
       urls.current.set(n, p);
     }

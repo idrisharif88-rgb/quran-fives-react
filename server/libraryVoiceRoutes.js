@@ -56,11 +56,13 @@ export function registerLibraryVoiceRoutes(app, { base = '/api/library', require
     await fs.rename(file + '.tmp', file);
   }
 
+  const piecesOf = (req, text) => splitChunks(text, { quick: req.query.split === '2' });
+
   // القطع كما تُعرض وتُقرأ
   app.get(`${base}/voice/:id`, auth, async (req, res) => {
     const text = await passageText(req, res);
     if (text == null) return;
-    res.set('Cache-Control', 'private, no-cache').json({ chunks: splitChunks(text), voices: VOICES, ready: Boolean(booksKey) });
+    res.set('Cache-Control', 'private, no-cache').json({ chunks: piecesOf(req, text), voices: VOICES, ready: Boolean(booksKey) });
   });
 
   app.get(`${base}/voice/:id/:n`, auth, async (req, res) => {
@@ -68,7 +70,7 @@ export function registerLibraryVoiceRoutes(app, { base = '/api/library', require
     const voice = VOICES.includes(req.query.voice) ? req.query.voice : VOICES[0];
     const text = await passageText(req, res);
     if (text == null) return;
-    const chunk = splitChunks(text)[Number.parseInt(req.params.n, 10)];
+    const chunk = piecesOf(req, text)[Number.parseInt(req.params.n, 10)];
     if (chunk === undefined) return res.status(404).json({ error: 'غير موجود' });
     const key = cacheKey(voice, chunk);
     try {
