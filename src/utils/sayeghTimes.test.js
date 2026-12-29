@@ -62,6 +62,9 @@ describe('prayer alerts', () => {
     const s = normalizePrayer(null);
     expect(s.city).toBe('صنعاء');
     const { alerts, channels } = prayerSchedule(s, now);
+    // الرسالة: اسم الوقت وساعته بتوقيت المدينة، بلا اسم المدينة
+    for (const a of alerts) expect(a).toMatchObject({ card: true, text: clockText(a.at, cityByName(s.city).tz) });
+    expect(alerts[0].text).toMatch(/^\d{1,2}:\d{2}/);
     expect(channels.map((c) => c.id)).toEqual(['prayer-note-calm']);
     expect(alerts.every((a) => a.at > now && !a.exact)).toBe(true);
     expect(new Set(alerts.map((a) => a.id)).size).toBe(alerts.length);

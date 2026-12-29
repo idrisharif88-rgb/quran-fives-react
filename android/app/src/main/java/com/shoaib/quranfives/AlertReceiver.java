@@ -44,10 +44,13 @@ public class AlertReceiver extends BroadcastReceiver {
                 .setCategory(alert.optBoolean("exact") ? NotificationCompat.CATEGORY_ALARM : NotificationCompat.CATEGORY_REMINDER)
                 .setAutoCancel(true)
                 .setContentIntent(openApp(context, alert));
+        PendingIntent stop = null;
         if (alert.optBoolean("exact")) {
-            Intent stop = new Intent(context, AlertReceiver.class).setAction(STOP).putExtra("id", id);
-            builder.addAction(0, "إيقاف", PendingIntent.getBroadcast(context, id, stop, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+            Intent stopIntent = new Intent(context, AlertReceiver.class).setAction(STOP).putExtra("id", id);
+            stop = PendingIntent.getBroadcast(context, id, stopIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         }
+        if (alert.optBoolean("card")) AlertCard.apply(context, builder, alert.optString("title"), alert.optString("text"), stop);
+        else if (stop != null) builder.addAction(0, "إيقاف", stop);
         if (insistent) builder.setTimeoutAfter(RING_LIMIT);
         Notification notification = builder.build();
         if (insistent) notification.flags |= Notification.FLAG_INSISTENT;
