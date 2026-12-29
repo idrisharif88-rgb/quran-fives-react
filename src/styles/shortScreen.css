@@ -7,3 +7,20 @@
     min-height: max(300px, calc(62 * var(--vh)));
   }
 }
+
+/* العدّاد أفقياً (المالك، 2026-12-29): يبقى كما هو في الوضع العمودي وتُمرَّر الصفحة، بدل أن تنضغط
+   الدائرة ويتراكب الرقم وتختفي الأزرار. الدائرة بارتفاع الشاشة، وuseCounterInView يفتح عليها. */
+@media (orientation: landscape) and (max-height: 640px) {
+  .content-layout.night-counter-layout { flex: none; min-height: 0; overflow: visible !important; }
+  .night-counter-mode { flex: none; gap: 14px; }
+  .night-counter-screen { flex: none; height: calc(100 * var(--dvh)); }
+  .night-counter-circle {
+    width: calc(100 * var(--dvh) - 72px);
+    height: calc(100 * var(--dvh) - 72px);
+  }
+}
+
+/* النوافذ (ModalDialog) على شاشة قصيرة: يُمرَّر ما زاد عن ارتفاعها، وإلا اختفى آخرها («شاهدها الآن») */
+@media (max-height: 560px) {
+  .modal-body { overflow-y: auto; }
+}

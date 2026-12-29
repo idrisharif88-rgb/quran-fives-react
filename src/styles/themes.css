@@ -118,18 +118,18 @@ body[data-accent="yellow"]:not(.night-mode) #root {
   --app-accent-border: rgba(251, 146, 60, 0.35);
   --app-accent-ink: #fb923c;
   --app-icon-border: #1b222c;
-  --app-accent-deep: #9a3412;
   --app-accent-deep-hover: #b23c12;
   --app-accent-deep-soft: rgba(251, 146, 60, 0.2);
   --app-accent-deep-contrast: #ffffff;
-  --app-menu-grad-from: #ea7a35;
-  --app-menu-grad-to: #9a3412;
-  --app-save-grad-from: #9a3412;
-  --app-save-grad-to: #7c2d12;
 
   --counter-ring-color: var(--app-accent-ink);
   --sw-orange: #facc15;
   --sw-red: #f43f5e;
+  --app-accent-deep: #b8421a;
+  --app-menu-grad-from: var(--app-accent-deep);
+  --app-menu-grad-to: var(--app-accent-deep);
+  --app-save-grad-from: var(--app-accent-deep);
+  --app-save-grad-to: var(--app-accent-deep);
 }
 
 html:has(body[data-accent="orange"]:not(.night-mode)),
@@ -162,6 +162,11 @@ body[data-accent="orange"]:not(.night-mode) #root {
   --app-accent-shadow: rgba(122, 176, 255, 0.25);
   --app-accent-border: rgba(122, 176, 255, 0.35);
   --app-accent-ink: #7ab0ff;
+  --app-accent-deep: #385edd;
+  --app-menu-grad-from: var(--app-accent-deep);
+  --app-menu-grad-to: var(--app-accent-deep);
+  --app-save-grad-from: var(--app-accent-deep);
+  --app-save-grad-to: var(--app-accent-deep);
 }
 .app-container[data-accent="blue"] {
   --app-accent-deep: #1e40af;
@@ -200,6 +205,11 @@ body[data-accent="blue"]:not(.night-mode) #root {
   --app-accent-shadow: rgba(45, 212, 207, 0.25);
   --app-accent-border: rgba(45, 212, 207, 0.35);
   --app-accent-ink: #2dd4cf;
+  --app-accent-deep: #15756f;
+  --app-menu-grad-from: var(--app-accent-deep);
+  --app-menu-grad-to: var(--app-accent-deep);
+  --app-save-grad-from: var(--app-accent-deep);
+  --app-save-grad-to: var(--app-accent-deep);
 }
 .app-container[data-accent="teal"] {
   --app-accent-deep: #115e59;
@@ -238,6 +248,11 @@ body[data-accent="teal"]:not(.night-mode) #root {
   --app-accent-shadow: rgba(199, 155, 255, 0.25);
   --app-accent-border: rgba(199, 155, 255, 0.35);
   --app-accent-ink: #c79bff;
+  --app-accent-deep: #913bd8;
+  --app-menu-grad-from: var(--app-accent-deep);
+  --app-menu-grad-to: var(--app-accent-deep);
+  --app-save-grad-from: var(--app-accent-deep);
+  --app-save-grad-to: var(--app-accent-deep);
 }
 .app-container[data-accent="purple"] {
   --app-accent-deep: #6b21a8;
@@ -277,6 +292,11 @@ body[data-accent="purple"]:not(.night-mode) #root {
   --app-accent-shadow: rgba(255, 143, 192, 0.25);
   --app-accent-border: rgba(255, 143, 192, 0.35);
   --app-accent-ink: #ff8fc0;
+  --app-accent-deep: #c91d62;
+  --app-menu-grad-from: var(--app-accent-deep);
+  --app-menu-grad-to: var(--app-accent-deep);
+  --app-save-grad-from: var(--app-accent-deep);
+  --app-save-grad-to: var(--app-accent-deep);
 }
 .app-container[data-accent="pink"] {
   --app-accent-deep: #9d174d;
@@ -315,6 +335,11 @@ body[data-accent="pink"]:not(.night-mode) #root {
   --app-accent-shadow: rgba(182, 194, 209, 0.25);
   --app-accent-border: rgba(182, 194, 209, 0.35);
   --app-accent-ink: #b6c2d1;
+  --app-accent-deep: #546b8b;
+  --app-menu-grad-from: var(--app-accent-deep);
+  --app-menu-grad-to: var(--app-accent-deep);
+  --app-save-grad-from: var(--app-accent-deep);
+  --app-save-grad-to: var(--app-accent-deep);
 }
 .app-container[data-accent="graphite"] {
   --app-accent-deep: #334155;

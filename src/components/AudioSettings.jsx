@@ -105,7 +105,7 @@ const AudioSettings = ({ activeReciter, setActiveReciter, currentSurahNumber, on
             className="khmasiyat-quiz-btn danger" 
             onClick={handleClearCache}
             disabled={isDownloading}
-            style={{ width: '100%', backgroundColor: 'var(--app-danger)', color: 'white', borderColor: 'var(--app-danger)' }}
+            style={{ width: '100%', backgroundColor: 'var(--c-danger-fill)', color: 'white', borderColor: 'var(--c-danger-fill)' }}
           >
             تفريغ مساحة الصوتيات المحملة
           </button>

@@ -46,18 +46,27 @@ export function missedBefore(readSet, start, floor) {
 
 export const verseAt = (i) => ({ ...QURAN_VERSES[i], i });
 
-/** { 'YYYY-MM-DD': عدد }: آيات صفحة نُقرت بعد آخر ختمة ليوم نقرها، وغيرها لليوم */
-export function daysOf(from, to, pages, since, now = new Date()) {
-  const days = {};
+/** [[يوم، f، t]]: المدى مقسوماً على أيام قراءته. آيات صفحة نُقرت بعد آخر ختمة ليوم نقرها، وغيرها لليوم */
+export function dayParts(from, to, pages, since, now = new Date()) {
+  const parts = [];
   const today = dayKey(now);
   for (let page = pageOfVerse(QURAN_VERSES[from].s, QURAN_VERSES[from].a); ; page++) {
-    const verses = versesOnPage(page);
-    if (!verses.length || verses[0].i > to) return days;
-    const n = verses.filter((v) => v.i >= from && v.i <= to).length;
+    const verses = versesOnPage(page).filter((v) => v.i >= from);
+    if (!verses.length || verses[0].i > to) return parts;
     const at = pages?.[page];
     const day = at && at > (since || 0) && at <= now.getTime() ? dayKey(new Date(at)) : today;
-    if (n) days[day] = (days[day] || 0) + n;
+    const end = Math.min(to, verses[verses.length - 1].i);
+    const last = parts[parts.length - 1];
+    if (last?.[0] === day) last[2] = end;
+    else parts.push([day, verses[0].i, end]);
   }
+}
+
+/** { 'YYYY-MM-DD': عدد } من أجزاء dayParts */
+export function daysOf(...args) {
+  const days = {};
+  for (const [day, f, t] of dayParts(...args)) days[day] = (days[day] || 0) + t - f + 1;
+  return days;
 }
 
 /** «آية واحدة»، «آيتان»، «5 آيات»، «72 آية» */

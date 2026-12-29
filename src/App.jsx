@@ -1491,7 +1491,7 @@ function App() {
               <button
                 type="button"
                 className="night-counter-chip active"
-                style={{ flex: 1, margin: 0, background: 'var(--app-danger)', color: '#fff', border: 'none' }}
+                style={{ flex: 1, margin: 0, background: 'var(--c-danger-fill)', color: '#fff', border: 'none' }}
                 onClick={() => {
                   if (counterConfirm.type === 'reset') {
                     setNightCounters(prev => prev.map(counter => (counter.id === counterConfirm.id ? { ...counter, value: counterStart(counter) } : counter)));
@@ -1558,7 +1558,7 @@ function App() {
               <button
                 type="button"
                 className="night-counter-chip active"
-                style={{ flex: 1, margin: 0, background: 'var(--app-danger)', color: '#fff', border: 'none' }}
+                style={{ flex: 1, margin: 0, background: 'var(--c-danger-fill)', color: '#fff', border: 'none' }}
                 onClick={() => { if (window.AndroidApp && window.AndroidApp.finishApp) window.AndroidApp.finishApp(); else leaveSite(); }}
               >
                 خروج
@@ -1590,7 +1590,7 @@ function App() {
               <button
                 type="button"
                 className="night-counter-chip active"
-                style={{ flex: 1, margin: 0, background: 'var(--app-danger)', color: '#fff', border: 'none' }}
+                style={{ flex: 1, margin: 0, background: 'var(--c-danger-fill)', color: '#fff', border: 'none' }}
                 onClick={() => { moreTrail.leave(); handleStartFresh(); setIsResetConfirmOpen(false); }}
               >
                 إعادة تعيين
@@ -1782,7 +1782,7 @@ function App() {
           ) : (
           <VerseContent {...{
             SHARED_VERSE_GROUPS, SURAH_NAMES, SURAH_FIVES_ORDER,
-            viewMode, fontColor, fontWeight, sharedGroupIndex, fontSize, surahFivesSurahNumber,
+            viewMode, fontColor: resolvedFontColor, fontWeight, sharedGroupIndex, fontSize, surahFivesSurahNumber,
             surahFivesSurahName, clampedSurahFivesIndex, isPageStartsLoading, pageStartsError, isPageEndsLoading,
             pageEndsError, starredIndices, currentIndex, isKhRevealed, starredPages, currentPageIndex,
             isPageRevealed, starredPageEnds, currentPageEndIndex, isPageEndRevealed, currentVersesText,

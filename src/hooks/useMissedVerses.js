@@ -3,7 +3,7 @@ import { loadStoredState, saveStoredState } from '../utils/persistence';
 import { VERSES_READ_KEY, addDays, dayKey, normalizeRead } from '../utils/versesRead';
 import { READ_RANGES_KEY, addRange, normalizeRanges, removeRange } from '../utils/readRanges';
 import { KHATMA_PAGES_KEY, normalizePages } from '../utils/khatmaPages';
-import { daysOf, sectionFloor } from '../utils/missedVerses';
+import { dayParts, daysOf, sectionFloor } from '../utils/missedVerses';
 
 const pages = () => normalizePages(loadStoredState(KHATMA_PAGES_KEY));
 const ranges = () => normalizeRanges(loadStoredState(READ_RANGES_KEY));
@@ -22,7 +22,7 @@ export default function useMissedVerses(counter, since) {
   const count = useCallback((from, to) => {
     const days = daysOf(from, to, pages(), since);
     const id = `m${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-    saveStoredState(READ_RANGES_KEY, addRange(ranges(), from, to, Date.now(), id));
+    saveStoredState(READ_RANGES_KEY, addRange(ranges(), from, to, Date.now(), id, dayParts(from, to, pages(), since)));
     return { id, days, count: to - from + 1, today: changeDays(days, 1) };
   }, [since]);
   const undo = useCallback((saved) => {

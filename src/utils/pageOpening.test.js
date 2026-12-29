@@ -7,7 +7,8 @@ const nfc = (t) => t.normalize('NFC');
 
 describe('pageOpening', () => {
   it('gives the first three words of a page, without the basmala or pause marks', () => {
-    expect(pageOpening(2)).toBe(nfc('الم ذَٰلِكَ الْكِتَابُ'));          // «الم» قصيرة: تكمل من التالية
+    expect(pageOpening(2)).toBe('الم');          // قصيرة: تبقى وحدها، لا تُضمّ إليها التالية
+    expect(pageOpening(305)).toBe('كهيعص');
     expect(pageOpening(604).split(' ')).toHaveLength(3);
     expect(pageOpening(604).startsWith('قُلْ هُوَ ')).toBe(true);
     expect(pageOpening(187)).toBe(nfc('بَرَاءَةٌ مِنَ اللَّهِ'));

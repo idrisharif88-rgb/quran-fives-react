@@ -43,6 +43,15 @@ button.vr-row { cursor: pointer; }
 .vr-check { flex: none; width: 22px; height: 22px; border-radius: var(--r-sm); border: 2px solid var(--app-border-strong); display: inline-flex; align-items: center; justify-content: center; }
 .vr-check.is-on { border-color: var(--app-accent-deep); background: var(--app-accent-deep); color: var(--app-accent-deep-contrast); }
 .vr-history strong { color: var(--app-accent-ink); }
+/* من آية إلى آية: خطّ بين نقطة البدء ودائرة التوقّف (DayPlaces) */
+.vr-place { display: flex; align-items: center; gap: 12px; padding: 2px 14px 14px; text-align: start; }
+.vr-place i { position: relative; flex: none; align-self: stretch; width: 4px; margin: 14px 5px; background: var(--app-accent-ink); }
+.vr-place i::before, .vr-place i::after { content: ''; position: absolute; left: -5px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; background: var(--app-accent-ink); }
+.vr-place i::before { top: -7px; }
+.vr-place i::after { bottom: -7px; border: 3px solid var(--app-accent-ink); background: var(--app-surface); }
+.vr-place p { flex: 1; margin: 0; font-size: var(--fs-lg); line-height: 1.75; }
+.vr-place span { font-weight: 800; color: var(--app-muted); font-variant-numeric: tabular-nums; }
+.vr-no-places { margin: 0; padding: 0 14px 12px; font-size: var(--fs-sm); color: var(--app-muted); text-align: start; }
 .vr-empty { margin: 0; text-align: center; color: var(--app-muted); }
 
 .vr-link-btn { flex: none; height: 40px; padding: 0 12px; border: 0; border-radius: var(--r-xl); background: none; color: var(--app-accent-ink); font: inherit; font-size: var(--fs-md); font-weight: 700; cursor: pointer; }

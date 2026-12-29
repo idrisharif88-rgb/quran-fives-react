@@ -57,7 +57,7 @@
 }
 
 .notebook-btn.danger {
-  background: var(--app-danger);
+  background: var(--c-danger-fill);
   border-color: var(--app-danger);
   color: #ffffff;
 }

@@ -21,6 +21,8 @@ describe('app colours', () => {
     expect(contrast(token(day, '--app-accent-contrast'), token(day, '--app-accent'))).toBeGreaterThanOrEqual(4.5);
     expect(contrast(token(night, '--app-accent-ink'), '#151b22')).toBeGreaterThanOrEqual(4.5);
     expect(contrast(token(night, '--app-accent-contrast'), token(night, '--app-accent'))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token(night, '--app-accent-deep'), '#151b22')).toBeGreaterThanOrEqual(3);   // a filled button is seen on a night card
+    expect(contrast(token(night, '--app-accent-deep'), '#ffffff')).toBeGreaterThanOrEqual(4.5);   // and its white text is read
   });
 
   it('an unknown colour (from a newer version) falls back to green', () => {

@@ -68,7 +68,7 @@ body.night-mode #root {
   /* لون التطبيق حين يُستعمل نصّاً أو إطاراً فوق سطح فاتح.
      في الأخضر هو نفسه لون التطبيق، أمّا الذهبي فيلزمه تعتيم كي يُقرأ. */
   --app-accent-ink: darkgreen;
-  --app-accent-deep: #006400;
+  --app-accent-deep: darkgreen;
   --app-accent-deep-hover: #008000;
   --app-accent-deep-soft: rgba(0, 100, 0, 0.2);
   --app-accent-deep-contrast: #ffffff;
@@ -131,6 +131,7 @@ body.night-mode #root {
   --app-accent-strong: #1b8a4d;
   --app-accent-contrast: #0b1117;
   --app-accent-ink: #22a45d;
+  --app-accent-deep: #117a11;   /* ليلاً أفتح: يُرى على البطاقة (3:1) ويبقى الأبيض مقروءاً فوقه (4.5:1) */
   --app-accent-glow: rgba(34, 164, 93, 0.25);
   --app-accent-shadow: rgba(34, 164, 93, 0.25);
   --app-accent-border: rgba(34, 164, 93, 0.35);
