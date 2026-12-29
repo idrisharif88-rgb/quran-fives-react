@@ -10,6 +10,9 @@ export const setAlerts = (group, alerts) => bridge()?.setAlerts(group, JSON.stri
 /** { id, name, alarm, sound }: alarm يُسمع والهاتف صامت؛ sound ملفّ في res/raw أو '' لنغمة الهاتف */
 export const createAlertChannel = ({ id, name, alarm = false, sound = '' }) => bridge()?.createChannel(id, name, alarm, sound);
 
+/** ملفّ الصوت موجود في التطبيق المثبّت؟ */
+export const hasAlertSound = (sound) => bridge()?.hasSound?.(sound) === true;
+
 export const canExactAlarm = () => (canAlert() ? bridge().canExact() : true);
 export const askExactAlarm = () => bridge()?.askExact();
 

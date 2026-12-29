@@ -164,10 +164,18 @@ Establish a baseline first, scope checks to changed files, and grep for orphaned
 
 # Phone Alert Rules
 
-- **Timed alerts go through one native module** (`AlertScheduler`, `AlertReceiver`, `AlertBridge` = `window.AndroidAlerts`; JS `phoneAlerts.js`). Each section owns a group and replaces it whole; `[]` cancels it, and a section must do that when its permission is gone. Ids are unique across groups: 9100 hifz, 9200 Nuh, 9400 up for prayer times.
+- **Timed alerts go through one native module** (`AlertScheduler`, `AlertReceiver`, `AlertBridge` = `window.AndroidAlerts`; JS `phoneAlerts.js`). Each section owns a group and replaces it whole; `[]` cancels it, and a section must do that when its permission is gone. Ids are unique across groups: 9100 hifz, 9200 Nuh, 9400–9679 prayer times.
 - **`exact` alerts use `setAlarmClock`** (never delayed by Doze) and a channel on the alarm stream, so they sound with the phone on silent. `insistent` repeats the sound for up to 3 minutes. There is no foreground service on purpose: Play would ask for a declaration.
 - **A channel's sound cannot change after it is made**, so each sound is its own channel. `SCHEDULE_EXACT_ALARM` is in the manifest again (the owner's decision); Android 12+ users allow it once, and without it alerts still come, only later.
 - Tapping an alert opens its section (`open`, `useOpenedAlert`).
+
+# Prayer Times Rules
+
+- **«مواقيت الصلاة» is the owner's, and anyone given `prayerTimes`** (`components/PrayerTimes/`, 2026-12-29). Times of taqwimalsayegh.com, calculated on the phone (`sayeghTimes.js`, `moon.js`): the site has no API and the page must work offline. Checked against the site for Sanaa only (60 times on four dates, one day of the moon). Seconds are dropped, never rounded, like the site.
+- **`prayerTimes.js` is not this section.** It is an older approximation that sorts saved counter sessions (`sessions.js`); don't merge or change it. `unusedLegacy.css` still holds old `.prayer-*` rules, so this section's classes start with `pt-`.
+- A time that never comes (summer fajr in the north) is `null` and shows «—». Times use the city's zone and its summer time (`Intl`), not the phone's.
+- **Each time has its own alert** (`prayerAlerts.js`): adhan, alarm, notice or off, and its own tone; one muezzin for all. 14 days are scheduled, renewed on open, on a change and on return on a new day. The settings are a device setting (`quran-fives-prayer-times-v1`), and the website shows no bells.
+- **Adhans are files `res/raw/adhan_1`…`adhan_6`**, each cut to start at the first «الله أكبر». `hasSound` hides a voice with no file, and «أذان» itself while there is none. `raw/keep.xml` stops the release build from dropping sounds, which are only named in JS.
 
 # Page Starts Rules
 

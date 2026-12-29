@@ -11,6 +11,7 @@ export const MORE_MENU_ICON_FOR = {
   'إجازاتي': 'award',
   'قيام الليل': 'moon_star',
   'ورد سورة نوح': 'book_marked',
+  'مواقيت الصلاة': 'mosque_dome',
   'فقهيات': 'gavel',
   'دفتر التحديثات': 'notebook_pen',
   'سجل الأخطاء': 'bug',

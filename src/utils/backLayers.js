@@ -64,6 +64,7 @@ export function backLayers(ctx) {
     byRef('verses-read', ctx.versesReadBackRef),
     byRef('night-prayer', ctx.nightPrayerBackRef),
     byRef('nuh', ctx.nuhBackRef),
+    byRef('prayer', ctx.prayerBackRef),
     byRef('amulets', ctx.amuletsBackRef),
     byRef('virtues', ctx.virtuesBackRef),
     byRef('library', ctx.libraryBackRef),
