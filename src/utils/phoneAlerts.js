@@ -13,6 +13,12 @@ export const createAlertChannel = ({ id, name, alarm = false, sound = '' }) => b
 /** ملفّ الصوت موجود في التطبيق المثبّت؟ */
 export const hasAlertSound = (sound) => bridge()?.hasSound?.(sound) === true;
 
+/** سماع الصوت قبل اختياره (SoundPreview.java). النسخ الأقدم من التطبيق بلا هذا الزرّ */
+export const SOUND_END_EVENT = 'quran-fives-sound-end';
+export const canPlaySound = () => typeof bridge()?.playSound === 'function';
+export const playSound = (sound) => bridge()?.playSound?.(sound) === true;
+export const stopSound = () => bridge()?.stopSound?.();
+
 export const canExactAlarm = () => (canAlert() ? bridge().canExact() : true);
 export const askExactAlarm = () => bridge()?.askExact();
 

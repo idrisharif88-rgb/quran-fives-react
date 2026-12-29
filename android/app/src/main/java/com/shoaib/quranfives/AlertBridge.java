@@ -1,6 +1,5 @@
 package com.shoaib.quranfives;
 
-import android.app.Activity;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Intent;
@@ -11,14 +10,18 @@ import android.os.Build;
 import android.provider.Settings;
 import android.webkit.JavascriptInterface;
 
+import com.getcapacitor.BridgeActivity;
+
 import org.json.JSONException;
 
 /** جسر التنبيهات في الصفحة: window.AndroidAlerts (src/utils/phoneAlerts.js) */
 public class AlertBridge {
-    private final Activity activity;
+    private final BridgeActivity activity;
+    private final SoundPreview preview;
 
-    public AlertBridge(Activity activity) {
+    public AlertBridge(BridgeActivity activity) {
         this.activity = activity;
+        this.preview = new SoundPreview(activity.getApplicationContext(), () -> activity.getBridge().triggerWindowJSEvent("quran-fives-sound-end"));
     }
 
     /** يستبدل تنبيهات قسم كلّها ([] تلغيها) */
@@ -53,7 +56,24 @@ public class AlertBridge {
     /** هل في التطبيق ملفّ بهذا الاسم في res/raw؟ (الأذان لا يُعرض بلا ملفّه) */
     @JavascriptInterface
     public boolean hasSound(String sound) {
-        return activity.getResources().getIdentifier(sound, "raw", activity.getPackageName()) != 0;
+        return soundId(sound) != 0;
+    }
+
+    /** يُسمع الصوت مرّة قبل اختياره. حين ينتهي: الحدث quran-fives-sound-end */
+    @JavascriptInterface
+    public boolean playSound(String sound) {
+        int id = soundId(sound);
+        if (id != 0) activity.runOnUiThread(() -> preview.play(id));
+        return id != 0;
+    }
+
+    @JavascriptInterface
+    public void stopSound() {
+        activity.runOnUiThread(preview::stop);
+    }
+
+    private int soundId(String sound) {
+        return activity.getResources().getIdentifier(sound, "raw", activity.getPackageName());
     }
 
     @JavascriptInterface
