@@ -165,6 +165,7 @@ Establish a baseline first, scope checks to changed files, and grep for orphaned
 # Phone Alert Rules
 
 - **Timed alerts go through one native module** (`AlertScheduler`, `AlertReceiver`, `AlertBridge` = `window.AndroidAlerts`; JS `phoneAlerts.js`). Each section owns a group and replaces it whole; `[]` cancels it, and a section must do that when its permission is gone. Ids are unique across groups: 9100 hifz, 9200 Nuh, 9400–9679 prayer times.
+- **Never re-set a group on every `LOCAL_SYNC_EVENT`**: it fires on each counter tap, and 60 alarms block the screen. `nuhSchedule.js` re-sets only when the record, the times or the day changed.
 - **`exact` alerts use `setAlarmClock`** (never delayed by Doze) and a channel on the alarm stream, so they sound with the phone on silent. `insistent` repeats the sound for up to 3 minutes. There is no foreground service on purpose: Play would ask for a declaration.
 - **A channel's sound cannot change after it is made**, so each sound is its own channel. `SCHEDULE_EXACT_ALARM` is in the manifest again (the owner's decision); Android 12+ users allow it once, and without it alerts still come, only later.
 - Tapping an alert opens its section (`open`, `useOpenedAlert`).
