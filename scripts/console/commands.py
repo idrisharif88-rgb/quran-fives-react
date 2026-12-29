@@ -12,6 +12,7 @@ class Command:
     steps: int                # number of "▸" sections deploy.sh prints — drives the progress bar
     production: bool = False  # changes the live server or website: confirm first
     done: str = "Finished"
+    confirm: str = ""         # what the confirmation says, when it is not a deploy
     ask: str = ""             # "version" | "merge" | "flavor": the console asks for the arguments first; "notes": a dialog only
 
 
@@ -25,6 +26,8 @@ FIVES = [
         Command("server", "Deploy server", "Upload, install, restart and verify", "network-server-symbolic", 2, True, "Server deployed"),
         Command("web", "Deploy website", "Build, upload and verify — after the server", "web-browser-symbolic", 3, True, "Website deployed"),
         Command("release", "Deploy everything", "Server first, then the website", "send-to-symbolic", 5, True, "Release deployed"),
+        Command("restart", "Restart server", "The whole droplet; every service is checked after", "system-reboot-symbolic", 4, True, "Server restarted",
+                confirm="Fives, Daftar and everything else on the server go offline for a minute or two. Choose a quiet hour."),
     ]),
     ("Release", [
         Command("version", "New version", "Set versionCode and versionName, open its pull request", "software-update-available-symbolic", 2, done="Version pull request opened", ask="version"),

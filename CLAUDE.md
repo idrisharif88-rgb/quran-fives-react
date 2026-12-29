@@ -256,6 +256,7 @@ The APK must work with no network. Only recitation audio may hit the internet �
 
 - **The website never goes live before the server** (owner, 2026-12-28): `cmd_server` writes the deployed commit to `$SERVER_DIR/.deployed-commit`; `require_server_deployed` in `deploy.sh` stops `web` (exit 4) while newer commits touch `server/` (tests and .md excepted), and the console shows «Server first» with a «Deploy server» button.
 - Test: `python3 scripts/console/test_server_first.py`.
+- **«Restart server» restarts the whole droplet** (`cmd_restart`, owner 2026-12-29), which also carries Daftar, two other sites and the owner's VPN. It refuses unless pm2, nginx, MySQL and SSH start by themselves and no backup or update is running, then waits for a new boot id and compares every service and container with the list from before. Test: `python3 scripts/console/test_restart.py`.
 
 # Hijri Calendar Rules
 
