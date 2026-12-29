@@ -173,7 +173,9 @@ Establish a baseline first, scope checks to changed files, and grep for orphaned
 
 # Prayer Times Rules
 
-- **«مواقيت الصلاة» is the owner's, and anyone given `prayerTimes`** (`components/PrayerTimes/`, 2026-12-29). Times of taqwimalsayegh.com, calculated on the phone (`sayeghTimes.js`, `moon.js`): the site has no API and the page must work offline. Checked against the site for Sanaa only (60 times on four dates, one day of the moon). Seconds are dropped, never rounded, like the site.
+- **«مواقيت الصلاة» is the owner's, and anyone given `prayerTimes`** (`components/PrayerTimes/`, 2026-12-29). Times of taqwimalsayegh.com, calculated on the phone (`sayeghTimes.js`, `moon.js`): the site has no API and the page must work offline. Checked against the site for Sanaa only: 540 times on 36 days of 2026, 506 in the same minute and 34 one minute apart (under 10 s really).
+- **It is compared with the site every day** (owner, 2026-12-29; `scripts/prayer-check/`, `.github/workflows/prayer-times.yml`; console → «Prayer times check»): more than a minute apart, or a site that cannot be read, fails and GitHub mails the owner. Sanaa only, the owner's choice. The moon is shown but never fails. The site repeats the first day within a session and answers 2026 only for now, so each day is a new session and the page's own date is checked.
+- Seconds are dropped, never rounded, like the site.
 - **`prayerTimes.js` is not this section.** It is an older approximation that sorts saved counter sessions (`sessions.js`); don't merge or change it. `unusedLegacy.css` still holds old `.prayer-*` rules, so this section's classes start with `pt-`.
 - A time that never comes (summer fajr in the north) is `null` and shows «—». Times use the city's zone and its summer time (`Intl`), not the phone's.
 - **The alert's message is a green card** (`AlertCard.java`, `alert_card_small/large.xml`; owner chose ب, 2026-12-29): the time's name in bold Tajawal and its clock under it (drawn as an image: Samsung ignores app fonts in notifications), never the city or the word «مواقيت». Only alerts with `card: true` get it.

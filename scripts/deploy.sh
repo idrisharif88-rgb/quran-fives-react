@@ -266,8 +266,15 @@ cmd_restart() {
 
 cmd_logs() { step "Server log ($PM2_NAME)"; remote "pm2 logs $PM2_NAME --lines ${1:-60} --nostream"; }
 
+# Today's times in Sanaa beside taqwimalsayegh.com's (also daily on GitHub: prayer-times.yml)
+cmd_prayer() {
+  step "Prayer times: app and site"
+  node scripts/prayer-check/check.mjs "$@" || die "Not equal to the site — see above"
+  ok "The app agrees with the site"
+}
+
 # ── Dispatch ────────────────────────────────────────────────────────────────
-COMMANDS=(health pull test server web release apk phone logs version merge restart)
+COMMANDS=(health pull test server web release apk phone logs version merge restart prayer)
 MENU=(
   health  "Status check — server, website, monitoring, repo"
   pull    "Sync local copy from GitHub + install dependencies"
@@ -278,6 +285,7 @@ MENU=(
   apk     "Prepare Android release — opens Android Studio"
   phone   "Install test build on connected phone"
   logs    "Show recent server log"
+  prayer  "Compare today's prayer times with the site"
   version "New version (code + name) and its pull request"
   merge   "Merge a pull request and update main"
   restart "Restart the whole droplet, then check every service"
