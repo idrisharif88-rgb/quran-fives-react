@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { createDataCrypto } from './dataCrypto.js';
 
 // الاسم بصيغته الموحّدة: «Ahmad» و« ahmad » حساب واحد
@@ -36,7 +36,8 @@ export function createStore(dataDir, subdir = 'users', crypto = createDataCrypto
   async function write(key, name, record) {
     const file = fileOf(key, name);
     await fs.mkdir(path.dirname(file), { recursive: true });
-    const tmp = file + '.tmp';
+    // اسم مؤقت لكل كتابة: طلبان معاً على الاسم نفسه كان ثانيهما يفشل (ENOENT) فيردّ الخادم 500
+    const tmp = `${file}.${randomUUID()}.tmp`;
     await fs.writeFile(tmp, crypto.seal(record), 'utf8');
     await fs.rename(tmp, file);
   }
