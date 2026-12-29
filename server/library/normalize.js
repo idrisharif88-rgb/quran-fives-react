@@ -21,7 +21,7 @@ export function indexText(s) {
 
 // كلمة البحث → استعلام FTS5 آمن: كل كلمة وصيغها بين علامتي تنصيص يجمعها OR، و AND بين الكلمات،
 // وآخر كلمة بحرف البادئة (*) ليعمل البحث أثناء الكتابة.
-const queryWords = (q) => indexText(q).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+export const queryWords = (q) => indexText(q).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 export const MIN_LETTERS = 2;
 
 // exact: العبارة كما هي — الكلمات متتالية بلا سوابق ولا بادئة

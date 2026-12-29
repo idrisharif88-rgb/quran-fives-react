@@ -10,11 +10,12 @@ const KIND_BY_STATUS = { 401: 'signin', 403: 'pending', 429: 'busy', 503: 'unava
 const MAX_CACHED = 150;
 
 // كلمة البحث والكتب المختارة وطريقة البحث → معاملات الطلب
-const queryOf = (q, { bookIds = [], exact = false, order = 'rank' } = {}, extra = {}) => {
+const queryOf = (q, { bookIds = [], exact = false, order = 'rank', loose = false } = {}, extra = {}) => {
   const params = new URLSearchParams({ q, ...extra });
   if (bookIds.length) params.set('books', bookIds.join(','));
   if (exact) params.set('exact', '1');
   if (order === 'book') params.set('order', 'book');
+  if (loose) params.set('loose', '1');   // الصفحات التي فيها أكثر الكلمات
   return params;
 };
 
@@ -56,7 +57,7 @@ export function createLibraryApi(base) {
     return get(`search?${queryOf(q, opts, extra)}`, signal).then((r) => r.results);
   };
 
-  // { groups: [{ bookId, book, count, hits }], counts: { [bookId]: n } }
+  // { groups: [{ bookId, book, count, hits }], counts: { [bookId]: n }, hint?: { suggest } | { nearest } }
   const fetchLibraryGrouped = (q, opts = {}, signal) => get(`grouped?${queryOf(q, opts)}`, signal);
 
   // المقاطع في ذاكرة الجلسة: الرجوع إلى مقطع مقروء فوريّ، والتالي يُجلب قبل أن يُطلب.

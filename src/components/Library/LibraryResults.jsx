@@ -1,5 +1,6 @@
 import { counted, COUNTED } from '../../utils/libraryText';
 import LibraryHit from './LibraryHit';
+import LibraryRescue from './LibraryRescue';
 
 // النتائج: طريقة البحث، الكتب المختارة كوسوم تُزال، الملخص والترتيب،
 // ثم النتائج مجمّعة حسب الكتاب — أو قائمة كتاب واحد بصفحاتها
@@ -29,7 +30,8 @@ export default function LibraryResults({ s, onOpen }) {
           الترتيب: {s.order === 'rank' ? 'الأقرب' : 'ترتيب الكتاب'}
         </button>
       </div>
-
+      <LibraryRescue hint={s.hint} onSuggest={s.setQuery} onNearest={s.showNearest} />
+      {s.loose && s.total > 0 && <p className="library-hint">لا صفحة فيها كلّ الكلمات. هذه الأقرب:</p>}
 
       {s.single ? (
         <div className="library-list">

@@ -78,3 +78,17 @@ test('searches stay inside their section', async () => {
   assert.equal(r.groups.length, 2);
   assert.equal((await get(`/api/library/grouped?q=${q('الصبر')}`, owner)).json.groups.length, 0);
 });
+
+test('no results: a typo gets a suggestion, scattered words get the nearest pages', async () => {
+  const grouped = async (s, more = '') => (await get(`/api/malazim/grouped?q=${q(s)}${more}`, owner)).json;
+  assert.deepEqual((await grouped('الصبز')).hint, { suggest: 'الصبر' });
+  assert.deepEqual((await grouped('كلام عن الصبز')).hint, { suggest: 'كلام عن الصبر' });
+  assert.equal((await grouped('الصبر')).hint, undefined);
+  assert.deepEqual((await grouped('قققققق')).hint, {});
+  assert.equal((await grouped('الصبز', '&exact=1')).hint, undefined);
+  assert.deepEqual((await grouped('ثانية بداية الثالث')).hint, { nearest: true });
+  const near = await grouped('ثانية بداية الثالث', '&loose=1');
+  assert.deepEqual(near.groups.map((g) => g.hits[0].chapter), ['الدرس الثالث']);   // فيه كلمتان من ثلاث
+  const { results } = (await get(`/api/malazim/search?q=${q('ثانية بداية الثالث')}&loose=1&books=${near.groups[0].bookId}`, owner)).json;
+  assert.equal(results.length, 1);
+});

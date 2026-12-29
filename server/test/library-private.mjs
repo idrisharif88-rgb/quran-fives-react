@@ -90,3 +90,10 @@ test('a local book whose URI is exactly its sources key gets its section', async
   assert.equal(bookInfo('Local.MasharicMawt.Word', 'x').section, 'mine');
   assert.equal(bookInfo('Local.Unknown', 'x').section, 'other');
 });
+
+test('«هل تقصد؟» لا يكشف كلمة في الكتاب الخاصّ لغير المالك', async () => {
+  const hint = async (w, who) => (await get(`/api/library/grouped?q=${q(w)}`, who)).json.hint;
+  assert.deepEqual(await hint('رداغ', owner), { suggest: 'رداع' });
+  assert.deepEqual(await hint('رداغ', reader), {});
+  assert.deepEqual(await hint('المدبنة', reader), { suggest: 'المدينة' });
+});
