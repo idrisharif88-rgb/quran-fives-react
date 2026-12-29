@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { fetchLibraryPassage, peekPassage, prefetchPassage } from '../../utils/libraryApi';
 import { savePlace } from '../../utils/libraryPlaces';
 import { placeLabel } from '../../utils/libraryText';
@@ -9,10 +9,14 @@ import LibrarySource from './LibrarySource';
 import LibraryVoicePlayer, { PlayIcon } from './LibraryVoicePlayer';
 import LibraryGoToPage from './LibraryGoToPage';
 import useLibraryVoice from '../../hooks/useLibraryVoice';
+import useSwipePages from '../../hooks/useSwipePages';
+import { markSwipeHint, swipeHintSeen } from '../../utils/swipeHint';
+import './LibraryReader.css';
 
 // قراءة المقطع كاملاً مع مسار الباب والمصدر، والتنقّل إلى السابق والتالي
 // canVoice: «استمع» بصوت Gemini (إذن libraryVoice) — ▶ وسط الشريط السفلي، والمشغّل يحلّ محلّه
 // كلّ مقطع يُفتح يُحفظ موضعاً لكتابه («تابع القراءة»)، والمجاور يُجلب مسبقاً فيُفتح فوراً.
+// السحب إلى اليمين = التالي، وإلى اليسار = السابق (كبطاقة الخماسيات)، والأسهم باقية في الأسفل.
 // شارة الصفحة تفتح «اذهب إلى صفحة»؛ backRef: زرّ الرجوع يغلق الورقة أوّلاً
 export default function LibraryReader({ id, query, onBack, canVoice = false, backRef }) {
   const [currentId, setCurrentId] = useState(id);
@@ -29,8 +33,22 @@ export default function LibraryReader({ id, query, onBack, canVoice = false, bac
   }, [currentId, attempt]);
 
   const go = (target) => { if (target) { setPassage(peekPassage(target)); setError(null); setCurrentId(target); } };
+  const [hint, setHint] = useState(() => !swipeHintSeen());
+  const topRef = useRef(null);
+  const shownRef = useRef(currentId);
+  // مقطع جديد يُقرأ من أوّله، لا من حيث وقف التمرير في الذي قبله
+  useEffect(() => {
+    if (shownRef.current === currentId) return;
+    shownRef.current = currentId;
+    topRef.current?.parentElement?.scrollTo(0, 0);
+  }, [currentId]);
   const retry = () => { setError(null); setAttempt((n) => n + 1); };
   const ready = passage && passage.id === currentId;
+
+  const pageRef = useSwipePages({
+    can: { next: Boolean(ready && passage.nextId), prev: Boolean(ready && passage.prevId) },
+    onGo: (side) => { markSwipeHint(); setHint(false); go(side === 'next' ? passage.nextId : passage.prevId); },
+  });
 
   // الموضع، ثم التالي ومن بعده والسابق في الخلفية
   useEffect(() => {
@@ -63,12 +81,13 @@ export default function LibraryReader({ id, query, onBack, canVoice = false, bac
   const showChunks = voice.open && voice.chunks && ready && voice.chunks.join('') === passage.text;
 
   return (
-    <div className="library-screen">
+    <div className="library-screen library-reader" ref={topRef}>
       <div className="library-top">
         <h2>{passage?.book || 'المكتبة'}</h2>
         <button type="button" className="library-icon" onClick={onBack} aria-label="رجوع إلى النتائج"><BackIcon /></button>
       </div>
 
+      <div className="library-page" ref={pageRef}>
       {error && <LibraryStatus kind={error} onRetry={retry} />}
       {!error && !ready && <p className="library-hint">جارٍ التحميل…</p>}
 
@@ -94,6 +113,8 @@ export default function LibraryReader({ id, query, onBack, canVoice = false, bac
           <LibrarySource passage={passage} />
         </>
       )}
+      </div>
+      {hint && ready && (passage.nextId || passage.prevId) && <div className="library-swipe-hint">اسحب للتنقّل</div>}
 
       {voice.open ? <LibraryVoicePlayer voice={voice} /> : (
       <div className="library-nav">
