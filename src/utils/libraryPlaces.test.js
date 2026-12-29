@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // بيئة node: تخزين بسيط في الذاكرة
 const mem = new Map();
 globalThis.localStorage = {
@@ -54,5 +54,32 @@ describe('libraryPlaces', () => {
     expect(progressOf({ pos: 38, total: 100 })).toBe(38);
     expect(progressOf({ pos: 1, total: 1000 })).toBe(2);
     expect(progressOf({})).toBe(null);
+  });
+});
+
+describe('إعلان الموضع للمزامنة', () => {
+  const events = [];
+  beforeEach(() => {
+    localStorage.clear();
+    events.length = 0;
+    vi.useFakeTimers();
+    vi.stubGlobal('window', { dispatchEvent: (e) => events.push(e.type) });
+  });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  it('تقليب سريع: يُكتب كل موضع فوراً ويُعلَن مرّة واحدة بعد الهدوء', () => {
+    for (let id = 1; id <= 10; id++) { savePlace(passage(id, 'A')); vi.advanceTimersByTime(300); }
+    expect(readPlaces().A.passageId).toBe(10);
+    expect(events).toHaveLength(0);
+    vi.advanceTimersByTime(3000);
+    expect(events).toHaveLength(1);
+  });
+
+  it('حذف موضع يُعلَن فوراً', () => {
+    savePlace(passage(1, 'A'));
+    forgetPlace('A');
+    expect(events).toHaveLength(1);
+    vi.advanceTimersByTime(3000);
+    expect(events).toHaveLength(1);
   });
 });

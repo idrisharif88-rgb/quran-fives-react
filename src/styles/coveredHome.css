@@ -1,0 +1,10 @@
+/* الرئيسية تبقى تحت الشاشة المفتوحة. حركاتها (لمعان البطاقة وشريط النصّ) تقف ما دامت مغطّاة:
+   كانت تشغل اللوحيّ وراء قارئ المكتبة فيبطؤ تقليب الصفحات (المالك، 2026-12-29).
+   القائمة نفسها في skins.css (coveredHome.test.js يقارنهما). */
+body:has(:is(
+  .app-page, .more-page, .admin-page, .agent-overlay, .extra-fives-page, .cs-page, .library-overlay, .np-page, .nuh-page, .pt-page,
+  .section-choice, .section-cover, .notebook-overlay, .vr-page, .virtues-page, .hifz-fives, .hifz-screen,
+  .ijazat-screen, .mushaf-reader, .verse-note-window, .welcome-screen, .hifz-listen, .audio-settings-card, .quran-search-card, .review-sheet
+)) :is(.verse-card.is-shine, .marquee-text) {
+  animation-play-state: paused;
+}
