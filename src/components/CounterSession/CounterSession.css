@@ -8,6 +8,8 @@
   border-radius: var(--r-xl) var(--r-xl) 0 0; background: var(--app-surface); color: var(--app-text);
   animation: cs-sheet-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+/* على شاشة قصيرة (الهاتف أفقياً) تُمرَّر الورقة، ولا تنضغط أزرارها */
+.cs-sheet > * { flex-shrink: 0; }
 @keyframes cs-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
 .cs-handle { align-self: center; width: 40px; height: 4px; border-radius: var(--r-xs); background: var(--app-border-strong); }
 .cs-title { margin: 0; font-size: var(--fs-2xl); font-weight: 800; color: var(--app-text-strong); }

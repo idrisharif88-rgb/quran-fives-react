@@ -1,6 +1,5 @@
 package com.shoaib.quranfives;
 
-import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.webkit.ValueCallback;
@@ -57,12 +56,8 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
         }
         super.onCreate(savedInstanceState);
 
-        // الاتجاه: لا قيد في الـ manifest (Google Play: أندرويد 16 يتجاهله على اللوحيّات والقابلة
-        // للطيّ وينبّه عليه). الهاتف يبقى عموديّاً من هنا كما كان، واللوحيّ يدور بحرّية.
-        // configChanges يشمل orientation|screenSize، فالدوران لا يعيد إنشاء الشاشة ولا يضيع شيء.
-        if (!largeScreen) {
-            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
-        }
+        // الاتجاه: لا قيد هنا ولا في الـ manifest (المالك، 2026-12-29: الهاتف يدور كاللوحيّ)، فيتبع
+        // «التدوير التلقائي» في الهاتف. configChanges يشمل orientation|screenSize، فلا يضيع شيء بالدوران.
 
         // إصلاح الشريط الأسود أسفل WebView (inset مزدوج لشريط التنقّل):
         // يملأ WebView الشاشة كاملة (edge-to-edge) فلا يبقى شريط أسود/أبيض.
