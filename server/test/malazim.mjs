@@ -67,6 +67,12 @@ test('series are books, lessons are chapters, pages are passages', async () => {
   assert.equal((await get('/api/malazim/voice/1', owner)).json.chunks.join(''), p.text);
 });
 
+test('a lesson is found by its name, on its first page only', async () => {
+  const { results } = (await get(`/api/malazim/search?q=${q('السلسلة الأولى الدرس الثالث')}`, owner)).json;
+  assert.deepEqual(results.map((r) => r.chapter), ['الدرس الثالث']);
+  assert.ok(!results[0].snippet.includes('السلسلة'));   // يُبحث به ولا يُعرض
+});
+
 test('searches stay inside their section', async () => {
   const r = (await get(`/api/malazim/grouped?q=${q('الصبر')}`, owner)).json;
   assert.equal(r.groups.length, 2);

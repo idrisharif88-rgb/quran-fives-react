@@ -22,7 +22,7 @@ export function addBook(db, raw, options) {
   return addParsed(db, parseOpenITI(raw), options);
 }
 
-/** كتاب مقروء: { meta, chapters, pages, passages } كما يعيدها parseOpenITI (build-malazim.js يبنيها من JSON) */
+/** كتاب مقروء: { meta, chapters, pages, passages } كما يعيدها parseOpenITI (build-malazim.js يبنيها من JSON). passage.also: كلمات يُبحث بها ولا تُعرض */
 export function addParsed(db, { meta, chapters, pages, passages }, { source = DEFAULT_SOURCE, uri: givenUri, fts = 'rebuild' } = {}) {
   const headerUri = (meta['000.BookURI'] || '').replace(/^#/, '');
   const uri = givenUri || (headerUri && headerUri !== 'NOCODE' ? headerUri : '') || meta['030.LibURI'];
@@ -50,7 +50,7 @@ export function addParsed(db, { meta, chapters, pages, passages }, { source = DE
     for (const p of pages) pgIds.set(p.id, insPg.run(bookId, p.vol, p.page).lastInsertRowid);
     const insPs = db.prepare('INSERT INTO passage(book_id,chapter_id,page_id,seq,text,text_norm) VALUES(?,?,?,?,?,?)');
     passages.forEach((p, i) => insPs.run(bookId, p.chapter ? chIds.get(p.chapter) : null,
-      p.page ? pgIds.get(p.page) : null, i + 1, p.text, indexText(p.text)));
+      p.page ? pgIds.get(p.page) : null, i + 1, p.text, indexText(p.also ? `${p.also}\n${p.text}` : p.text)));
     if (fts === 'incremental') {
       db.prepare('INSERT INTO passage_fts(rowid, text_norm) SELECT id, text_norm FROM passage WHERE book_id=?').run(bookId);
     }
