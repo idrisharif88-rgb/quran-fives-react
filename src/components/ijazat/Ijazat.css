@@ -168,7 +168,7 @@
 
 .ijaza-btn.danger {
   border-color: transparent;
-  background: var(--app-danger);
+  background: var(--c-danger-fill);
   color: #ffffff;
 }
 

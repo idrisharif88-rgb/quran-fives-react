@@ -25,6 +25,8 @@
 .np-answers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .np-answer { min-height: 58px; padding: 4px; border: 1px solid var(--app-border-strong); border-radius: var(--r-lg); background: var(--app-surface-2); color: var(--app-text); font-size: var(--fs-md); font-weight: 700; line-height: 1.25; }
 .np-answer.is-prayed[aria-pressed="true"], .np-day.is-prayed { background: var(--app-accent-deep); border-color: var(--app-accent-deep); color: var(--app-accent-deep-contrast); }
+/* ليلاً: أخضر بحلقة بيضاء مهما كان لون التطبيق (المالك، 2026-12-29): بنّي النمر على الأسود لم يكن يُرى */
+.night-mode .np-answer.is-prayed[aria-pressed="true"], .night-mode .np-day.is-prayed { background: var(--c-done); border: 2px solid var(--c-done-ink); color: var(--c-done-ink); }
 .np-answer.is-qada[aria-pressed="true"], .np-day.is-qada { background: var(--c-makeup); border-color: var(--c-makeup); color: var(--c-makeup-ink); }
 .np-answer.is-missed[aria-pressed="true"] { background: var(--app-muted); border-color: var(--app-muted); color: var(--app-surface); }
 

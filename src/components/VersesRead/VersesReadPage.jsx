@@ -11,11 +11,11 @@ import UndoBar from './UndoBar';
 import { BACK, CLOSE, MORE, TRASH } from './icons';
 import './VersesReadPage.css';
 
-// «الآيات المقروءة» (المالك، 2026-12-06): بطاقة مطويّة تنفتح على التفاصيل وسجلّ الأيام.
+// «الآيات المقروءة» (المالك، 2026-12-06): بطاقة مطويّة تنفتح على التفاصيل، وتحتها سجلّ الأيام دائماً.
 // ⋮ : شارك الملخّص، حدّد أياماً للحذف، احذف الكل (بتأكيد). كل حذف يتبعه «تراجع» 5 ثوانٍ.
 // الرجوع يغلق الطبقة العليا أوّلاً: القائمة، ثم التأكيد، ثم وضع التحديد، ثم الصفحة.
 export default function VersesReadPage({ onClose, backRef }) {
-  const { stats, remove, removeAll, restore } = useVersesReadStats();
+  const { stats, places, remove, removeAll, restore } = useVersesReadStats();
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [confirmAll, setConfirmAll] = useState(false);
@@ -77,9 +77,7 @@ export default function VersesReadPage({ onClose, backRef }) {
 
       <div className="vr-scroll">
         {!selected && <VersesReadSummary stats={stats} open={open} onToggle={() => setOpen((o) => !o)} />}
-        {(open || selected) && (
-          <VersesReadHistory history={stats.history} selecting={!!selected} selected={selected || new Set()} onToggle={toggleDay} />
-        )}
+        <VersesReadHistory history={stats.history} places={places} selecting={!!selected} selected={selected || new Set()} onToggle={toggleDay} />
       </div>
 
       {selected && (

@@ -23,6 +23,8 @@ describe('animal skins', () => {
     for (const name of ['--app-muted', '--app-accent-ink']) expect(contrast(hex(token(night, name)), overWhite), name).toBeGreaterThanOrEqual(4.5);
     expect(contrast(hex(token(day, '--app-accent')), hex('#ffffff'))).toBeGreaterThanOrEqual(4.5);
     expect(contrast(hex(token(night, '--app-accent')), hex('#0b1117'))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(hex(token(night, '--app-accent-deep')), hex('#151b22'))).toBeGreaterThanOrEqual(3);
+    expect(contrast(hex(token(night, '--app-accent-deep')), hex('#ffffff'))).toBeGreaterThanOrEqual(4.5);
   });
 
   it('every full screen of the app shows the skin', () => {

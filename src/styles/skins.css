@@ -33,6 +33,11 @@ body[data-accent="leopard"] { --skin: url("../assets/skins/skin-leopard.webp"); 
   --app-accent-shadow: rgba(220, 178, 103, 0.25);
   --app-accent-border: rgba(220, 178, 103, 0.35);
   --app-accent-ink: #dcb267;
+  --app-accent-deep: #945c35;
+  --app-menu-grad-from: var(--app-accent-deep);
+  --app-menu-grad-to: var(--app-accent-deep);
+  --app-save-grad-from: var(--app-accent-deep);
+  --app-save-grad-to: var(--app-accent-deep);
 }
 .app-container[data-accent="leopard"] {
   --app-accent-deep: #3a2415;
@@ -82,6 +87,11 @@ body[data-accent="panda"] { --skin: url("../assets/skins/skin-panda.webp"); }
   --app-accent-shadow: rgba(239, 227, 210, 0.25);
   --app-accent-border: rgba(239, 227, 210, 0.35);
   --app-accent-ink: #efe3d2;
+  --app-accent-deep: #686876;
+  --app-menu-grad-from: var(--app-accent-deep);
+  --app-menu-grad-to: var(--app-accent-deep);
+  --app-save-grad-from: var(--app-accent-deep);
+  --app-save-grad-to: var(--app-accent-deep);
 }
 .app-container[data-accent="panda"] {
   --app-accent-deep: #1d1d21;
@@ -131,6 +141,11 @@ body[data-accent="giraffe"] { --skin: url("../assets/skins/skin-giraffe.webp"); 
   --app-accent-shadow: rgba(216, 170, 132, 0.25);
   --app-accent-border: rgba(216, 170, 132, 0.35);
   --app-accent-ink: #d8aa84;
+  --app-accent-deep: #975a37;
+  --app-menu-grad-from: var(--app-accent-deep);
+  --app-menu-grad-to: var(--app-accent-deep);
+  --app-save-grad-from: var(--app-accent-deep);
+  --app-save-grad-to: var(--app-accent-deep);
 }
 .app-container[data-accent="giraffe"] {
   --app-accent-deep: #4a2c1b;

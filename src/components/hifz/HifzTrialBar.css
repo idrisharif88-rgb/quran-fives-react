@@ -40,7 +40,7 @@
 }
 
 .hifz-trial-icon.end .hifz-trial-circle {
-  background: var(--app-danger);
+  background: var(--c-danger-fill);
   color: #ffffff;
 }
 

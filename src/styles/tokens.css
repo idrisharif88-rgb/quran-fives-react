@@ -32,6 +32,11 @@
   --c-makeup: #f5c542;
   --c-makeup-ink: #2b2000;
 
+  /* «done» by night: green with a white ring in every theme (owner, 2026-12-29) */
+  --c-done: #12753f;
+  --c-done-ink: #ffffff;
+  --c-danger-fill: #c62828;   /* زرّ حذف بنصّ أبيض، نهاراً وليلاً (‎--app-danger الليلي فاتح: 2.8:1) */
+
   /* text fields stay solid light in every theme (docs/fixes/android-webview-black-input.md) */
   --c-field: #ffffff;
   --c-field-ink: #1f2937;

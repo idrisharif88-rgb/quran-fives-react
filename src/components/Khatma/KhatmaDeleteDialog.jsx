@@ -51,7 +51,7 @@ export default function KhatmaDeleteDialog({
           <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
             <button type="button" onClick={confirmDeleteKhatma} style={{
               flex: 1, padding: '10px', borderRadius: '10px', border: 'none',
-              background: 'var(--app-danger)', color: '#fff',
+              background: 'var(--c-danger-fill)', color: '#fff',
               fontSize: '14px', fontWeight: 'bold', cursor: 'pointer', fontFamily: 'inherit',
             }}>حذف</button>
             <button type="button" onClick={cancelDeleteKhatma} style={{

@@ -34,6 +34,6 @@
 }
 
 .account-delete-confirm {
-  background: var(--app-danger);
+  background: var(--c-danger-fill);
   color: #fff;
 }

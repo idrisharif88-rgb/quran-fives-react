@@ -12,9 +12,9 @@
   gap: 9px;
   padding: 10px 20px;
   border-radius: var(--r-pill);
-  border: 2px solid var(--app-accent-deep);
+  border: 2px solid var(--app-accent-ink);
   background: var(--app-surface-2);
-  color: var(--app-accent-deep);
+  color: var(--app-accent-ink);
   font-size: var(--fs-md);
   font-weight: 800;
   font-family: inherit;
