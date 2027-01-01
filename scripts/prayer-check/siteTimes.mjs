@@ -37,17 +37,34 @@ export function pageDay(html) {
   return found ? new Date(`${found[1]} ${found[2]} ${found[3]} UTC`).toISOString().slice(0, 10) : null;
 }
 
-/** One day ('2026-12-30') → times. Each day needs a new session: within one, the site repeats the first day. */
-export async function siteTimes(day, { lat, lon, tz }) {
+/** The page for a date as typed in the form. Each needs a new session: within one, the site repeats the first day. */
+async function pageFor(asked, { lat, lon, tz }) {
   const home = await ask(SITE);
   const cookie = home.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
   const token = (await home.text()).match(/(?:csrf-token" content="|csrfToken = ['"]|name="_token" value=")(\w{30,})/)?.[1];
   if (!token) throw new Error('the site has no form token: its page has changed');
-  const query = new URLSearchParams({ country: 'Yemen', city: 'Sanaa', currentTime: day, latitude: lat, longitude: lon, timezone: tz, _token: token });
-  const html = await (await ask(`${SITE}/home/post?${query}`, { Cookie: cookie })).text();
-  if (pageDay(html) !== day) throw new Error(`asked for ${day}, the site showed ${pageDay(html)}`);
-  const times = parseTimes(html);
-  const missing = REQUIRED.filter((id) => !times[id]);
-  if (missing.length) throw new Error(`not found on the page: ${missing.join(', ')}`);
-  return times;
+  const query = new URLSearchParams({ country: 'Yemen', city: 'Sanaa', currentTime: asked, latitude: lat, longitude: lon, timezone: tz, _token: token });
+  return (await ask(`${SITE}/home/post?${query}`, { Cookie: cookie })).text();
+}
+
+/**
+ * The dates to ask for. On 2027-01-01 the site held 2027's times but its form still took 2026 only:
+ * «2026-01-01» showed January 1 2027. So last year's date is tried too; the page's own date decides.
+ */
+export const datesToAsk = (day) => [day, `${Number(day.slice(0, 4)) - 1}${day.slice(4)}`];
+
+/** One day ('2026-12-30') → times, only from a page that carries that very date */
+export async function siteTimes(day, city, getPage = pageFor) {
+  const shown = [];
+  for (const asked of datesToAsk(day)) {
+    const html = await getPage(asked, city);
+    shown.push(pageDay(html) ?? 'no date');
+    if (pageDay(html) !== day) continue;
+    const times = parseTimes(html);
+    const missing = REQUIRED.filter((id) => !times[id]);
+    if (missing.length) throw new Error(`not found on the page: ${missing.join(', ')}`);
+    if (asked !== day) { delete times.moonrise; delete times.moonset; }   // the site works out the moon for the year asked
+    return times;
+  }
+  throw new Error(`the site did not show ${day} (it showed: ${shown.join(', ')})`);
 }
